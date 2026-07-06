@@ -57,3 +57,7 @@ DerivedData/
 app/src/androidTest/assets/
 *.pptx
 *.ppt
+
+# shiroikuma fork
+keystore.properties
+.claude/settings.local.json
