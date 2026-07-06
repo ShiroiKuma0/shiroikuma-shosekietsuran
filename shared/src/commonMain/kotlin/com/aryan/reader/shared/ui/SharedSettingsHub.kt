@@ -159,7 +159,8 @@ fun SharedSettingsHub(
     destination: SharedSettingsDestination = SharedSettingsDestination.ROOT,
     onDestinationChange: (SharedSettingsDestination) -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(0.dp),
-    reduceMotion: Boolean = false
+    reduceMotion: Boolean = false,
+    belowSearchContent: (@Composable () -> Unit)? = null
 ) {
     val page = remember(model, destination) { model.page(destination) }
     val searchResults = remember(model, query) { model.searchResults(query) }
@@ -284,6 +285,10 @@ fun SharedSettingsHub(
                         .fillMaxWidth()
                         .padding(start = gutter, end = gutter, top = SpaceXl, bottom = SpaceSm)
                 )
+                // shiroikuma fork: slot under the search field (the 白い熊 書籍閲覧 UI entry row).
+                if (belowSearchContent != null && query.isBlank() && destination == SharedSettingsDestination.ROOT) {
+                    Box(modifier = Modifier.padding(horizontal = gutter)) { belowSearchContent() }
+                }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = gutter, end = gutter, bottom = SpaceXl),

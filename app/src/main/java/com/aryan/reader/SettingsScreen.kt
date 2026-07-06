@@ -315,16 +315,15 @@ fun SettingsScreen(
         },
         contentWindowInsets = WindowInsets.navigationBars
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-        if (settingsDestination == SharedSettingsDestination.ROOT && query.isBlank()) {
-            WhiteBearSettingsEntryRow(
-                onClick = { navController.navigate(AppDestinations.WHITE_BEAR_UI_SCREEN_ROUTE) }
-            )
-        }
-            SharedSettingsHub(
+        SharedSettingsHub(
             model = settingsModel,
             query = query,
             onQueryChange = { query = it },
+            belowSearchContent = {
+                WhiteBearSettingsEntryRow(
+                    onClick = { navController.navigate(AppDestinations.WHITE_BEAR_UI_SCREEN_ROUTE) }
+                )
+            },
             readerDefaultSettings = epubReaderDefaults,
             onReaderDefaultSettingsChange = { settings ->
                 epubReaderDefaults = settings
@@ -360,7 +359,7 @@ fun SettingsScreen(
             },
             destination = settingsDestination,
             onDestinationChange = { settingsDestination = it },
-            contentPadding = PaddingValues(0.dp),
+            contentPadding = padding,
             modifier = Modifier.fillMaxSize(),
             reduceMotion = reduceMotion,
             onAction = { action ->
@@ -462,7 +461,6 @@ fun SettingsScreen(
                 }
             }
         )
-        }
     }
 
     if (showCloudFolderSyncDialog) {
