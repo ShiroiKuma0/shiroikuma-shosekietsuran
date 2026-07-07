@@ -341,6 +341,7 @@ fun EpubReaderTopBar(
     readerMotionPolicy: ReaderMotionPolicy = ReaderMotionPolicy(),
     /** The reflow reader's tab strip, painted as a second band of this same chrome. */
     tabStrip: (@Composable () -> Unit)? = null,
+    belowBarContent: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     // The popup's own state: Android has always owned it inside the bar (there is no screen-level
@@ -372,6 +373,7 @@ fun EpubReaderTopBar(
         // the strip behind the status bar).
         modifier = modifier.offset(y = -hostTopInset)
     ) {
+        Column {
         CompositionLocalProvider(
             LocalSharedStringResolver provides androidSharedStringResolver(context)
         ) {
@@ -476,6 +478,8 @@ fun EpubReaderTopBar(
                 },
                 tabStrip = tabStrip,
             )
+        }
+        belowBarContent?.invoke()
         }
     }
 }
