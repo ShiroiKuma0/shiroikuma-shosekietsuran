@@ -89,6 +89,7 @@ internal fun LibraryListItem(
     onItemLongClick: () -> Unit,
     isDownloading: Boolean,
     usePdfFileNameAsDisplayName: Boolean = false,
+    menuActions: WhiteBearBookMenuActions? = null,
 ) {
     SharedMobileLibraryBookListCardFrame(
         isAvailable = item.isAvailable,
@@ -117,6 +118,15 @@ internal fun LibraryListItem(
                             .background(MaterialTheme.colorScheme.primary, CircleShape)
                             .padding(6.dp),
                         tint = MaterialTheme.colorScheme.onPrimary,
+                    )
+                }
+                if (menuActions != null && !isSelected) {
+                    WhiteBearBookCoverMenu(
+                        item = item,
+                        actions = menuActions,
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(3.dp)
                     )
                 }
             }

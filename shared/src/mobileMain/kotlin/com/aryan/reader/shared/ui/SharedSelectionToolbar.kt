@@ -2,6 +2,7 @@ package com.aryan.reader.shared.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -59,6 +60,8 @@ fun SharedSelectionToolbar(
     onDelete: (() -> Unit)? = null,
     onClear: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    // shiroikuma fork: extra actions ahead of the stock ones (parallel reading).
+    leadingActions: (@Composable RowScope.() -> Unit)? = null,
 ) {
     var showMoreMenu by remember { mutableStateOf(false) }
     // Everything that only makes sense for one file is hidden for a multi-selection, as before.
@@ -69,6 +72,7 @@ fun SharedSelectionToolbar(
         modifier = modifier.testTag("UnifiedLibrarySelectionToolbar"),
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
     ) {
+        leadingActions?.invoke(this)
         if (onPin != null) {
             IconButton(onClick = onPin, modifier = Modifier.testTag("SelectionToolbarPin")) {
                 Icon(Icons.Default.PushPin, contentDescription = readerString("pin_unpin", "Pin"))
