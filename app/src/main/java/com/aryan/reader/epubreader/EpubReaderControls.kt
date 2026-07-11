@@ -15,6 +15,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -266,6 +267,7 @@ internal fun epubChromeReadAloudState(isTtsActive: Boolean): SharedMobileEpubLoc
 fun EpubReaderTopBar(
     isVisible: Boolean,
     searchState: SearchState,
+    onOpenWhiteBearUi: () -> Unit = {},
     bookTitle: String,
     currentRenderMode: RenderMode,
     isBookmarked: Boolean,
