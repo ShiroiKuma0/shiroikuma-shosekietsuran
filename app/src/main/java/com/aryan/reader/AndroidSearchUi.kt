@@ -200,6 +200,8 @@ fun TooltipIconButton(
     enabled: Boolean = true,
     description: String? = null,
     active: Boolean = false,
+    // 白い熊 UI: optional long-press on the same button.
+    onLongClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     com.aryan.reader.shared.ui.SharedTooltipIconButton(
@@ -209,6 +211,7 @@ fun TooltipIconButton(
         enabled = enabled,
         description = description,
         active = active,
+        onLongClick = onLongClick,
         content = content,
     )
 }
