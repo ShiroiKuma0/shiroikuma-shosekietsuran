@@ -48,6 +48,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -145,7 +146,13 @@ internal fun LibraryListItem(
     isDownloading: Boolean,
     usePdfFileNameAsDisplayName: Boolean = false,
     menuActions: WhiteBearBookMenuActions? = null,
+    onAuthorClick: ((String) -> Unit)? = null,
+    isAuthorFilterActive: Boolean = false,
 ) {
+    // Only a real author name can be filtered on; "No author listed" stays inert and lets
+    // the tap through to the card. Null on the shelf and add-books screens, where the
+    // library author filter does not apply.
+    val filterableAuthor = item.filterAuthor()?.takeIf { onAuthorClick != null }
     SharedMobileLibraryBookListCardFrame(
         isAvailable = item.isAvailable,
         isSelected = isSelected,
@@ -204,7 +211,21 @@ internal fun LibraryListItem(
                     maxLines = 1,
                     minLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (filterableAuthor != null && isAuthorFilterActive) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = if (filterableAuthor != null && onAuthorClick != null) {
+                        // Long press keeps selecting the book, so the author line does not
+                        // become a hole in the list's selection gesture.
+                        Modifier.combinedClickable(
+                            onClick = { onAuthorClick(filterableAuthor) },
+                            onLongClick = onItemLongClick
+                        )
+                    } else {
+                        Modifier
+                    },
                 )
             }
             if (item.sourceFolderUri != null || item.isOpdsStream() || isPinned) {
