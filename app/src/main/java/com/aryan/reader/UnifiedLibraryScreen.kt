@@ -966,6 +966,7 @@ fun UnifiedLibraryScreen(
                     onAddFolder = { launchDocumentPicker { folderPicker.launch(null) } },
                     onScan = viewModel::scanSyncedFolder,
                     onSyncMetadata = viewModel::syncFolderMetadata,
+                    onScanFolder = viewModel::scanFolderForNewBooks,
                     onToggleLocalSync = viewModel::setFolderLocalSyncEnabled,
                     onEditFolderFilters = viewModel::updateFolderFilters,
                     onRemove = viewModel::removeSyncedFolder,

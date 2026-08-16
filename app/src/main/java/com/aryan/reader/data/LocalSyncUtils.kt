@@ -717,11 +717,19 @@ object LocalSyncUtils {
     }
 
     /** Payload-carrying variant used by the sidecar migration, which rewrites every sidecar. */
+    /**
+     * 白い熊: [shouldStop] is polled between sidecar reads. This phase opens one file per book,
+     * so on a large library it runs for minutes — without a stop check a cancelled worker keeps
+     * grinding through it, and anything waiting on the folder-sync lock waits with it.
+     */
     suspend fun preloadAnnotationSidecars(
         context: Context,
-        sourceFolderUri: Uri
+        sourceFolderUri: Uri,
+        shouldStop: () -> Boolean = { false }
     ): Map<String, Pair<Long, String>> = withContext(Dispatchers.IO) {
         preloadAnnotationSidecarIndex(context, sourceFolderUri)
+            .asSequence()
+            .takeWhile { !shouldStop() }
             .mapNotNull { (bookId, handle) ->
                 readAnnotationSidecarPayload(context, handle)?.let { bookId to (handle.timestamp to it) }
             }
@@ -1139,7 +1147,9 @@ object LocalSyncUtils {
     suspend fun getAllFolderMetadata(
         context: Context,
         sourceFolderUri: Uri,
-        knownLocalTimestamps: Map<String, Long> = emptyMap()
+        knownLocalTimestamps: Map<String, Long> = emptyMap(),
+        // 白い熊: polled between sidecar reads — see [preloadAnnotationSidecars].
+        shouldStop: () -> Boolean = { false }
     ): Map<String, FolderBookMetadata> = withContext(Dispatchers.IO) {
         val start = ReaderPerfLog.nowNanos()
         val finalResults = mutableMapOf<String, FolderBookMetadata>()
@@ -1169,6 +1179,7 @@ object LocalSyncUtils {
 
             val groupedMetadata = changed
                 .asSequence()
+                .takeWhile { !shouldStop() }
                 .mapNotNull { file ->
                     val jsonString = readDocumentText(context.contentResolver, file.uri)
                         ?: return@mapNotNull null
