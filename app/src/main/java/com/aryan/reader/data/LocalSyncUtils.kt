@@ -17,6 +17,8 @@ import com.aryan.reader.shared.localFolderSyncMetadataTempFileName
 import com.aryan.reader.shared.localFolderSyncSidecarStem
 import com.aryan.reader.shared.pdf.SharedPdfAnnotationSidecarCodec
 import com.aryan.reader.shared.pdf.SharedPdfAnnotationSidecarSnapshot
+import com.aryan.reader.whitebear.WhiteBearFolderGrants
+import com.aryan.reader.whitebear.WhiteBearPathAccess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
@@ -152,7 +154,27 @@ object LocalSyncUtils {
         return entries
     }
 
+    /**
+     * 白い熊, 2026-09-25 (ported to upstream 1.0.60's cursor-based sidecar I/O): the directory
+     * behind [sourceFolderUri] when its grant is gone and all-files access reaches it by path.
+     * Upstream's document-URI calls (create, rename, delete) cannot work without the grant, so
+     * each sidecar entry point hands such a folder to its file-based twin instead — the same
+     * ShiroikumaSyncData directory, the same file names, read and written as plain files.
+     */
+    private fun whiteBearPathRoot(context: Context, sourceFolderUri: Uri): File? =
+        if (WhiteBearPathAccess.standsInFor(context, sourceFolderUri)) {
+            WhiteBearPathAccess.fileFor(sourceFolderUri)?.takeIf { it.isDirectory }
+        } else {
+            null
+        }
+
     private fun querySyncSubfolderFiles(context: Context, sourceFolderUri: Uri): List<SyncFileEntry> {
+        // 白い熊, 2026-09-25: the fast route is a raw provider query, which without the grant can
+        // only fail. The fallback below goes through WhiteBearPathAccess and reads the same
+        // directory off the path, so take it directly rather than through an exception.
+        if (!WhiteBearFolderGrants.isCovered(context, sourceFolderUri)) {
+            return querySyncSubfolderFilesFallback(context, sourceFolderUri, "no-saf-grant")
+        }
         val start = ReaderPerfLog.nowNanos()
         val resolver = context.contentResolver
         val rootDocId = try {
@@ -200,7 +222,7 @@ object LocalSyncUtils {
     ): List<SyncFileEntry> {
         val start = ReaderPerfLog.nowNanos()
         return try {
-            val rootTree = DocumentFile.fromTreeUri(context, sourceFolderUri)
+            val rootTree = WhiteBearPathAccess.documentTree(context, sourceFolderUri)
             val syncDir = rootTree?.findFile(SYNC_SUBFOLDER_NAME)
             if (syncDir == null || !syncDir.isDirectory) {
                 ReaderPerfLog.w("LocalSync fallback query found no sync dir reason=$reason uri=$sourceFolderUri")
@@ -211,7 +233,16 @@ object LocalSyncUtils {
                     .filter { it.isFile }
                     .mapNotNull { file ->
                         val name = file.name ?: return@mapNotNull null
-                        SyncFileEntry(name = name, uri = file.uri)
+                        if (file.uri.scheme == "file") {
+                            SyncFileEntry(
+                                name = name,
+                                uri = file.uri,
+                                lastModified = file.lastModified(),
+                                size = file.length(),
+                            )
+                        } else {
+                            SyncFileEntry(name = name, uri = file.uri)
+                        }
                     }
                     .toList()
                 ReaderPerfLog.d(
@@ -386,6 +417,9 @@ object LocalSyncUtils {
         metadata: FolderBookMetadata
     ): Boolean = withContext(Dispatchers.IO) {
         try {
+            whiteBearPathRoot(context, sourceFolderUri)?.let { root ->
+                return@withContext saveMetadataToAppStorage(root, metadata)
+            }
             val resolver = context.contentResolver
             val syncDir = ensureSyncDir(context, sourceFolderUri)
                 ?: return@withContext false
@@ -487,7 +521,10 @@ object LocalSyncUtils {
         bookId: String,
         jsonPayload: String,
         timestamp: Long
-    ): Boolean = annotationSidecarWriteMutex.withLock { withContext(Dispatchers.IO) {
+    ): Boolean = whiteBearPathRoot(context, sourceFolderUri)?.let { root ->
+        // 白い熊: decided before the lock — the file-based twin takes the same mutex itself.
+        saveAnnotationSidecarToAppStorage(root, bookId, jsonPayload, timestamp)
+    } ?: annotationSidecarWriteMutex.withLock { withContext(Dispatchers.IO) {
         Timber.tag("FolderAnnotationSync").d("saveAnnotationSidecar called for bookId: $bookId, timestamp: $timestamp")
         try {
             val resolver = context.contentResolver
@@ -605,6 +642,9 @@ object LocalSyncUtils {
         sourceFolderUri: Uri
     ): Map<String, AnnotationSidecarHandle> = withContext(Dispatchers.IO) {
         try {
+            whiteBearPathRoot(context, sourceFolderUri)?.let { root ->
+                return@withContext preloadAnnotationSidecarIndexFromAppStorage(context, root)
+            }
             val syncDir = ensureSyncDir(context, sourceFolderUri, createIfMissing = false)
                 ?: return@withContext emptyMap()
             preloadAnnotationSidecarIndex(
@@ -799,6 +839,9 @@ object LocalSyncUtils {
         bookId: String
     ): Pair<Long, String>? = withContext(Dispatchers.IO) {
         try {
+            whiteBearPathRoot(context, sourceFolderUri)?.let { root ->
+                return@withContext getAnnotationSidecarFromAppStorage(root, bookId)
+            }
             val syncDir = ensureSyncDir(context, sourceFolderUri, createIfMissing = false)
                 ?: return@withContext null
             val resolved = resolveAnnotationConflicts(context, syncDir, bookId)
@@ -844,6 +887,11 @@ object LocalSyncUtils {
      * This is required because MediaScannerConnection does not accept content:// URIs.
      */
     private fun getPathFromUri(context: Context, uri: Uri): String? {
+        // A sidecar written over the path route comes back as a file URI, and the media scanner
+        // wants the same string either way (白い熊, 2026-09-25).
+        if (uri.scheme.equals("file", ignoreCase = true)) {
+            return uri.path?.takeIf { it.isNotBlank() }
+        }
         try {
             if (DocumentsContract.isDocumentUri(context, uri) && isExternalStorageDocument(uri)) {
                 val docId = DocumentsContract.getDocumentId(uri)
@@ -1023,6 +1071,10 @@ object LocalSyncUtils {
         bookId: String
     ) = withContext(Dispatchers.IO) {
         try {
+            whiteBearPathRoot(context, sourceFolderUri)?.let { root ->
+                deleteBookSidecarsFromAppStorage(root, bookId)
+                return@withContext
+            }
             val syncDir = ensureSyncDir(context, sourceFolderUri, createIfMissing = false)
                 ?: return@withContext
             val hashedStem = localFolderSyncSidecarStem(bookId)
@@ -1046,6 +1098,10 @@ object LocalSyncUtils {
         sourceFolderUri: Uri
     ): Boolean = withContext(Dispatchers.IO) {
         try {
+            whiteBearPathRoot(context, sourceFolderUri)?.let { root ->
+                val syncDir = File(root, SYNC_SUBFOLDER_NAME)
+                return@withContext !syncDir.exists() || (syncDir.isDirectory && syncDir.deleteRecursively())
+            }
             val rootDocId = runCatching { DocumentsContract.getTreeDocumentId(sourceFolderUri) }
                 .getOrNull() ?: return@withContext false
             val resolver = context.contentResolver
