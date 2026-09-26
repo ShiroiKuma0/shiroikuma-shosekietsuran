@@ -2283,9 +2283,9 @@
 
     <string name="account_link_google">Подключить вход через Google</string>
 
-    <string name="account_linking_desc">Привязка добавляет еще один способ входа в этот аккаунт Episteme. Она не создает и не покупает отдельный аккаунт.</string>
+    <string name="account_linking_desc">Привязка добавляет еще один способ входа в этот аккаунт 白い熊 書籍閲覧. Она не создает и не покупает отдельный аккаунт.</string>
 
-    <string name="account_title">Аккаунт Episteme</string>
+    <string name="account_title">Аккаунт 白い熊 書籍閲覧</string>
 
     <string name="settings_clear_cloud_local_authorization_required">Войдите и разрешите доступ к Google Drive, прежде чем очищать облачные и локальные данные.</string>
 
