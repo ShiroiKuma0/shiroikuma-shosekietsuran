@@ -88,7 +88,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.aryan.reader.shared.ui.whitebear.TextButton
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.ui.graphics.toArgb
@@ -3719,56 +3719,15 @@ fun EpubReaderHost(
 
     fun scrollCurrentVerticalChapterToFragment(fragment: String) {
         val escapedFragment = escapeJsString(fragment)
-        val js = """
-            (function() {
-                var targetId = '$escapedFragment';
-                var el = document.getElementById(targetId) || document.querySelector('[name="' + targetId + '"]');
-                if (el) {
-                    var targetScrollY = window.scrollY + el.getBoundingClientRect().top - (window.VIEWPORT_PADDING_TOP + 10);
-                    window.scrollTo({ top: targetScrollY, behavior: 'auto' });
-                    return -2;
-                }
-                if (window.virtualization && window.virtualization.chunksData) {
-                    for (var i = 0; i < window.virtualization.chunksData.length; i++) {
-                        var chunkHtml = window.virtualization.chunksData[i];
-                        if (chunkHtml && (chunkHtml.indexOf('id="' + targetId + '"') !== -1 || chunkHtml.indexOf('name="' + targetId + '"') !== -1 || chunkHtml.indexOf("id='" + targetId + "'") !== -1 || chunkHtml.indexOf("name='" + targetId + "'") !== -1)) {
-                            return i;
-                        }
-                    }
-                }
-                return -1;
-            })()
-        """.trimIndent()
+        val js = "window.readerJumpToAnchor('$escapedFragment', true)"
         webViewRefForTts?.evaluateJavascript(js) { result ->
-            val chunkIdx = result?.toIntOrNull() ?: -1
+            val chunkIdx = (result?.toIntOrNull() ?: -1).let { jsIdx ->
+                if (jsIdx == -1) readerChunkIndexForFragment(chapterChunks, fragment) else jsIdx
+            }
             if (chunkIdx >= 0) {
                 injectVerticalChunksThrough(chunkIdx)
-                val scrollJs = """
-                    (function() {
-                        var chunkIndex = $chunkIdx;
-                        var fragmentId = '$escapedFragment';
-                        var chunkDiv = document.querySelector('.chunk-container[data-chunk-index="' + chunkIndex + '"]');
-                        if (chunkDiv) {
-                            if (chunkDiv.innerHTML === "" && window.virtualization && window.virtualization.chunksData[chunkIndex]) {
-                                chunkDiv.innerHTML = window.virtualization.chunksData[chunkIndex];
-                                chunkDiv.style.height = "";
-                            }
-                            setTimeout(function() {
-                                var el = document.getElementById(fragmentId) || document.querySelector('[name="' + fragmentId + '"]');
-                                if (el) {
-                                    var targetScrollY = window.scrollY + el.getBoundingClientRect().top - (window.VIEWPORT_PADDING_TOP + 10);
-                                    window.scrollTo({ top: targetScrollY, behavior: 'auto' });
-                                } else {
-                                    var targetScrollY = window.scrollY + chunkDiv.getBoundingClientRect().top - window.VIEWPORT_PADDING_TOP;
-                                    window.scrollTo({ top: targetScrollY, behavior: 'auto' });
-                                }
-                            }, 150);
-                        }
-                    })()
-                """.trimIndent()
-                webViewRefForTts?.evaluateJavascript(scrollJs, null)
             } else if (chunkIdx == -1) {
-                webViewRefForTts?.evaluateJavascript("javascript:window.scrollTo(0,0);", null)
+                webViewRefForTts?.evaluateJavascript("javascript:window.readerCancelAnchorJump();window.scrollTo(0,0);", null)
             }
         }
     }
@@ -4280,29 +4239,13 @@ fun EpubReaderHost(
      * first and the owning chunk is injected before the scroll.
      */
     fun scrollVerticalWebViewToFragment(webView: WebView, fragmentId: String) {
-        val escapedFragmentId = escapeJsString(fragmentId)
-        val locateJs = """
-            (function() {
-                var targetId = '$escapedFragmentId';
-                var el = document.getElementById(targetId) || document.querySelector('[name="' + targetId + '"]');
-                if (el) {
-                    var targetScrollY = window.scrollY + el.getBoundingClientRect().top - (window.VIEWPORT_PADDING_TOP + 10);
-                    window.scrollTo({ top: targetScrollY, behavior: 'auto' });
-                    return -2;
-                }
-                if (window.virtualization && window.virtualization.chunksData) {
-                    for (var i = 0; i < window.virtualization.chunksData.length; i++) {
-                        var chunkHtml = window.virtualization.chunksData[i];
-                        if (chunkHtml && (chunkHtml.indexOf('id="' + targetId + '"') !== -1 || chunkHtml.indexOf('name="' + targetId + '"') !== -1 || chunkHtml.indexOf("id='" + targetId + "'") !== -1 || chunkHtml.indexOf("name='" + targetId + "'") !== -1)) {
-                            return i;
-                        }
-                    }
-                }
-                return -1;
-            })()
-        """.trimIndent()
-        webView.evaluateJavascript(locateJs) { result ->
-            val chunkIdx = result?.toIntOrNull() ?: -1
+        // 白い熊: one routine for every fragment jump — window.readerJumpToAnchor waits for the
+        // target, places it at the reading edge and holds it there until the layout settles.
+        val js = "window.readerJumpToAnchor('${escapeJsString(fragmentId)}', false)"
+        webView.evaluateJavascript(js) { result ->
+            val chunkIdx = (result?.toIntOrNull() ?: -1).let { jsIdx ->
+                if (jsIdx == -1) readerChunkIndexForFragment(chapterChunks, fragmentId) else jsIdx
+            }
             if (chunkIdx >= 0) {
                 if (chunkIdx >= loadedChunkCount) {
                     (loadedChunkCount..chunkIdx).forEach { idx ->
@@ -4317,32 +4260,8 @@ fun EpubReaderHost(
                     loadUpToChunkIndex = chunkIdx
                     loadedChunkCount = max(loadedChunkCount, chunkIdx + 1)
                 }
-                val scrollJs = """
-                    (function() {
-                        var chunkIndex = $chunkIdx;
-                        var fragmentId = '$escapedFragmentId';
-                        var chunkDiv = document.querySelector('.chunk-container[data-chunk-index="' + chunkIndex + '"]');
-                        if (chunkDiv) {
-                            if (chunkDiv.innerHTML === "" && window.virtualization && window.virtualization.chunksData[chunkIndex]) {
-                                chunkDiv.innerHTML = window.virtualization.chunksData[chunkIndex];
-                                chunkDiv.style.height = "";
-                            }
-                            setTimeout(function() {
-                                var el = document.getElementById(fragmentId) || document.querySelector('[name="' + fragmentId + '"]');
-                                if (el) {
-                                    var targetScrollY = window.scrollY + el.getBoundingClientRect().top - (window.VIEWPORT_PADDING_TOP + 10);
-                                    window.scrollTo({ top: targetScrollY, behavior: 'auto' });
-                                } else {
-                                    var targetScrollY = window.scrollY + chunkDiv.getBoundingClientRect().top - window.VIEWPORT_PADDING_TOP;
-                                    window.scrollTo({ top: targetScrollY, behavior: 'auto' });
-                                }
-                            }, 150);
-                        }
-                    })()
-                """.trimIndent()
-                webView.evaluateJavascript(scrollJs, null)
             } else if (chunkIdx == -1) {
-                webView.evaluateJavascript("javascript:window.scrollTo(0,0);", null)
+                webView.evaluateJavascript("javascript:window.readerCancelAnchorJump();window.scrollTo(0,0);", null)
             }
         }
     }
@@ -6658,6 +6577,7 @@ fun EpubReaderHost(
                     topInset = stableChromeTopPadding,
                     hostTopInset = effectiveTopPadding,
                     modifier = Modifier.align(Alignment.TopCenter),
+                    reserveStatusBar = prefs.systemUiMode != SystemUiMode.DEFAULT,
                     onOpenTtsSettings = { showTtsSettingsSheet = true },
                     onOpenTtsReplacements = { showTtsReplacementsSheet = true },
                     onOpenBookReplacements = { showBookReplacementsSheet = true },
