@@ -1,5 +1,7 @@
 package com.aryan.reader.shared.ui
 
+import com.aryan.reader.shared.ui.whitebear.WbMenuIcons
+import com.aryan.reader.shared.ui.whitebear.MenuRole
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -63,13 +65,14 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Card
+import com.aryan.reader.shared.ui.whitebear.DropdownMenu
+import com.aryan.reader.shared.ui.whitebear.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
+import com.aryan.reader.shared.ui.whitebear.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import com.aryan.reader.shared.ui.whitebear.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
+import com.aryan.reader.shared.ui.whitebear.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
@@ -1308,8 +1311,7 @@ internal fun SharedMobileFolderCard(
                     SharedDropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                         DropdownMenuItem(
                             text = { Text(readerString("menu_edit_filters", "Edit Filters")) },
-                            onClick = { showMenu = false; onEditFilters() },
-                        )
+                            onClick = { showMenu = false; onEditFilters() }, icon = WbMenuIcons.Filter, role = MenuRole.Mark, opens = true)
                         DropdownMenuItem(
                             text = {
                                 Text(
@@ -1323,13 +1325,11 @@ internal fun SharedMobileFolderCard(
                             onClick = {
                                 showMenu = false
                                 onLocalSyncChange(!folder.localSyncEnabled)
-                            },
-                        )
+                            }, icon = WbMenuIcons.Sync, role = MenuRole.Connect)
                         DropdownMenuItem(
                             text = { Text(readerString("menu_remove_folder", "Remove Folder")) },
                             onClick = { showMenu = false; onRemove() },
-                            colors = MenuDefaults.itemColors(textColor = MaterialTheme.colorScheme.error),
-                        )
+                            colors = MenuDefaults.itemColors(textColor = MaterialTheme.colorScheme.error), icon = WbMenuIcons.Delete, role = MenuRole.Delete)
                     }
                 }
             }

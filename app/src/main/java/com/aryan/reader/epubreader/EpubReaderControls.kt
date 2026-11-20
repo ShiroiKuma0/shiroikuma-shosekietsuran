@@ -1,6 +1,10 @@
 package com.aryan.reader.epubreader
 
 import com.aryan.reader.shared.readerTtsChunkLabel
+import com.aryan.reader.shared.ui.whitebear.WbMenuIcons
+import com.aryan.reader.shared.ui.whitebear.MenuRole
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.animation.AnimatedContent
@@ -74,9 +78,11 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
+import com.aryan.reader.shared.ui.whitebear.DropdownMenu
+import com.aryan.reader.shared.ui.whitebear.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
+import com.aryan.reader.shared.ui.whitebear.FilledIconButton
+import com.aryan.reader.shared.ui.whitebear.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -1584,16 +1590,14 @@ private fun WhiteBearReadingModeItems(
         onClick = { onPick(RenderMode.VERTICAL_SCROLL, false, isRightToLeftPagination, "horizontal") },
         trailingIcon = {
             if (webViewScroll && !tategakiActive) Icon(Icons.Default.Check, contentDescription = null)
-        }
-    )
+        }, iconColumn = true)
     DropdownMenuItem(
         text = { Text("Vertical text 縦書き (columns right → left)") },
         enabled = !isTtsActive,
         onClick = { onPick(RenderMode.VERTICAL_SCROLL, false, isRightToLeftPagination, "vertical") },
         trailingIcon = {
             if (webViewScroll && tategakiActive) Icon(Icons.Default.Check, contentDescription = null)
-        }
-    )
+        }, iconColumn = true)
     DropdownMenuItem(
         text = { Text("Scroll — native renderer (beta)") },
         enabled = !isTtsActive,
@@ -1602,8 +1606,7 @@ private fun WhiteBearReadingModeItems(
             if (currentRenderMode == RenderMode.VERTICAL_SCROLL && useNativeVerticalRenderer) {
                 Icon(Icons.Default.Check, contentDescription = null)
             }
-        }
-    )
+        }, iconColumn = true)
     DropdownMenuItem(
         text = { Text("Pages (left → right)") },
         enabled = !isTtsActive,
@@ -1612,8 +1615,7 @@ private fun WhiteBearReadingModeItems(
             if (currentRenderMode == RenderMode.PAGINATED && !isRightToLeftPagination) {
                 Icon(Icons.Default.Check, contentDescription = null)
             }
-        }
-    )
+        }, iconColumn = true)
     DropdownMenuItem(
         text = { Text("Pages (right → left)") },
         enabled = !isTtsActive,
@@ -1622,16 +1624,11 @@ private fun WhiteBearReadingModeItems(
             if (currentRenderMode == RenderMode.PAGINATED && isRightToLeftPagination) {
                 Icon(Icons.Default.Check, contentDescription = null)
             }
-        }
-    )
+        }, iconColumn = true)
     HorizontalDivider()
     // 縦書き ruby accommodation: ON gives ruby lines extra column spacing; OFF keeps a
     // strictly uniform column pitch (ruby may overpaint in tight gaps).
     DropdownMenuItem(
         text = { Text("振り仮名の余白 (furigana spacing)") },
-        onClick = { onRubySpaceToggle(!rubySpace) },
-        trailingIcon = {
-            if (rubySpace) Icon(Icons.Default.Check, contentDescription = null)
-        }
-    )
+        onClick = { onRubySpaceToggle(!rubySpace) }, icon = WbMenuIcons.LineSpacing, checked = rubySpace)
 }
