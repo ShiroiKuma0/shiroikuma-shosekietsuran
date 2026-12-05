@@ -110,7 +110,7 @@ private fun UnifiedTagCard(
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SharedSpacing.Xxs)) {
                 Text(
-                    tag.name,
+                    com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,

@@ -56,7 +56,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -82,6 +82,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -783,24 +784,27 @@ private fun ExplainedRow(
                 .background(note)
         )
         Spacer(Modifier.width(10.dp))
-        RowIcon(icon, role, MaterialTheme.typography.bodyLarge)
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                label,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
+            val inset = rowIconSize(MaterialTheme.typography.bodyLarge) + 10.dp
+            LabelWithIcon(icon, role, MaterialTheme.typography.bodyLarge) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             if (tag != null) {
                 Text(
                     tag,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = inset)
                 )
             }
-            Text(description, fontSize = 13.sp, lineHeight = 17.sp, color = note)
+            Text(description, fontSize = 13.sp, lineHeight = 17.sp, color = note, modifier = Modifier.padding(start = inset))
         }
         Spacer(Modifier.width(10.dp))
         control()
@@ -1201,12 +1205,9 @@ private fun ColorRow(slot: WhiteBearSlot, argb: Int, level: Int, onClick: () -> 
             .padding(start = IndentStep * level, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RowIcon(Icons.Default.Palette, MenuRole.View, MaterialTheme.typography.bodyMedium)
-        Text(
-            stringResource(slot.labelRes),
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyMedium
-        )
+        LabelWithIcon(Icons.Default.Palette, MenuRole.View, MaterialTheme.typography.bodyMedium, Modifier.weight(1f)) {
+            Text(stringResource(slot.labelRes), style = MaterialTheme.typography.bodyMedium)
+        }
         ColorSwatchBox(argb = argb, size = 26.dp)
     }
 }
@@ -1227,8 +1228,9 @@ private fun SwitchRow(
             .padding(start = IndentStep * level, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RowIcon(icon ?: Icons.Default.Tune, role, MaterialTheme.typography.bodyMedium)
-        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        LabelWithIcon(icon ?: Icons.Default.Tune, role, MaterialTheme.typography.bodyMedium, Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyMedium)
+        }
         Switch(checked = checked, onCheckedChange = onToggle)
     }
 }
@@ -1238,10 +1240,35 @@ private fun SwitchRow(
 private fun rowIconSize(style: TextStyle): androidx.compose.ui.unit.Dp =
     with(LocalDensity.current) { (style.fontSize * 1.25f).toDp() }.coerceAtLeast(18.dp)
 
+/**
+ * The icon of a row, centred on the FIRST line of its label, not on the row: it stands in a box
+ * one text line tall, and the caller places that box at the top of the label ([LabelWithIcon]).
+ */
 @Composable
 private fun RowIcon(icon: ImageVector, role: MenuRole, style: TextStyle) {
-    Icon(icon, contentDescription = null, modifier = Modifier.size(rowIconSize(style)), tint = role.color())
+    val size = rowIconSize(style)
+    val line = with(LocalDensity.current) {
+        (if (style.lineHeight.isSpecified) style.lineHeight else style.fontSize * 1.25f).toDp()
+    }.coerceAtLeast(size)
+    Box(Modifier.height(line).width(size), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(size), tint = role.color())
+    }
     Spacer(Modifier.width(10.dp))
+}
+
+/** Icon and label as one unit, top-aligned, so that a label of several lines keeps its icon on line one. */
+@Composable
+private fun LabelWithIcon(
+    icon: ImageVector,
+    role: MenuRole,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    label: @Composable () -> Unit
+) {
+    Row(modifier = modifier, verticalAlignment = Alignment.Top) {
+        RowIcon(icon, role, style)
+        label()
+    }
 }
 
 /** Horizontal inset of a pill's label; its explanation beneath is aligned to it. */
@@ -1285,14 +1312,14 @@ private fun PillActionRow(
                 .padding(start = PillTextInset, end = 16.dp, top = 9.dp, bottom = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            RowIcon(icon ?: Icons.Default.Settings, role, MaterialTheme.typography.bodyLarge)
-            Text(
-                label,
-                modifier = Modifier.weight(1f, fill = false),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (main) FontWeight.Bold else FontWeight.Normal,
-                color = ink
-            )
+            LabelWithIcon(icon ?: Icons.Default.Settings, role, MaterialTheme.typography.bodyLarge, Modifier.weight(1f, fill = false)) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = if (main) FontWeight.Bold else FontWeight.Normal,
+                    color = ink
+                )
+            }
             if (opens) {
                 Text(
                     "\u203A",
@@ -1330,8 +1357,9 @@ private fun SliderRow(
 ) {
     Column(Modifier.padding(start = IndentStep * level)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RowIcon(icon, role, MaterialTheme.typography.bodyMedium)
-            Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            LabelWithIcon(icon, role, MaterialTheme.typography.bodyMedium, Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.bodyMedium)
+            }
             Text(
                 valueText,
                 style = MaterialTheme.typography.bodySmall,

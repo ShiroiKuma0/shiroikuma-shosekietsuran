@@ -417,7 +417,7 @@ private fun VerticalPageImageBlock(
         }
         AsyncImage(
             model = imageRequest,
-            contentDescription = block.altText ?: "Image from EPUB",
+            contentDescription = block.altText ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_epub_image),
             modifier = Modifier
                 .offset(y = topDecorDp)
                 .width(with(density) { widthPx.toDp() })

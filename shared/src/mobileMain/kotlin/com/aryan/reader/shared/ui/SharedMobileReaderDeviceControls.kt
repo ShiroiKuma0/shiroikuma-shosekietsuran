@@ -18,7 +18,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import com.aryan.reader.shared.ui.whitebear.Switch
 import androidx.compose.material3.Text
 import com.aryan.reader.shared.ui.whitebear.TextButton

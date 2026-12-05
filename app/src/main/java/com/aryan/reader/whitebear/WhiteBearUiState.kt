@@ -64,6 +64,7 @@ enum class WhiteBearSlot(
     MENU_DELETE("wb_color_menu_delete", WhiteBearSlotGroup.MENUS, R.string.wb_slot_menu_delete, 0xFFFF0000.toInt()),
     // Lists, sheets and cards
     SURFACE("wb_color_surface", WhiteBearSlotGroup.LISTS, R.string.wb_slot_list_ground, PRIMARY_GROUND),
+    SHEET_FRAME("wb_color_sheet_frame", WhiteBearSlotGroup.LISTS, R.string.wb_slot_sheet_frame, PRIMARY_INK),
     FIELD_GROUND("wb_color_field_ground", WhiteBearSlotGroup.LISTS, R.string.wb_slot_field_ground, PRIMARY_GROUND),
     // Bars
     BAR_GROUND("wb_color_bar_ground", WhiteBearSlotGroup.BARS, R.string.wb_slot_bar_ground, PRIMARY_GROUND),
@@ -247,6 +248,7 @@ class WhiteBearUiState private constructor(private val prefs: SharedPreferences)
             WhiteBearSlot.MENU_FRAME to WhiteBearSlot.ACCENT,
             WhiteBearSlot.MENU_LABEL to WhiteBearSlot.ACCENT,
             WhiteBearSlot.DIALOG_FRAME to WhiteBearSlot.BORDER,
+            WhiteBearSlot.SHEET_FRAME to WhiteBearSlot.BORDER,
             WhiteBearSlot.MENU_GROUND to WhiteBearSlot.SURFACE_HIGH,
             WhiteBearSlot.BAR_GROUND to WhiteBearSlot.SURFACE,
             WhiteBearSlot.FIELD_GROUND to WhiteBearSlot.SURFACE_HIGH,

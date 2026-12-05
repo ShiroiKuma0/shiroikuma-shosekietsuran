@@ -55,7 +55,7 @@ fun migrateReaderBottomToolIds(current: Set<String>): Set<String> = when (curren
 
 enum class ReaderTool(
     val id: String,
-    val title: String,
+    private val titleEn: String,
     val category: String,
     val supportsDesktopQuickAction: Boolean = false
 ) {
@@ -89,6 +89,8 @@ enum class ReaderTool(
     TTS_SETTINGS("tts_settings", "TTS Voice Settings", "Overflow Menu"),
     TTS_REPLACEMENTS("tts_replacements", "TTS Word Replacements", "Overflow Menu"),
     FILE_INFO("file_info", "File Information", "Overflow Menu");
+
+    val title: String get() = com.aryan.reader.shared.ui.whitebear.wbLabel(titleEn)
 
     companion object {
         fun fromId(id: String): ReaderTool? {

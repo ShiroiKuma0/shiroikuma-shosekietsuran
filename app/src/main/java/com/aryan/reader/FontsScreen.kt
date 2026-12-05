@@ -55,7 +55,7 @@ fun FontsScreen(viewModel: MainViewModel, onBackClick: () -> Unit) {
                 browseGoogleFonts = stringResource(R.string.action_browse_google_fonts),
                 previewText = stringResource(R.string.font_preview_text),
                 previewError = stringResource(R.string.font_preview_error),
-                variableWeight = "Variable weight",
+                variableWeight = com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_variable_weight),
                 fileCount = { count -> "$count file${if (count == 1) "" else "s"}" },
                 deleteSingleTitle = stringResource(R.string.dialog_delete_font),
                 deleteMultipleTitle = stringResource(R.string.dialog_delete_fonts),

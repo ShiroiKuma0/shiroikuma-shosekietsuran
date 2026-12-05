@@ -153,7 +153,7 @@ fun WhiteBearParallelTabBar(
                         ) {
                             Icon(
                                 Icons.Default.MoreVert,
-                                contentDescription = "Tab actions",
+                                contentDescription = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_par_tab_actions),
                                 tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -246,7 +246,7 @@ fun WhiteBearParallelTabBar(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Text(
-                        "  Add book for parallel reading",
+                        "  " + com.aryan.reader.wbString(com.aryan.reader.R.string.wb_par_add_book),
                         style = MaterialTheme.typography.labelLarge,
                         maxLines = 1
                     )

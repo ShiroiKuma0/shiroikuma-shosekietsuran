@@ -158,7 +158,7 @@ internal fun UnifiedContinueReadingCard(item: RecentFileItem, onClick: () -> Uni
         author = item.cardAuthor(),
         progressPercent = progress,
         progressLabel = stringResource(R.string.progress_complete, progress.roundToInt()),
-        sourceLabel = if (item.sourceFolderUri != null) "· Local folder" else null,
+        sourceLabel = if (item.sourceFolderUri != null) com.aryan.reader.wbString(com.aryan.reader.R.string.source_local_folder) else null,
         coverTone = generatedBookCoverColor(item),
         cardLayoutDirection = appLayoutDirection,
         onClick = onClick,

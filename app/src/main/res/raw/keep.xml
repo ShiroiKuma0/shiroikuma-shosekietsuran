@@ -4,6 +4,8 @@
   (WhiteBearSound.kt: resources.getIdentifier("page$index", "raw", ...)), so the
   resource shrinker - enabled on the release build types since upstream 1.0.55 -
   cannot see them and would strip all five. Keep them explicitly.
+  The same holds for the texts looked up by name: wb_lbl_* (labels of models, WhiteBearText.kt),
+  wb_up_* and the other keys read through getIdentifier.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/page1,@raw/page2,@raw/page3,@raw/page4,@raw/page5" />
+    tools:keep="@raw/page1,@raw/page2,@raw/page3,@raw/page4,@raw/page5,@string/wb_lbl_*,@string/wb_tag_*,@string/wb_up_*,@string/settings_hub_*,@string/unknown_author" />

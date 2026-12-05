@@ -1358,7 +1358,7 @@ fun TtsOverlayControls(
                             IconButton(onClick = onLocateCurrentChunk, modifier = Modifier.size(36.dp)) {
                                 Icon(
                                     painterResource(R.drawable.pin_drop),
-                                    "Locate current chunk",
+                                    com.aryan.reader.wbString(com.aryan.reader.R.string.desktop_locate_current_tts),
                                     modifier = Modifier.size(16.dp),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -1615,21 +1615,21 @@ private fun WhiteBearReadingModeItems(
 ) {
     val webViewScroll = currentRenderMode == RenderMode.VERTICAL_SCROLL && !useNativeVerticalRenderer
     DropdownMenuItem(
-        text = { Text("Scroll (horizontal text)") },
+        text = { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_mode_scroll)) },
         enabled = !isTtsActive,
         onClick = { onPick(RenderMode.VERTICAL_SCROLL, false, isRightToLeftPagination, "horizontal") },
         trailingIcon = {
             if (webViewScroll && !tategakiActive) Icon(Icons.Default.Check, contentDescription = null)
         }, iconColumn = true)
     DropdownMenuItem(
-        text = { Text("Vertical text 縦書き (columns right → left)") },
+        text = { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_mode_vertical)) },
         enabled = !isTtsActive,
         onClick = { onPick(RenderMode.VERTICAL_SCROLL, false, isRightToLeftPagination, "vertical") },
         trailingIcon = {
             if (webViewScroll && tategakiActive) Icon(Icons.Default.Check, contentDescription = null)
         }, iconColumn = true)
     DropdownMenuItem(
-        text = { Text("Scroll — native renderer (beta)") },
+        text = { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_mode_scroll_native)) },
         enabled = !isTtsActive,
         onClick = { onPick(RenderMode.VERTICAL_SCROLL, true, isRightToLeftPagination, "horizontal") },
         trailingIcon = {
@@ -1638,7 +1638,7 @@ private fun WhiteBearReadingModeItems(
             }
         }, iconColumn = true)
     DropdownMenuItem(
-        text = { Text("Pages (left → right)") },
+        text = { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_mode_pages_ltr)) },
         enabled = !isTtsActive,
         onClick = { onPick(RenderMode.PAGINATED, useNativeVerticalRenderer, false, "horizontal") },
         trailingIcon = {
@@ -1647,7 +1647,7 @@ private fun WhiteBearReadingModeItems(
             }
         }, iconColumn = true)
     DropdownMenuItem(
-        text = { Text("Pages (right → left)") },
+        text = { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_mode_pages_rtl)) },
         enabled = !isTtsActive,
         onClick = { onPick(RenderMode.PAGINATED, useNativeVerticalRenderer, true, "horizontal") },
         trailingIcon = {
@@ -1659,6 +1659,6 @@ private fun WhiteBearReadingModeItems(
     // 縦書き ruby accommodation: ON gives ruby lines extra column spacing; OFF keeps a
     // strictly uniform column pitch (ruby may overpaint in tight gaps).
     DropdownMenuItem(
-        text = { Text("振り仮名の余白 (furigana spacing)") },
+        text = { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_mode_ruby_space)) },
         onClick = { onRubySpaceToggle(!rubySpace) }, icon = WbMenuIcons.LineSpacing, checked = rubySpace)
 }

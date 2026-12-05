@@ -26,7 +26,7 @@ import com.aryan.reader.shared.parseSpendGuardError
 import com.aryan.reader.shared.parseSpendGuardSentinel
 import com.aryan.reader.shared.spendGuardSentinel
 import timber.log.Timber
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import com.aryan.reader.shared.ui.whitebear.TextButton
@@ -230,7 +230,7 @@ suspend fun executeRecapLogic(
 
     // 1. Fetch Past Summaries
     for (i in 0 until chapterIndex) {
-        onProgressUpdate("Analyzing Chapter ${i + 1}...")
+        onProgressUpdate(com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_analyzing_chapter, i + 1))
 
         val cached = summaryCacheManager.getSummary(epubBook.title, i)
         if (cached != null) {
@@ -264,7 +264,7 @@ suspend fun executeRecapLogic(
                         latch.complete(true)
                         val summary = sb.toString()
                         if (summary.isNotBlank()) {
-                            val chapterTitle = chapters.getOrNull(i)?.title ?: "Chapter ${i + 1}"
+                            val chapterTitle = chapters.getOrNull(i)?.title ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_chapter_n, i + 1)
                             summaryCacheManager.saveSummary(epubBook.title, i, chapterTitle, summary)
                             pastSummaries.add(summary)
                         }
@@ -275,7 +275,7 @@ suspend fun executeRecapLogic(
                 if (success && sb.isNotEmpty()) {
                     val summary = sb.toString()
 
-                    val chapterTitle = chapters.getOrNull(i)?.title ?: "Chapter ${i + 1}"
+                    val chapterTitle = chapters.getOrNull(i)?.title ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_chapter_n, i + 1)
 
                     summaryCacheManager.saveSummary(
                         bookTitle = epubBook.title,
@@ -294,7 +294,7 @@ suspend fun executeRecapLogic(
     }
 
     // 2. Get Current Context
-    onProgressUpdate("Reading current position...")
+    onProgressUpdate(com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_reading_position))
 
     val currentChapterText = paginator?.getPlainTextForChapter(chapterIndex)
         ?: withContext(Dispatchers.IO) {
@@ -313,7 +313,7 @@ suspend fun executeRecapLogic(
         textSoFar
     }
 
-    onProgressUpdate("Generating Recap...")
+    onProgressUpdate(com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_generating_recap))
     fetchRecap(
         pastSummaries = pastSummaries,
         currentText = finalContextText,

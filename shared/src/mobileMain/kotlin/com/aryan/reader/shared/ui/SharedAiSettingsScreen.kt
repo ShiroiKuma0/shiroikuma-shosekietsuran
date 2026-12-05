@@ -23,7 +23,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import com.aryan.reader.shared.ui.whitebear.Button
 import com.aryan.reader.shared.ui.whitebear.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -133,20 +133,20 @@ data class SharedAiSettingsStrings(
     val languageFilterLabel: String = "Language",
     val favoritesLabel: String = "Favorites",
     val allLanguagesLabel: String = "All",
-    val noFishVoicesFound: String = "No Fish voices found. Save a Fish API key and create voices at fish.audio.",
-    val noFavoriteVoices: String = "No favorite voices yet. Tap the star on any voice to add it here.",
+    val noFishVoicesFound: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_no_fish", "No Fish voices found. Save a Fish API key and create voices at fish.audio."),
+    val noFavoriteVoices: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_no_favorites", "No favourite voices yet. Tap the star on any voice to add it here."),
     val noVoicesForLanguage: (String) -> String = { "No voices for $it yet." },
-    val addFavoriteDescription: String = "Add to favorites",
-    val removeFavoriteDescription: String = "Remove from favorites",
+    val addFavoriteDescription: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_fav_add", "Add to favorites"),
+    val removeFavoriteDescription: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_fav_remove", "Remove from favorites"),
     // Key save/delete outcomes. The host reports what actually happened so a
     // failed write is visible instead of looking like a no-op.
     val onSaveKeyResult: (AiKeySaveResult) -> Unit = { },
     // Section titles. Voice selection is its own section, separate from keys
     // and models (Android keeps them on different screens).
-    val voicesSectionTitle: String = "Read aloud voice",
-    val voicesSectionDescription: String = "Pick the voice used for read aloud.",
+    val voicesSectionTitle: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_voice_title", "Read-aloud voice"),
+    val voicesSectionDescription: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_voice_desc", "Pick the voice used for reading aloud."),
     /** Trailing half of the save banner; Android's title-cases it (`provider` + "Key saved."). */
-    val keySavedMessage: String = "Key saved.",
+    val keySavedMessage: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_key_saved", "Key saved."),
     // Account reachability, so the backend line can say whether the wallet is
     // actually available. Hosts pass the live values.
     val backendStatusSignedIn: Boolean = false,
@@ -677,7 +677,7 @@ fun SharedAiSettingsScreen(
                                 value = "${selectedVoice.name} · ${selectedVoice.description}",
                                 onValueChange = {},
                                 readOnly = true,
-                                label = { Text("Voice") },
+                                label = { Text(readerString("wb_up_voice", "Voice")) },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = ttsVoiceMenuExpanded) },
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -688,7 +688,7 @@ fun SharedAiSettingsScreen(
                                 text = {
                                     Column {
                                         Text(voice.name)
-                                        Text(voice.description, style = MaterialTheme.typography.bodySmall)
+                                        Text(com.aryan.reader.shared.ui.whitebear.wbLabel(voice.description), style = MaterialTheme.typography.bodySmall)
                                     }
                                 },
                                 onClick = {
@@ -776,7 +776,7 @@ fun SharedAiSettingsScreen(
                     }
                     if (fishVoicesLoading) {
                         Text(
-                            "Loading voices…",
+                            com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_loading_voices", "Loading voices…"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -792,10 +792,10 @@ fun SharedAiSettingsScreen(
                                 }
                                 OutlinedTextField(
                                     value = selectedFishVoice?.let { "${it.title} · ${it.description}".trimEnd(' ', '·') }
-                                        ?: currentSettings.ttsSpeakerId.ifBlank { "Select a voice" },
+                                        ?: currentSettings.ttsSpeakerId.ifBlank { com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_select_voice", "Select a voice") },
                                     onValueChange = {},
                                     readOnly = true,
-                                    label = { Text("Voice") },
+                                    label = { Text(readerString("wb_up_voice", "Voice")) },
                                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = fishVoiceMenuExpanded) },
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -808,7 +808,7 @@ fun SharedAiSettingsScreen(
                                         Column {
                                             Text(voice.title)
                                             if (voice.description.isNotBlank()) {
-                                                Text(voice.description, style = MaterialTheme.typography.bodySmall)
+                                                Text(com.aryan.reader.shared.ui.whitebear.wbLabel(voice.description), style = MaterialTheme.typography.bodySmall)
                                             }
                                         }
                                     },
@@ -864,7 +864,7 @@ fun SharedAiSettingsScreen(
                     cloudCacheSummary?.let { cache ->
                         Text(
                             if (cache.hasCachedAudio) {
-                                "Cached cloud audio: ${cache.cachedChunkCount} chunks · ${cache.currentVoiceLabel}"
+                                com.aryan.reader.shared.ui.whitebear.wbText("wb_up_cached_audio", "Cached cloud audio: %1\$d parts · %2\$s", cache.cachedChunkCount, cache.currentVoiceLabel)
                             } else {
                                 "No cached cloud audio"
                             },
@@ -872,7 +872,7 @@ fun SharedAiSettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         if (cache.hasCachedAudio) {
-                            TextButton(onClick = onClearCloudTtsCache) { Text("Clear cached cloud audio") }
+                            TextButton(onClick = onClearCloudTtsCache) { Text(readerString("wb_up_clear_cloud_audio", "Clear cached cloud audio")) }
                         }
                     }
                 }
@@ -914,6 +914,7 @@ fun SharedAiSettingsScreen(
     providerToDelete?.let { provider ->
         val providerLabel = strings.providerLabels[provider] ?: currentSettings.providerLabel(provider)
         AlertDialog(
+            destructive = true,
             onDismissRequest = { providerToDelete = null },
             title = { Text(strings.deleteDialogTitle(providerLabel)) },
             text = { Text(strings.deleteDialogDescription) },
@@ -1635,8 +1636,8 @@ private fun CloudTtsBackendStatusLine(
     modelLabel: String,
 ) {
     val (text, isError) = when (backend) {
-        CloudTtsBackend.FISH_BYOK -> "Uses your Fish Audio key — no credits spent." to false
-        CloudTtsBackend.GEMINI_BYOK -> "Uses your Gemini key — no credits spent." to false
+        CloudTtsBackend.FISH_BYOK -> com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_fish_key", "Uses your Fish Audio key — no credits spent.") to false
+        CloudTtsBackend.GEMINI_BYOK -> com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_gemini_key", "Uses your Gemini key — no credits spent.") to false
         CloudTtsBackend.WORKER -> "No key for this model, so your wallet pays per chunk." to false
         CloudTtsBackend.UNAVAILABLE ->
             "Not ready: this model has no matching saved key. Save a ${if (modelLabel.startsWith("fish")) "Fish Audio" else "Gemini"} key, or sign in to use the wallet." to true
@@ -1681,7 +1682,7 @@ private fun SharedAiSettingsBannerRow(
             IconButton(onClick = onDismiss) {
                 Icon(
                     Icons.Default.Close,
-                    contentDescription = "Dismiss",
+                    contentDescription = readerString("wb_up_dismiss", "Dismiss"),
                     tint = if (isError) MaterialTheme.colorScheme.onErrorContainer
                     else MaterialTheme.colorScheme.onSecondaryContainer,
                 )

@@ -22,12 +22,12 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tag as TagIcon
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -75,11 +75,11 @@ fun SharedMobileTagSheet(
         if (normalizedQuery.isEmpty()) {
             allTags
         } else {
-            allTags.filter { it.name.contains(normalizedQuery, ignoreCase = true) }
+            allTags.filter { com.aryan.reader.shared.ui.whitebear.wbTagMatches(it.id, it.name, normalizedQuery) }
         }
     }
     val exactMatch = remember(allTags, normalizedQuery) {
-        allTags.any { it.name.equals(normalizedQuery, ignoreCase = true) }
+        allTags.any { com.aryan.reader.shared.ui.whitebear.wbTagMatches(it.id, it.name, normalizedQuery, exact = true) }
     }
     // Count once per sheet instead of scanning every selected book for every row.
     val tagCounts = remember(books, selectedBookIds) {
@@ -182,7 +182,7 @@ fun SharedMobileTagSheet(
                         }
                         Spacer(Modifier.width(12.dp))
                         Text(
-                            tag.name,
+                            com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name),
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.weight(1f),
                         )
@@ -204,6 +204,7 @@ fun SharedMobileTagSheet(
 
     tagPendingDeletion?.let { tag ->
         AlertDialog(
+            destructive = true,
             onDismissRequest = { tagPendingDeletion = null },
             title = { Text(readerString("menu_delete_tag", "Delete tag")) },
             text = {
@@ -211,7 +212,7 @@ fun SharedMobileTagSheet(
                     readerString(
                         "dialog_delete_tag_desc",
                         "Delete \"%1\$s\"? It will be removed from every book.",
-                        tag.name,
+                        com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name),
                     )
                 )
             },

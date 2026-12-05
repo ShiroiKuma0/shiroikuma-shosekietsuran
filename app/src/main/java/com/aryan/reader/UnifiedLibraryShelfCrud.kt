@@ -1,7 +1,7 @@
 package com.aryan.reader
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme

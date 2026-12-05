@@ -23,7 +23,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -131,7 +131,7 @@ fun SharedMobileAiDefinitionSheet(
                                 imageVector = if (isTtsSessionActive) Icons.Default.Stop else Icons.Default.PlayArrow,
                                 contentDescription = readerString(
                                     if (isTtsSessionActive) "action_stop" else "action_read_aloud",
-                                    if (isTtsSessionActive) "Stop" else "Read aloud"
+                                    if (isTtsSessionActive) com.aryan.reader.shared.ui.whitebear.wbText("wb_up_stop", "Stop") else com.aryan.reader.shared.ui.whitebear.wbText("wb_up_read_aloud", "Read aloud")
                                 )
                             )
                         }

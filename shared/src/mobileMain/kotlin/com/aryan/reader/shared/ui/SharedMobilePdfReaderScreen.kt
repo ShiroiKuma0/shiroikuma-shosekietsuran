@@ -99,7 +99,7 @@ import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import com.aryan.reader.shared.ui.whitebear.Button
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.DrawerValue
@@ -115,7 +115,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import com.aryan.reader.shared.ui.whitebear.NavigationDrawerItem
 import androidx.compose.material3.OutlinedTextField
@@ -6089,7 +6089,7 @@ private fun SharedMobilePdfReaderTopBar(
                 if (toolbarPreferences.isVisible(PdfReaderTool.BOOKMARK)) SharedMobilePdfOverflowItem(
                     readerString(
                         if (isBookmarked) "menu_remove_bookmark" else "menu_bookmark_this_page",
-                        if (isBookmarked) "Remove bookmark" else "Bookmark this page",
+                        if (isBookmarked) com.aryan.reader.shared.ui.whitebear.wbText("wb_up_bm_remove", "Remove bookmark") else com.aryan.reader.shared.ui.whitebear.wbText("wb_up_bm_add", "Bookmark this page"),
                     ),
                     onClick = {
                         showMoreMenu = false
@@ -6119,7 +6119,7 @@ private fun SharedMobilePdfReaderTopBar(
                 }
                 if (PdfReaderTool.REFLOW in SharedMobilePdfAvailableTools && toolbarPreferences.isVisible(PdfReaderTool.REFLOW)) SharedMobilePdfOverflowItem(
                     when {
-                        pdfReflowUiState.isGenerating -> "Generating Text View…"
+                        pdfReflowUiState.isGenerating -> com.aryan.reader.shared.ui.whitebear.wbText("wb_up_generating_text_view", "Generating text view…")
                         pdfReflowUiState.hasReflowBook -> "Open Text View"
                         else -> "Generate Text View"
                     },
@@ -6301,7 +6301,7 @@ private fun SharedMobilePdfToolbarCustomizationSheet(
             modifier = Modifier.fillMaxWidth().heightIn(max = 720.dp),
         ) {
             SharedToolbarCustomizationHeader(
-                title = "Customize Toolbar",
+                title = readerString("wb_up_customize_toolbar", "Customize Toolbar"),
                 onReset = resetToDefault,
                 onDismiss = onDismiss,
             )
@@ -6365,7 +6365,7 @@ fun SharedMobilePdfReflowProgressOverlay(progress: Float) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = readerString("generating_text_view", "Generating Text View…"),
+                    text = readerString("generating_text_view", com.aryan.reader.shared.ui.whitebear.wbText("wb_up_generating_text_view", "Generating text view…")),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
@@ -6422,10 +6422,12 @@ private fun SharedMobilePdfOverflowItem(
     )
 }
 
-private enum class SharedMobilePdfSystemUiMode(val label: String) {
+private enum class SharedMobilePdfSystemUiMode(private val labelEn: String) {
     ALWAYS_SHOW("Always Show"),
     SYNC_WITH_MENUS("Sync with Menus"),
-    ALWAYS_HIDE("Always Hide")
+    ALWAYS_HIDE("Always Hide");
+
+    val label: String get() = com.aryan.reader.shared.ui.whitebear.wbLabel(labelEn)
 }
 
 private fun SystemUiMode.toSharedMobilePdfSystemUiMode(): SharedMobilePdfSystemUiMode = when (this) {
@@ -6700,6 +6702,7 @@ private fun SharedMobilePdfTabsDrawerPage(
             onNewTab = onNewTab,
         )
         ListItem(
+            leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.Tabs, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.View)) },
             headlineContent = { Text(readerString("pdf_show_top_tab_strip", "Show top tab strip")) },
             trailingContent = {
                 Switch(
@@ -7062,7 +7065,7 @@ private fun SharedMobilePdfBookmarksDrawerPage(
         items(state.bookmarks.sortedBy { it.pageIndex }, key = { "bookmark_${it.pageIndex}_${it.createdAt}" }) { bookmark ->
             NavigationDrawerItem(
                 icon = { Icon(Icons.Default.Bookmark, contentDescription = null) },
-                label = { Text(bookmark.label.ifBlank { "Page ${bookmark.pageIndex + 1}" }) },
+                label = { Text(bookmark.label.ifBlank { com.aryan.reader.shared.ui.whitebear.wbText("wb_up_page_n", "Page %1\$d", bookmark.pageIndex + 1) }) },
                 selected = bookmark.pageIndex == (state.currentNearestPdfPageIndex ?: 0),
                 onClick = { onGoToPage(bookmark.pageIndex) },
                 badge = {
@@ -7139,6 +7142,7 @@ private fun SharedMobilePdfAnnotationsDrawerPage(
             items(filtered, key = { it.id }) { annotation ->
                 var menuExpanded by remember(annotation.id) { mutableStateOf(false) }
                 ListItem(
+                    leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.Edit, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.Mark)) },
                     headlineContent = {
                         Text(
                             annotation.text.ifBlank {
@@ -7153,7 +7157,7 @@ private fun SharedMobilePdfAnnotationsDrawerPage(
                                 Spacer(Modifier.width(8.dp))
                                 Text(readerString("pdf_page_short", "Page %1\$d", annotation.pageIndex + 1), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 if (annotation.comments.any { it.contents.isNotBlank() }) {
-                                    Spacer(Modifier.width(8.dp)); Text("${annotation.comments.count { it.contents.isNotBlank() }} comments", style = MaterialTheme.typography.labelSmall)
+                                    Spacer(Modifier.width(8.dp)); Text(readerString("wb_up_comments_n", "Comments: %1\$d", annotation.comments.count { it.contents.isNotBlank() }), style = MaterialTheme.typography.labelSmall)
                                 }
                             }
                             annotation.note?.takeIf { it.isNotBlank() }?.let { note ->
@@ -7191,6 +7195,7 @@ private fun SharedMobilePdfAnnotationsDrawerPage(
     }
     deleteTarget?.let { target ->
         AlertDialog(
+            destructive = true,
             onDismissRequest = { deleteTarget = null },
             title = { Text(readerString("dialog_delete_highlight", "Delete Highlight?")) },
             text = { Text(readerString("desktop_delete_highlight_desc", "This removes the highlight and its note.")) },

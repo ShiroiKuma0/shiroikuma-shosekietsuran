@@ -87,9 +87,9 @@ data class SharedToolbarFlatItem(
 )
 
 private fun sharedToolbarSectionTitle(section: SharedToolbarSection): String = when (section) {
-    SharedToolbarSection.TOP -> "Top Bar"
-    SharedToolbarSection.BOTTOM -> "Bottom Bar"
-    SharedToolbarSection.HIDDEN -> "Hidden Tools"
+    SharedToolbarSection.TOP -> com.aryan.reader.shared.ui.whitebear.wbText("wb_up_top_bar", "Top bar")
+    SharedToolbarSection.BOTTOM -> com.aryan.reader.shared.ui.whitebear.wbText("wb_up_bottom_bar", "Bottom bar")
+    SharedToolbarSection.HIDDEN -> com.aryan.reader.shared.ui.whitebear.wbText("wb_up_hidden_tools", "Hidden tools")
 }
 
 private fun buildSharedToolbarSections(

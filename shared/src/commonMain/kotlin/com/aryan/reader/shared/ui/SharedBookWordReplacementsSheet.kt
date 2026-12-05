@@ -30,7 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import com.aryan.reader.shared.ui.whitebear.Switch
 import androidx.compose.material3.Text
@@ -264,7 +264,7 @@ private fun BookRuleEditorCard(
                 singleLine = !isRegex,
                 isError = !validation.isValid,
                 supportingText = if (validation.message != null) {
-                    { Text(validation.message.orEmpty()) }
+                    { Text(readerValidationMessage(validation.message.orEmpty())) }
                 } else {
                     null
                 },
@@ -379,6 +379,7 @@ private fun BookReplacementRuleList(
         rules.forEach { rule ->
             val emptyLabel = labels.emptyReplacement
             ListItem(
+                leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.Edit, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.Mark)) },
                 headlineContent = {
                     Text(
                         text = rule.summaryText(emptyLabel),

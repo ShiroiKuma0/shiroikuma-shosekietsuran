@@ -106,7 +106,7 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
@@ -118,7 +118,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -1860,7 +1860,7 @@ private fun PdfViewerScreenContent(
                 // Explicit user edit (page insert remapped bookmarks).
                 viewModel.saveBookmarksUserEdit(activeBookId, result.bookmarksJson, effectivePdfUri)
 
-                showBanner("Page added at ${targetIndex + 1}")
+                showBanner(context.getString(com.aryan.reader.R.string.wb_up_page_added, targetIndex + 1))
                 Timber.tag(PDF_BLANK_PAGE_PERSISTENCE_TAG).i(
                     "ui.insert.scroll.start bookId=$activeBookId targetIndex=$targetIndex displayMode=$displayMode"
                 )
@@ -2004,7 +2004,7 @@ private fun PdfViewerScreenContent(
                 // Explicit user edit (page delete remapped bookmarks).
                 viewModel.saveBookmarksUserEdit(activeBookId, result.bookmarksJson, effectivePdfUri)
 
-                showBanner("Page deleted")
+                showBanner(context.getString(com.aryan.reader.R.string.wb_up_page_deleted))
 
                 val newMax = (virtualPages.size - 1).coerceAtLeast(0)
                 if (currentPage > newMax) {
@@ -2312,7 +2312,7 @@ private fun PdfViewerScreenContent(
             }
 
             if (pageRemoved) {
-                showBanner("Extra page removed")
+                showBanner(context.getString(com.aryan.reader.R.string.wb_up_extra_page_removed))
             }
         }
     }
@@ -5323,6 +5323,7 @@ private fun PdfViewerScreenOverlays(surfaceState: PdfViewerSurfaceState) {
                     LazyColumn(modifier = Modifier.fillMaxWidth()) {
                         items(pdfFiles, key = { it.bookId }) { file ->
                             ListItem(
+                                leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.OpenFile, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.View)) },
                                 headlineContent = {
                                     Text(
                                         file.cardTitle(uiState.usePdfFileNameAsDisplayName),
@@ -5599,7 +5600,7 @@ private fun PdfViewerScreenOverlays(surfaceState: PdfViewerSurfaceState) {
                 },
                 onCopy = {
                     val clip = ClipData.newPlainText(
-                        "Copied Text",
+                        com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_copied_text),
                         targetHighlight.text
                     )
                     clipboardManager.setText(
@@ -10038,7 +10039,7 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.PdfViewer
                 return@PdfBottomBar
             } else if (isOss) {
                 showBanner(
-                    "Bubble Zoom is only available in Playstore version of 白い熊 書籍閲覧",
+                    com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_bubble_playstore_only),
                     isError = true
                 )
             } else if (!isBubbleZoomModeActive && !viewModel.isSpeechBubbleModelAvailable(context)) {

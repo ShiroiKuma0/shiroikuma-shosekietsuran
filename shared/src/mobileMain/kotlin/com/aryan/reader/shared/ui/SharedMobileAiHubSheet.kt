@@ -26,7 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -326,6 +326,7 @@ private fun SharedMobileAiCacheTab(
                 var expanded by remember(entry.sectionIndex) { mutableStateOf(false) }
                 Column(modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }) {
                     ListItem(
+                        leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.Sparkle, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.View)) },
                         headlineContent = {
                             Text(
                                 entry.sectionTitle,

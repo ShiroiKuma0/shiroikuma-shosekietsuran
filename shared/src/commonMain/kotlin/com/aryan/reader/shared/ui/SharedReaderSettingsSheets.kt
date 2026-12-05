@@ -27,14 +27,14 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import com.aryan.reader.shared.ui.whitebear.DropdownMenu
 import com.aryan.reader.shared.ui.whitebear.DropdownMenuItem
 import com.aryan.reader.shared.ui.whitebear.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.Slider
 import com.aryan.reader.shared.ui.whitebear.Switch
 import androidx.compose.material3.Surface
@@ -560,7 +560,7 @@ fun SharedReaderFormatPreview(
     fontWeight: Int,
     letterSpacing: Float,
     lineHeightMultiplier: Float,
-    previewText: String = "The art of reading, perfected",
+    previewText: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_preview_tagline", "The art of reading, perfected"),
     sampleText: String = "0123456789  ·  Aa Bb Cc"
 ) {
     Surface(
@@ -600,8 +600,8 @@ fun SharedReaderFormatStepperRow(
     onDecrease: () -> Unit,
     onIncrease: () -> Unit,
     onClick: () -> Unit,
-    decreaseContentDescription: String = "Decrease $label",
-    increaseContentDescription: String = "Increase $label"
+    decreaseContentDescription: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_decrease", "Decrease %1\$s", label),
+    increaseContentDescription: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_increase", "Increase %1\$s", label)
 ) {
     Surface(
         onClick = onClick,

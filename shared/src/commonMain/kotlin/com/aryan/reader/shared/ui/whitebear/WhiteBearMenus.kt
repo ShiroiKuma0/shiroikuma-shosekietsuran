@@ -614,3 +614,7 @@ fun WhiteBearSettingsSwitchRow(
         Switch(checked = checked, onCheckedChange = { onToggle() }, enabled = enabled)
     }
 }
+
+/** A role's colour, for callers that do not import the extension. */
+@Composable
+fun whiteBearRoleColor(role: MenuRole): Color = role.color()

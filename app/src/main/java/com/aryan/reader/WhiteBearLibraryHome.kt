@@ -86,7 +86,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -94,7 +94,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -445,7 +445,7 @@ private fun WhiteBearLibraryFilterRow(
     var authorQuery by remember { mutableStateOf("") }
     var authorSortByLastName by rememberSaveable { mutableStateOf(false) }
     val filtersActive = selectedAuthor != null || selectedTagId != null
-    val sortedTags = remember(allTags) { allTags.sortedBy { it.name.lowercase() } }
+    val sortedTags = remember(allTags) { allTags.sortedBy { com.aryan.reader.shared.ui.whitebear.wbTagName(it.id, it.name).lowercase() } }
     val visibleAuthors = remember(authors, authorQuery, authorSortByLastName) {
         val filtered = if (authorQuery.isBlank()) {
             authors
@@ -538,7 +538,7 @@ private fun WhiteBearLibraryFilterRow(
             DropdownMenu(expanded = tagMenuOpen, onDismissRequest = { tagMenuOpen = false }) {
                 sortedTags.forEach { tag ->
                     DropdownMenuItem(
-                        text = { Text(tag.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        text = { Text(com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         trailingIcon = if (tag.id == selectedTagId) {
                             { Icon(Icons.Default.Check, contentDescription = null) }
                         } else null,
@@ -743,11 +743,7 @@ internal fun WhiteBearLibraryDialogs(
         val wbFrame = remember { com.aryan.reader.whitebear.WhiteBearUiState.get(context) }
         val deleteColor = MenuRole.Delete.color()
         AlertDialog(
-            modifier = Modifier.border(
-                wbFrame.borderWidth.coerceAtLeast(1f).dp,
-                MaterialTheme.colorScheme.outline,
-                MaterialTheme.shapes.extraLarge
-            ),
+            destructive = true,
             onDismissRequest = { host.deleteCandidate = null },
             icon = { Icon(Icons.Default.Delete, contentDescription = null, tint = deleteColor) },
             title = { Text(stringResource(R.string.wb_lib_delete_title)) },

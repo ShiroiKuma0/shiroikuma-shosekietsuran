@@ -33,7 +33,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -271,9 +271,9 @@ internal fun SharedMobilePdfAnnotationBottomSheet(
                             contentColor = MaterialTheme.colorScheme.onErrorContainer
                         )
                     ) {
-                        Icon(Icons.Default.Delete, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Delete")
+                        Icon(Icons.Default.Delete, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(readerString("wb_up_delete", "Delete"))
                     }
-                    Button(onClick = dismissWithFlush) { Text("Done") }
+                    Button(onClick = dismissWithFlush) { Text(readerString("wb_up_done", "Done")) }
                 }
             }
         }
@@ -391,7 +391,7 @@ private fun SharedMobilePdfCommentThread(
                 Column(Modifier.weight(1f)) {
                     Text(comment.author.ifBlank { DEFAULT_SHARED_PDF_COMMENT_AUTHOR }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     Text(comment.contents, style = MaterialTheme.typography.bodyMedium)
-                    Row { TextButton({ onReply(comment) }) { Text("Reply") }; TextButton({ onEdit(comment) }) { Text("Edit") }; TextButton({ onDelete(comment) }) { Text("Delete", color = MaterialTheme.colorScheme.error) } }
+                    Row { TextButton({ onReply(comment) }) { Text(readerString("wb_up_reply", "Reply")) }; TextButton({ onEdit(comment) }) { Text(readerString("wb_up_edit", "Edit")) }; TextButton({ onDelete(comment) }) { Text(readerString("wb_up_delete", "Delete"), color = MaterialTheme.colorScheme.error) } }
                 }
             }
             SharedMobilePdfCommentThread(comments, comment.id, depth + 1, visited + comment.id, onReply, onEdit, onDelete)

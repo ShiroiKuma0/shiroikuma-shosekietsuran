@@ -203,7 +203,7 @@ fun SharedHomeScreen(
                 Button(onClick = onImportBooks) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(readerString("desktop_import_files", "Import files"))
+                    Text(readerString("desktop_import_files", com.aryan.reader.shared.ui.whitebear.wbText("wb_up_import_files", "Import files")))
                 }
             }
         }
@@ -240,7 +240,7 @@ fun SharedHomeScreen(
                     icon = Icons.AutoMirrored.Filled.LibraryBooks,
                     title = readerString("no_recent_files", "No recent files"),
                     body = "Open books from the library and they will appear here.",
-                    actionLabel = "Import files",
+                    actionLabel = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_import_files", "Import files"),
                     onAction = onImportBooks,
                     secondaryActionLabel = "Add folder",
                     onSecondaryAction = onImportFolder,
@@ -1038,7 +1038,7 @@ private fun DesktopLibraryCommandBar(
             Button(onClick = onImportBooks) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(readerString("desktop_import_files", "Import files"))
+                Text(readerString("desktop_import_files", com.aryan.reader.shared.ui.whitebear.wbText("wb_up_import_files", "Import files")))
             }
             OutlinedButton(onClick = onImportFolder) {
                 Icon(Icons.Default.CreateNewFolder, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -1102,7 +1102,7 @@ private fun StackedLibraryCommandBar(
             Button(onClick = onImportBooks) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(readerString("desktop_import_files", "Import files"))
+                Text(readerString("desktop_import_files", com.aryan.reader.shared.ui.whitebear.wbText("wb_up_import_files", "Import files")))
             }
             OutlinedButton(onClick = onImportFolder) {
                 Icon(Icons.Default.CreateNewFolder, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -1320,7 +1320,7 @@ private fun LibraryContent(
                             icon = Icons.Default.Search,
                             title = if (state.rawLibraryBooks.isEmpty()) "Your library is empty" else "No books match",
                             body = if (state.rawLibraryBooks.isEmpty()) "Import files into app storage or add a folder from the toolbar." else "Adjust search, sort, or filters to see more books.",
-                            actionLabel = if (state.rawLibraryBooks.isEmpty()) "Import files" else "Clear filters",
+                            actionLabel = if (state.rawLibraryBooks.isEmpty()) com.aryan.reader.shared.ui.whitebear.wbText("wb_up_import_files", "Import files") else com.aryan.reader.shared.ui.whitebear.wbText("wb_up_clear_filters", "Clear filters"),
                             onAction = {
                                 if (state.rawLibraryBooks.isEmpty()) {
                                     onImportBooks()
@@ -1683,7 +1683,7 @@ private fun LibraryFilterPanel(
                                 leadingIcon = { Icon(Icons.Default.Tag, contentDescription = null, modifier = Modifier.size(16.dp)) },
                                 label = {
                                     Text(
-                                        tag.name,
+                                        com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.widthIn(max = 160.dp)

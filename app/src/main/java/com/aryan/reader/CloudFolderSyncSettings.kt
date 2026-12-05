@@ -13,7 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import com.aryan.reader.shared.ui.whitebear.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -266,7 +266,7 @@ internal fun CloudFolderSyncSettingsDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Done") }
+            TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_up_done)) }
         },
     )
 }
@@ -308,7 +308,7 @@ internal fun CloudFolderSyncSettingsContent(
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
         if (liveCloudFolders.isNotEmpty()) {
             HorizontalDivider()
-            Text("Folders in Drive", fontWeight = FontWeight.SemiBold)
+            Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_cf_in_drive), fontWeight = FontWeight.SemiBold)
             Text(
                 "Folders currently stored in Drive. Removing from this device keeps the cloud copy; deleting from Drive removes it everywhere.",
                 style = MaterialTheme.typography.bodySmall,
@@ -323,7 +323,7 @@ internal fun CloudFolderSyncSettingsContent(
             }
         }
 
-        Text("Folders", fontWeight = FontWeight.SemiBold)
+        Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_cf_dirs), fontWeight = FontWeight.SemiBold)
         Text(
             if (selectableFolderCount == 0) {
                 "Add folders from the Folders tab, then choose which ones to sync here."
@@ -337,7 +337,7 @@ internal fun CloudFolderSyncSettingsContent(
         val unresolvedConflicts = state.conflicts.filter { it.resolution == CloudFolderConflictResolution.DEFER }
         if (unresolvedConflicts.isNotEmpty()) {
             HorizontalDivider()
-            Text("Conflicts needing review", fontWeight = FontWeight.SemiBold)
+            Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_cf_conflicts), fontWeight = FontWeight.SemiBold)
             Text(
                 "Sync pauses until each changed item has an explicit decision. If the folder changes again, the decision is safely reset.",
                 style = MaterialTheme.typography.bodySmall,
@@ -364,7 +364,7 @@ internal fun CloudFolderSyncSettingsContent(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    "Folders",
+                    androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_cf_dirs),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -379,7 +379,7 @@ internal fun CloudFolderSyncSettingsContent(
                             )
                         )
                     },
-                ) { Text("Select all") }
+                ) { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_up_select_all)) }
                 TextButton(
                     enabled = selectedCount > 0,
                     onClick = {
@@ -389,7 +389,7 @@ internal fun CloudFolderSyncSettingsContent(
                             )
                         )
                     },
-                ) { Text("Clear all") }
+                ) { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_up_clear_all)) }
             }
 
             folders.forEach { folder ->
@@ -453,7 +453,7 @@ private fun CloudFolderDriveRow(
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(onClick = onRemoveFolderLocally) { Text("Remove from this device") }
+            OutlinedButton(onClick = onRemoveFolderLocally) { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_cf_remove_local)) }
             TextButton(onClick = onDeleteFolderFromCloud) {
                 Text(
                     "Delete from Drive",
@@ -497,27 +497,27 @@ private fun CloudFolderConflictRow(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             CloudFolderConflictAction(
-                title = "Local",
+                title = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_cf_local),
                 selected = selectedResolution == CloudFolderConflictResolution.KEEP_LOCAL,
                 onClick = { onResolution(CloudFolderConflictResolution.KEEP_LOCAL) },
                 modifier = Modifier.weight(1f),
             )
             CloudFolderConflictAction(
-                title = "Cloud",
+                title = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_cf_cloud),
                 selected = selectedResolution == CloudFolderConflictResolution.KEEP_REMOTE,
                 onClick = { onResolution(CloudFolderConflictResolution.KEEP_REMOTE) },
                 modifier = Modifier.weight(1f),
             )
             if (conflict.type.supportsKeepBoth()) {
                 CloudFolderConflictAction(
-                    title = "Both",
+                    title = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_cf_both),
                     selected = selectedResolution == CloudFolderConflictResolution.KEEP_BOTH,
                     onClick = { onResolution(CloudFolderConflictResolution.KEEP_BOTH) },
                     modifier = Modifier.weight(1f),
                 )
             }
             CloudFolderConflictAction(
-                title = "Later",
+                title = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_cf_later),
                 selected = selectedResolution == CloudFolderConflictResolution.DEFER,
                 onClick = { onResolution(CloudFolderConflictResolution.DEFER) },
                 modifier = Modifier.weight(1f),
@@ -681,7 +681,7 @@ internal fun CloudFolderIncomingFolderPromptDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Folder available from another device") },
+        title = { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_cf_from_other)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -704,13 +704,13 @@ internal fun CloudFolderIncomingFolderPromptDialog(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 IncomingFolderChoiceButton(
-                    title = "Keep in 白い熊 書籍閲覧",
+                    title = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_cf_keep_in_app),
                     summary = "Recommended · Download an offline copy to this device.",
                     onClick = { onChoice(CloudFolderIncomingChoice.DOWNLOAD_ALL) },
                     primary = true,
                 )
                 IncomingFolderChoiceButton(
-                    title = "Choose device folder",
+                    title = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_cf_choose_dir),
                     summary = "Optional · Store the folder in a location you choose.",
                     onClick = {
                         onChoice(CloudFolderIncomingChoice.BIND_LOCAL_FOLDER)
@@ -720,7 +720,7 @@ internal fun CloudFolderIncomingFolderPromptDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Not now") }
+            TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_up_not_now)) }
         },
     )
 }

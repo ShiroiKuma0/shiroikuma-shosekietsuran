@@ -104,3 +104,15 @@ private fun Any?.toAndroidStringArgument(): String {
 private fun trimTrailingZeroDecimal(value: String): String {
     return value.removeSuffix(".0")
 }
+
+/**
+ * shiroikuma fork: the word-replacement engine has no access to resources and answers in
+ * English; its two fixed messages are put into the app's language where they are shown. Any
+ * other text is the regex engine's own error and is passed through.
+ */
+@Composable
+fun readerValidationMessage(message: String): String = when (message) {
+    "Enter text to replace." -> readerString("wb_up_enter_text_to_replace", "Enter text to replace.")
+    "This regex is not valid." -> readerString("wb_up_regex_invalid", "This regex is not valid.")
+    else -> message
+}

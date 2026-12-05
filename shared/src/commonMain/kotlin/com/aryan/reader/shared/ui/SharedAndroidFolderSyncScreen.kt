@@ -25,7 +25,7 @@ import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.AssistChip
 import com.aryan.reader.shared.ui.whitebear.Button
 import androidx.compose.material3.CardDefaults
@@ -235,6 +235,7 @@ fun SharedAndroidFolderSyncScreen(
     }
     disablingFolder?.let { folder ->
         AlertDialog(
+            destructive = true,
             onDismissRequest = { disablingFolder = null },
             title = { Text(strings.disableDialogTitle) },
             text = { Text(strings.disableDialogDescription) },
