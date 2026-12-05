@@ -2,6 +2,42 @@
 
 Everything built on top of stock Episteme, per release.
 
+## 1.0.60+004 — 2026-12-05
+
+Base: Episteme Android v1.0.60 (oss) — the fork moves from v1.0.57 to v1.0.60 and takes over upstream's unified library, EPUB media overlays and everything else of 1.0.58–1.0.60. On top of `1.0.57+011`. Builds `+001`–`+003` were not released; `+001` crashed on opening a book.
+
+### Data safety
+
+- **The library database is guarded against a downgrade.** Room wipes a database that is newer than the app. Before every schema upgrade the database is now copied aside (`<name>.v<old>.bak`, the last three kept), and an app that finds a newer database sets it aside and restores the matching copy instead of starting empty. Versions up to `1.0.57+011` have no such guard: going back to one of them from 1.0.60 still empties the library.
+- **Export / Import shows that it is working.** While an export or import runs, the panel shows a progress bar with the current step and no buttons, and cannot be dismissed — no live “Import” button beside “Importing…”.
+
+### Fixes
+
+- **Opening a book no longer crashes.** With upstream's additions the reader screen's largest lambda captured more than the 255 values a constructor can take, and Android rejected the class (`VerifyError`). The fork's reader state now lives in one holder, and the build counts the captures of every lambda and fails above 250.
+
+### Library
+
+- **Our library on upstream's unified library**: the sort pill, the advanced filter with its badge, the status chips, the author and tag filter, the layout menu (list or covers, cover height, title and author size), rescan by button or pull, the fast scrollbar, the cover menu, and parallel reading for two or three selected books. The continue-reading card is not shown; the UI page opens from an icon in the library header.
+
+### UI & theming
+
+- **Every item has its own colour role**, set in the section of its item on the UI page — Foundation, Text, Buttons, Switches and chips, Dialogs, Menus, Lists, Bars, Section icons — 36 roles in all. Upstream's screens take their colours from these roles through the Material colour scheme. A role split off an older one starts from the value the older one had.
+- **“Reset all colours”** in Maintenance; reset confirmations are red; the token's “Regenerate” is a pill row of its own.
+- **Settled menu icon colours**: start and sync `#00A550`, edit and bookmark `#0066FF`, accounts and devices `#00B0FF`, stop and clear `#FF3D7F`, share orange, delete red.
+- **Section icons in seven colours**, on every heading and on its chip in the index; **an icon on every row**, sized by the row's label.
+- **“App language”** is the first section: 日本語 and English as pills on top, the other languages in a framed list, each with its flag, its name in its own language, its country and its tag. The choice is stored by the app and put in force again at every start, so it survives an update. The home menu's language entry opens the same dialog.
+- **“About this app”** under the chip index: package, version, version code, upstream version, build, install dates, running time, author, origin and licence, with a link to the source.
+- **The remaining Material buttons, menus and floating buttons** — upstream's new library among them — are the theme's outlined pills and pill menus.
+- The fast scrollbar's thumb and the page-turn preview follow the colour roles.
+
+### Japanese
+
+- **Every text of the fork is translated**: the UI page, the colour picker, the Export / Import panel, the library, the annotation library, the parallel-read bar and its nine layouts, the split pane. The Japanese file holds every key of the default one (2,471).
+
+### Packaging
+
+- `shiroikuma-shosekietsuran_1.0.60+004_arm64-v8a.apk`, signed, version code 660004.
+
 ## 1.0.57+011 — 2026-11-20
 
 Base: Episteme Android v1.0.57 (oss). The black-yellow look applied to every menu, drawer and settings row, a folding UI page, and a more forgiving link tap, on top of `1.0.57+008`. Builds `+009` and `+010` were test builds and are both contained here.
