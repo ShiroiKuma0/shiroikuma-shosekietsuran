@@ -60,7 +60,7 @@ import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.outlined.FileOpen
 import com.aryan.reader.shared.ui.whitebear.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -78,7 +78,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -437,7 +437,7 @@ fun SharedMobileLibraryFilterDialog(
                                     tagIds = currentFilters.tagIds.toggleMember(tag.id),
                                 )
                             },
-                            label = { Text(tag.name) },
+                            label = { Text(com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name)) },
                             leadingIcon = {
                                 Box(
                                     modifier = Modifier.size(10.dp).background(
@@ -756,7 +756,7 @@ internal fun SharedMobileBookTagChipsRow(
                             .background(tagColor, CircleShape)
                     )
                     Text(
-                        text = tag.name,
+                        text = com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
@@ -1015,7 +1015,7 @@ internal fun SharedMobileBookCover(
                 ) {
                     Icon(
                         Icons.Default.Check,
-                        contentDescription = "Selected",
+                        contentDescription = readerString("wb_up_selected", "Selected"),
                         modifier = Modifier
                             .size(if (compact) 32.dp else 48.dp)
                             .background(MaterialTheme.colorScheme.primary, CircleShape)
@@ -1033,7 +1033,7 @@ internal fun SharedMobileBookCover(
                 ) {
                     Icon(
                         Icons.Default.Info,
-                        contentDescription = "Not available locally",
+                        contentDescription = readerString("wb_up_not_local", "Not available locally"),
                         modifier = Modifier.size(if (compact) 32.dp else 48.dp),
                         tint = Color.White,
                     )
@@ -1306,7 +1306,7 @@ internal fun SharedMobileFolderCard(
                 }
                 Box {
                     IconButton(onClick = { showMenu = true }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "Folder options")
+                        Icon(Icons.Default.MoreVert, contentDescription = readerString("wb_up_dir_options", "Directory options"))
                     }
                     SharedDropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                         DropdownMenuItem(
@@ -1517,7 +1517,7 @@ internal fun List<BookItem>.filteredSharedMobileBooks(query: String): List<BookI
             book.title?.contains(normalized, ignoreCase = true) == true ||
             book.author?.contains(normalized, ignoreCase = true) == true ||
             book.sourceFolder?.contains(normalized, ignoreCase = true) == true ||
-            book.tags.any { it.name.contains(normalized, ignoreCase = true) }
+            book.tags.any { com.aryan.reader.shared.ui.whitebear.wbTagMatches(it.id, it.name, normalized) }
     }
 }
 

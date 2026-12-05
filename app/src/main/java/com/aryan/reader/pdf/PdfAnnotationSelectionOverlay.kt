@@ -268,7 +268,7 @@ internal data class PdfSelectionPageLayout(
 
 /**
  * Floating selection menu anchored near the selection: Duplicate / Delete /
- * Change style, no icons. "Change style" swaps the menu for an inline style
+ * Change style, no icons. com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_change_style) swaps the menu for an inline style
  * panel (same anchor): ink-settings slider + palette with live preview and
  * slim Cancel | Done. The spectrum edits the selected palette slot, like the
  * ink settings popup — no new circles are created. Rendered outside the zoom
@@ -306,7 +306,7 @@ internal fun PdfInkSelectionEditBar(
             ) {
                 SelectionMenuTextButton(label = "Duplicate", onClick = onDuplicate, enabled = canDuplicate)
                 SelectionMenuTextButton(label = "Delete", onClick = onDelete)
-                SelectionMenuTextButton(label = "Change style", onClick = { showStylePanel = true })
+                SelectionMenuTextButton(label = com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_change_style), onClick = { showStylePanel = true })
             }
         } else {
             PdfSelectionStylePanel(

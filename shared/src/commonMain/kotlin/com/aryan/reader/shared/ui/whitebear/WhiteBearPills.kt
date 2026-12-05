@@ -121,6 +121,16 @@ private fun Pill(
     val accent = colors?.let { c ->
         c.containerColor.takeIf { it != Color.Transparent && it.alpha > 0f } ?: c.contentColor
     }
+    // In a dialog the slot decides: the confirming button is the main one, the dismissing never.
+    val main = when (LocalWhiteBearDialogSlot.current) {
+        WhiteBearDialogSlot.Confirm -> true
+        WhiteBearDialogSlot.Dismiss -> false
+        null -> main
+    }
+    // The confirming button of a dialog that destroys something lends the delete red.
+    val colors = if (LocalWhiteBearDestructive.current && LocalWhiteBearDialogSlot.current == WhiteBearDialogSlot.Confirm) {
+        ButtonDefaults.outlinedButtonColors(contentColor = MenuRole.Delete.color())
+    } else colors
     val items = LocalWhiteBearItemColors.current
     // A caller's own colour (a destructive red) goes to frame and label alike; otherwise each
     // takes its own role.
@@ -169,6 +179,7 @@ data class WhiteBearItemColors(
     val divider: Color = Color.Unspecified,
     val heading: Color = Color.Unspecified,
     val dialogFrame: Color = Color.Unspecified,
+    val sheetFrame: Color = Color.Unspecified,
     val warning: Color = Color.Unspecified,
 )
 

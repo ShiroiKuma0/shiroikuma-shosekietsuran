@@ -49,7 +49,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import com.aryan.reader.shared.ui.whitebear.DropdownMenu
 import com.aryan.reader.shared.ui.whitebear.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,7 +58,7 @@ import com.aryan.reader.shared.ui.whitebear.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import com.aryan.reader.shared.ui.whitebear.NavigationDrawerItem
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Slider
@@ -190,16 +190,16 @@ internal fun SharedMobileEpubFormatSheet(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Box {
                     Row(Modifier.clickable { showModeMenu = true }.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (isLocalMode) "Local Format" else "Global Format", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(if (isLocalMode) com.aryan.reader.shared.ui.whitebear.wbText("wb_up_local_format", "Local Format") else com.aryan.reader.shared.ui.whitebear.wbText("wb_up_global_format", "Global Format"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         Icon(Icons.Default.ArrowDropDown, contentDescription = readerString("format_select_mode", "Select format mode"), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     }
                     SharedDropdownMenu(expanded = showModeMenu, onDismissRequest = { showModeMenu = false }) {
-                        DropdownMenuItem(text = { Column { Text(readerString("format_global", "Global Format"), fontWeight = FontWeight.Bold); Text(
+                        DropdownMenuItem(text = { Column { Text(readerString("format_global", com.aryan.reader.shared.ui.whitebear.wbText("wb_up_global_format", "Global Format")), fontWeight = FontWeight.Bold); Text(
                                     readerString("auto_scroll_desc_global", "Applies to all files"),
                                     style = MaterialTheme.typography.bodySmall,
                                 ) } }, onClick = { onLocalModeChange(false); showModeMenu = false })
                         HorizontalDivider()
-                        DropdownMenuItem(text = { Column { Text(readerString("format_local", "Local Format"), fontWeight = FontWeight.Bold); Text(
+                        DropdownMenuItem(text = { Column { Text(readerString("format_local", com.aryan.reader.shared.ui.whitebear.wbText("wb_up_local_format", "Local Format")), fontWeight = FontWeight.Bold); Text(
                                     readerString("format_saved_for_this_file", "Saved for this file"),
                                     style = MaterialTheme.typography.bodySmall,
                                 ) } }, onClick = { onLocalModeChange(true); showModeMenu = false })
@@ -364,7 +364,7 @@ internal fun SharedMobileEpubFormatSheet(
     }
 }
 
-internal enum class SharedMobileReaderFormatAdjustment(val title: String) {
+internal enum class SharedMobileReaderFormatAdjustment(private val titleEn: String) {
     FONT_SIZE("Font size"),
     FONT_WEIGHT("Font weight"),
     LETTER_SPACING("Letter spacing"),
@@ -373,7 +373,9 @@ internal enum class SharedMobileReaderFormatAdjustment(val title: String) {
     IMAGE_SIZE("Image size"),
     HORIZONTAL_MARGIN("Horizontal margin"),
     VERTICAL_MARGIN("Vertical margin"),
-    SPREAD_GAP("Spread gap")
+    SPREAD_GAP("Spread gap");
+
+    val title: String get() = com.aryan.reader.shared.ui.whitebear.wbLabel(titleEn)
 }
 
 @Composable
@@ -387,7 +389,7 @@ internal fun SharedMobileEpubFormatPreview(settings: ReaderSettings) {
             val previewWeight = settings.fontWeight.takeIf { it > 0 }?.let(::FontWeight)
             val previewFontFamily = rememberSharedReaderFontFamily(settings.fontFamily, settings.customFontPath)
             Text(
-                "The art of reading, perfected",
+                com.aryan.reader.shared.ui.whitebear.wbText("wb_up_preview_tagline", "The art of reading, perfected"),
                 fontFamily = previewFontFamily,
                 fontSize = settings.fontSize.sp,
                 fontWeight = previewWeight,
@@ -843,7 +845,7 @@ internal fun SharedMobileEpubThemeGridItem(
             contentAlignment = Alignment.Center
         ) { Text("Aa", color = foreground, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.height(8.dp))
-        Text(theme.name, style = MaterialTheme.typography.labelSmall, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clickable(onClick = onSelected))
+        Text(com.aryan.reader.shared.ui.whitebear.wbLabel(theme.name), style = MaterialTheme.typography.labelSmall, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clickable(onClick = onSelected))
         if (onEdit != null && onDelete != null) {
             Spacer(Modifier.height(6.dp))
             Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
@@ -1154,7 +1156,7 @@ fun SharedMobileEpubChapterChangeIndicator(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                if (progress >= 1f) releaseLabel else "Pull further... (${(progress * 100).toInt()}%)",
+                if (progress >= 1f) releaseLabel else com.aryan.reader.shared.ui.whitebear.wbText("wb_up_pull_further", "Pull further… (%1\$d%%)", (progress * 100).toInt()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.inverseOnSurface,
                 textAlign = TextAlign.Center
@@ -1213,7 +1215,7 @@ internal fun SharedMobileEpubVisualOptionsSheet(
                     {
                         when (it) {
                             ReaderPageSpreadMode.SINGLE -> "Single"
-                            ReaderPageSpreadMode.TWO_PAGE -> "Two pages"
+                            ReaderPageSpreadMode.TWO_PAGE -> com.aryan.reader.shared.ui.whitebear.wbText("wb_up_two_pages", "Two pages")
                         }
                     }
                 ) { onSettingsChange(settings.copy(pageSpreadMode = it)) }

@@ -276,7 +276,7 @@ private fun DrawScope.drawSharedRotationDegreePill(
 
 /**
  * Floating selection menu anchored near the selection: Duplicate / Delete /
- * Change style, no icons. "Change style" swaps the menu for an inline style
+ * Change style, no icons. com.aryan.reader.shared.ui.whitebear.wbText("wb_up_change_style", "Change style") swaps the menu for an inline style
  * panel (same anchor): ink-settings slider + palette with live preview and
  * slim Cancel | Done. The spectrum edits the selected palette slot, like the
  * ink settings popup — no new circles are created. Rendered outside the zoom
@@ -354,7 +354,7 @@ internal fun SharedPdfInkSelectionEditBar(
                 ) {
                     SelectionMenuTextButton(label = "Duplicate", onClick = onDuplicate, enabled = canDuplicate)
                     SelectionMenuTextButton(label = "Delete", onClick = onDelete)
-                    SelectionMenuTextButton(label = "Change style", onClick = { showStylePanel = true })
+                    SelectionMenuTextButton(label = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_change_style", "Change style"), onClick = { showStylePanel = true })
                 }
             } else {
                 SharedPdfSelectionStylePanel(
@@ -465,7 +465,7 @@ private fun SharedPdfSelectionStylePanel(
                                         .clip(CircleShape)
                                         .background(dotColor)
                                         .clickable { onPaletteColorPicked(dotColor) }
-                                        .semantics { contentDescription = "Selection color $index" },
+                                        .semantics { contentDescription = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_selection_color_n", "Selection colour %1\$s", index) },
                                 ) {
                                     if (index == selectedIndex) {
                                         Icon(
@@ -505,7 +505,7 @@ private fun SharedPdfSelectionStylePanel(
                                     )
                                 )
                                 .clickable { showSpectrum = true }
-                                .semantics { contentDescription = "Custom selection color" },
+                                .semantics { contentDescription = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_selection_color_custom", "Custom selection colour") },
                             content = {},
                         )
                     }
@@ -521,7 +521,7 @@ private fun SharedPdfSelectionStylePanel(
                                 .clip(RoundedCornerShape(12.dp))
                                 .clickable(onClick = onCancel)
                                 .padding(vertical = 8.dp)
-                                .semantics { contentDescription = "Cancel style change" },
+                                .semantics { contentDescription = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_style_cancel", "Cancel style change") },
                         ) {
                             Text(
                                 text = "Cancel",
@@ -543,7 +543,7 @@ private fun SharedPdfSelectionStylePanel(
                                 .clip(RoundedCornerShape(12.dp))
                                 .clickable(onClick = onDone)
                                 .padding(vertical = 8.dp)
-                                .semantics { contentDescription = "Apply style change" },
+                                .semantics { contentDescription = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_style_apply", "Apply style change") },
                         ) {
                             Text(
                                 text = "Done",

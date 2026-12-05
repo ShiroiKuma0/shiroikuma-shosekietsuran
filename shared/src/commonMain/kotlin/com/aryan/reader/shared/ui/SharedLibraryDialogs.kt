@@ -35,7 +35,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.AssistChip
 import com.aryan.reader.shared.ui.whitebear.Button
 import androidx.compose.material3.Checkbox
@@ -239,7 +239,7 @@ fun SharedManageShelfBooksDialog(
                 book.cardTitle().contains(normalizedQuery, ignoreCase = true) ||
                     book.cardAuthor().contains(normalizedQuery, ignoreCase = true) ||
                     book.displayName.contains(normalizedQuery, ignoreCase = true) ||
-                    book.tags.any { tag -> tag.name.contains(normalizedQuery, ignoreCase = true) }
+                    book.tags.any { tag -> com.aryan.reader.shared.ui.whitebear.wbTagMatches(tag.id, tag.name, normalizedQuery) }
             }
         }
     }
@@ -773,7 +773,7 @@ private fun SharedBookMetadataInfoContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 book.tags.forEach { tag ->
-                    AssistChip(onClick = {}, label = { Text(tag.name) })
+                    AssistChip(onClick = {}, label = { Text(com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name)) })
                 }
             }
         }
@@ -1180,11 +1180,11 @@ private fun BookItem.seriesLabel(): String? {
 
 private fun BookItem.readingProgressText(): String {
     val progress = progressPercentage?.coerceIn(0f, 100f)
-    val progressText = progress?.toDouble()?.formatMetadataNumber()?.let { "$it%" } ?: "Not started"
+    val progressText = progress?.toDouble()?.formatMetadataNumber()?.let { "$it%" } ?: com.aryan.reader.shared.ui.whitebear.wbText("wb_up_not_started", "Not started")
     val chapterIndex = readerPosition?.chapterIndex
     val locatorText = when {
-        lastPageIndex != null -> "Last page ${lastPageIndex + 1}"
-        chapterIndex != null -> "Chapter ${chapterIndex + 1}"
+        lastPageIndex != null -> com.aryan.reader.shared.ui.whitebear.wbText("wb_up_last_page", "Last page %1\$d", lastPageIndex + 1)
+        chapterIndex != null -> com.aryan.reader.shared.ui.whitebear.wbText("wb_up_chapter_n", "Chapter %1\$d", chapterIndex + 1)
         else -> null
     }
     return listOfNotNull(progressText, locatorText).joinToString(" - ")

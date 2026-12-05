@@ -28,7 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import com.aryan.reader.shared.ui.whitebear.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
@@ -37,7 +37,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -452,7 +452,7 @@ fun SharedAppThemeControls(
                     ThemeSwatch(
                         color = theme.seedColor,
                         selected = appSeedColor == theme.seedColor,
-                        label = theme.name,
+                        label = com.aryan.reader.shared.ui.whitebear.wbLabel(theme.name),
                         onClick = { onSeedColorChanged(theme.seedColor) },
                         onDelete = { onCustomThemeDeleted(theme.id) }
                     )
@@ -766,7 +766,8 @@ fun SharedHsvColorPickerDialog(
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = Color(0xFF2C2C2C),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = androidx.compose.foundation.BorderStroke(2.dp, com.aryan.reader.shared.ui.whitebear.LocalWhiteBearItemColors.current.dialogFrame.let { if (it == Color.Unspecified) MaterialTheme.colorScheme.outline else it }),
             modifier = Modifier
                 .fillMaxWidth(0.85f)
                 .padding(8.dp)
@@ -909,7 +910,8 @@ fun SharedReaderThemeColorPickerDialog(
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = Color(0xFF2C2C2C),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = androidx.compose.foundation.BorderStroke(2.dp, com.aryan.reader.shared.ui.whitebear.LocalWhiteBearItemColors.current.dialogFrame.let { if (it == Color.Unspecified) MaterialTheme.colorScheme.outline else it }),
             modifier = Modifier
                 .fillMaxWidth(0.9f)
                 .padding(16.dp)

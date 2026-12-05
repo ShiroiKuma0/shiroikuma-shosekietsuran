@@ -91,7 +91,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import com.aryan.reader.shared.ui.whitebear.Switch
@@ -689,7 +689,7 @@ fun SharedMobileEpubTopBar(
                         // running or not. The tooltip keeps the feature name as its label.
                         val narrationActionDescription = readerString(
                             if (isMediaOverlayActive) "content_desc_media_overlay_stop" else "content_desc_media_overlay_start",
-                            if (isMediaOverlayActive) "Stop narration" else "Start narration"
+                            if (isMediaOverlayActive) com.aryan.reader.shared.ui.whitebear.wbText("wb_up_stop_narration", "Stop narration") else com.aryan.reader.shared.ui.whitebear.wbText("wb_up_start_narration", "Start narration")
                         )
                         SharedTooltipIconButton(
                             text = readerString("media_overlay_title", "Narration"),
@@ -1212,7 +1212,7 @@ internal fun SharedMobileEpubTtsControls(
             ?.takeIf { it.isNotBlank() }
     }
     val chunkLabel = remember(chunkIndex, totalChunks) {
-        if (chunkIndex in 0 until totalChunks) "Part ${chunkIndex + 1}/$totalChunks" else null
+        if (chunkIndex in 0 until totalChunks) com.aryan.reader.shared.ui.whitebear.wbText("wb_up_part_of", "Part %1\$d/%2\$d", chunkIndex + 1, totalChunks) else null
     }
     val isSpeaking = tts.state == SharedMobileEpubLocalTtsState.SPEAKING
     val canSkipPrevious = chunkIndex > 0 && totalChunks > 0
@@ -1575,7 +1575,7 @@ internal fun SharedMobileEpubCloudTtsControls(
             ?.takeIf { it.isNotBlank() }
     }
     val chunkLabel = remember(chunkIndex, totalChunks) {
-        if (chunkIndex in 0 until totalChunks) "Part ${chunkIndex + 1}/$totalChunks" else null
+        if (chunkIndex in 0 until totalChunks) com.aryan.reader.shared.ui.whitebear.wbText("wb_up_part_of", "Part %1\$d/%2\$d", chunkIndex + 1, totalChunks) else null
     }
     // Android parity (EpubReaderControls spend notices): the engine preserves
     // guard sentinels verbatim so the overlay can render countdown copy.
@@ -2587,7 +2587,7 @@ private fun SharedTtsCloudVoicesPanel(
             }
         } else {
             ReaderCloudTtsVoices.map {
-                SharedCloudVoiceRow(it.id, it.name, it.description, null, emptyList(), null)
+                SharedCloudVoiceRow(it.id, it.name, com.aryan.reader.shared.ui.whitebear.wbLabel(it.description), null, emptyList(), null)
             }
         }
     }
@@ -2777,7 +2777,7 @@ private fun SharedTtsCloudVoicesPanel(
                             fontWeight = if (isSelected && cloudModeActive) FontWeight.Bold else FontWeight.Normal,
                         )
                         Text(
-                            voice.description,
+                            com.aryan.reader.shared.ui.whitebear.wbLabel(voice.description),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -2791,7 +2791,7 @@ private fun SharedTtsCloudVoicesPanel(
                             Icons.Default.Star,
                             contentDescription = readerString(
                                 if (isFavorite) "tts_remove_favorite" else "tts_add_favorite",
-                                if (isFavorite) "Remove from favorites" else "Add to favorites",
+                                if (isFavorite) com.aryan.reader.shared.ui.whitebear.wbText("wb_up_fav_remove", "Remove from favorites") else com.aryan.reader.shared.ui.whitebear.wbText("wb_up_fav_add", "Add to favorites"),
                             ),
                             tint = if (isFavorite) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -3073,9 +3073,9 @@ private fun SharedTtsDeviceVoicesPanel(
                         Icon(
                             Icons.Default.Star,
                             contentDescription = if (isFavorite) {
-                                readerString("tts_remove_favorite", "Remove from favorites")
+                                readerString("tts_remove_favorite", com.aryan.reader.shared.ui.whitebear.wbText("wb_up_fav_remove", "Remove from favorites"))
                             } else {
-                                readerString("tts_add_favorite", "Add to favorites")
+                                readerString("tts_add_favorite", com.aryan.reader.shared.ui.whitebear.wbText("wb_up_fav_add", "Add to favorites"))
                             },
                             tint = if (isFavorite) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -3163,7 +3163,7 @@ internal fun SharedMobileEpubBookReplacementControls(
                             )
                             Text(
                                 buildList {
-                                    add(if (rule.isRegex) "Regex" else "Plain text")
+                                    add(if (rule.isRegex) "Regex" else com.aryan.reader.shared.ui.whitebear.wbText("wb_up_plain_text", "Plain text"))
                                     if (rule.wholeWord) add("whole word")
                                     if (rule.matchCase) add("case-sensitive")
                                 }.joinToString(" · "),
@@ -3214,10 +3214,10 @@ internal fun SharedMobileEpubBookReplacementEditor(
 
     Surface(shape = RoundedCornerShape(12.dp), tonalElevation = 2.dp) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(if (seed == null) "New replacement" else "Edit replacement", fontWeight = FontWeight.SemiBold)
+            Text(if (seed == null) readerString("wb_up_new_replacement", "New replacement") else readerString("wb_up_edit_replacement", "Edit replacement"), fontWeight = FontWeight.SemiBold)
             OutlinedTextField(from, { from = it }, label = { Text(readerString("tts_replacements_label_replace", "Replace")) }, isError = !validation.isValid, modifier = Modifier.fillMaxWidth())
             validation.message?.takeIf { !validation.isValid }?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                Text(readerValidationMessage(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
             OutlinedTextField(to, { to = it }, label = { Text(readerString("book_replacements_label_with", "With")) }, modifier = Modifier.fillMaxWidth())
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

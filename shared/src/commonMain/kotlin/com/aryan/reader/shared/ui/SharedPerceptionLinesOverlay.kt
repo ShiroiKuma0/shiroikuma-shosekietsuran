@@ -20,7 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.aryan.reader.shared.ui.whitebear.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import com.aryan.reader.shared.ui.whitebear.Switch
 import androidx.compose.material3.Text
 import com.aryan.reader.shared.ui.whitebear.TextButton

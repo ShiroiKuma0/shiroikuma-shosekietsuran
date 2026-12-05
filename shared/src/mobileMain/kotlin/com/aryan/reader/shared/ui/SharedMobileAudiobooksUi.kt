@@ -61,7 +61,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Sort
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.AssistChip
 import com.aryan.reader.shared.ui.whitebear.Button
 import androidx.compose.material3.Card
@@ -73,7 +73,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -173,13 +173,13 @@ fun SharedMobileAudiobookAddSheet(
             SharedMobileAudiobookAddChoice(
                 icon = Icons.Default.Folder,
                 title = readerString("audiobooks_add_multiple", "Choose multiple files"),
-                description = "Import several audiobook files at once",
+                description = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ab_import_many", "Import several audiobook files at once"),
                 onClick = onChooseMultiple,
             )
             SharedMobileAudiobookAddChoice(
                 icon = Icons.Default.Folder,
                 title = readerString("audiobooks_add_folder", "Choose a folder"),
-                description = "Import supported audio files from a folder",
+                description = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ab_import_dir", "Import supported audio files from a directory"),
                 onClick = onChooseFolder,
             )
             Spacer(Modifier.height(24.dp))
@@ -725,9 +725,9 @@ private fun TtsLibraryEmptyState(query: String) {
 private fun ttsChapterLabel(item: SharedTtsListenItem): String =
     item.progress?.let { readerString("listen_chapter_number", "Chapter %1\$d", it.chapterIndex + 1) }
         ?: if ((item.book.progressPercentage ?: 0f) > 0f) {
-            "Continue from your reading position"
+            com.aryan.reader.shared.ui.whitebear.wbText("wb_up_continue_from_position", "Continue from your reading position")
         } else {
-            "Start listening"
+            com.aryan.reader.shared.ui.whitebear.wbText("wb_up_start_listening", "Start listening")
         }
 
 private const val TtsRemainingLabel = "Generated as you listen"
@@ -864,7 +864,7 @@ private fun SharedMobileTtsRow(
                         item.progress?.completed == true || progressFraction >= 1f ->
                             readerString("audiobooks_completed", "Completed")
                         progressFraction > 0f -> TtsRemainingLabel
-                        else -> readerString("audiobooks_not_started", "Not started")
+                        else -> readerString("audiobooks_not_started", com.aryan.reader.shared.ui.whitebear.wbText("wb_up_not_started", "Not started"))
                     },
                     modifier = Modifier.padding(top = 5.dp),
                     style = MaterialTheme.typography.labelSmall,
@@ -920,7 +920,7 @@ private fun SharedMobileTtsContinueCard(
                 Text(
                     text = readerString(
                         if (isActive) "audiobooks_now_playing" else "audiobooks_continue_listening",
-                        if (isActive) "Now playing" else "Continue listening",
+                        if (isActive) com.aryan.reader.shared.ui.whitebear.wbText("wb_up_now_playing", "Now playing") else com.aryan.reader.shared.ui.whitebear.wbText("wb_up_continue_listening", "Continue listening"),
                     ).uppercase(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
@@ -996,7 +996,7 @@ private fun SharedMobileAudiobookContinueCard(
                 Text(
                     text = readerString(
                         if (isActive) "audiobooks_now_playing" else "audiobooks_continue_listening",
-                        if (isActive) "Now playing" else "Continue listening",
+                        if (isActive) com.aryan.reader.shared.ui.whitebear.wbText("wb_up_now_playing", "Now playing") else com.aryan.reader.shared.ui.whitebear.wbText("wb_up_continue_listening", "Continue listening"),
                     ).uppercase(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
@@ -1104,7 +1104,7 @@ fun SharedMobileAudiobookRow(
                     text = when {
                         audiobook.progressFraction >= 1f -> readerString("audiobooks_completed", "Completed")
                         audiobook.progressFraction > 0f -> sharedAudiobookRemainingLabel(audiobook.durationMs, audiobook.positionMs)
-                        else -> readerString("audiobooks_not_started", "Not started")
+                        else -> readerString("audiobooks_not_started", com.aryan.reader.shared.ui.whitebear.wbText("wb_up_not_started", "Not started"))
                     },
                     modifier = Modifier.padding(top = 5.dp),
                     style = MaterialTheme.typography.labelSmall,
@@ -1286,7 +1286,7 @@ fun SharedMobileAudiobookPlayerSheet(
                     Icon(Icons.Default.KeyboardArrowDown, contentDescription = readerString("audiobooks_collapse_player", "Collapse player"))
                 }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(readerString("audiobooks_now_playing", "Now playing").uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(readerString("audiobooks_now_playing", com.aryan.reader.shared.ui.whitebear.wbText("wb_up_now_playing", "Now playing")).uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     Text(audiobook.format, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Box {
@@ -1888,7 +1888,7 @@ private val SharedAudiobookStatus.fallbackLabel: String
     get() = when (this) {
         SharedAudiobookStatus.ALL -> "All"
         SharedAudiobookStatus.IN_PROGRESS -> "In progress"
-        SharedAudiobookStatus.NOT_STARTED -> "Not started"
+        SharedAudiobookStatus.NOT_STARTED -> com.aryan.reader.shared.ui.whitebear.wbText("wb_up_not_started", "Not started")
         SharedAudiobookStatus.COMPLETED -> "Completed"
     }
 
@@ -1903,8 +1903,8 @@ private val SharedAudiobookSort.stringKey: String
 
 private val SharedAudiobookSort.fallbackLabel: String
     get() = when (this) {
-        SharedAudiobookSort.RECENTLY_LISTENED -> "Recently listened"
-        SharedAudiobookSort.RECENTLY_ADDED -> "Recently added"
+        SharedAudiobookSort.RECENTLY_LISTENED -> com.aryan.reader.shared.ui.whitebear.wbText("wb_up_recently_listened", "Recently listened")
+        SharedAudiobookSort.RECENTLY_ADDED -> com.aryan.reader.shared.ui.whitebear.wbText("wb_up_recently_added", "Recently added")
         SharedAudiobookSort.TITLE -> "Title"
         SharedAudiobookSort.AUTHOR -> "Author"
         SharedAudiobookSort.PROGRESS -> "Progress"
@@ -2410,7 +2410,7 @@ private fun TtsTranscriptPanel(playback: SharedBookTtsListenState, modifier: Mod
     if (chunks.isEmpty()) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(
-                text = "Spoken text will appear when playback starts",
+                text = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_spoken_text_hint", "Spoken text will appear when playback starts"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

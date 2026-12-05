@@ -44,7 +44,7 @@ import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import com.aryan.reader.shared.ui.whitebear.Button
 import com.aryan.reader.shared.ui.whitebear.DropdownMenu
 import com.aryan.reader.shared.ui.whitebear.DropdownMenuItem
@@ -55,7 +55,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import com.aryan.reader.shared.ui.whitebear.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -577,7 +577,7 @@ private fun SharedOpdsFeedView(
                                 onClick = onLoadNextPage,
                                 enabled = !state.isLoading
                             ) {
-                                Text(if (state.isLoading) "Loading..." else "Load more")
+                                Text(if (state.isLoading) com.aryan.reader.shared.ui.whitebear.wbText("wb_up_loading", "Loading…") else com.aryan.reader.shared.ui.whitebear.wbText("wb_up_load_more", "Load more"))
                             }
                         }
                     }

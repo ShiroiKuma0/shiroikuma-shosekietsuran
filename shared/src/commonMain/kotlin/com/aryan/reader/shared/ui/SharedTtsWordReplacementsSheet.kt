@@ -9,6 +9,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import com.aryan.reader.shared.ui.whitebear.Button
 import com.aryan.reader.shared.ui.whitebear.TextButton
 import com.aryan.reader.shared.ui.whitebear.Switch
@@ -172,6 +173,7 @@ private fun GlobalReplacementTab(
     ) {
         item {
             ListItem(
+                leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.Tools, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.View)) },
                 headlineContent = { Text(labels.enable) },
                 supportingContent = { Text(labels.enableDescription) },
                 trailingContent = {
@@ -355,6 +357,7 @@ private fun BookSettingsSwitches(
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             ListItem(
+                leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.Tools, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.View)) },
                 headlineContent = { Text(labels.useGlobalHere) },
                 supportingContent = { Text(labels.useGlobalHereDescription) },
                 trailingContent = {
@@ -366,6 +369,7 @@ private fun BookSettingsSwitches(
             )
             HorizontalDivider()
             ListItem(
+                leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.Tools, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.View)) },
                 headlineContent = { Text(labels.enableBookRules) },
                 supportingContent = { Text(labels.enableBookRulesDescription) },
                 trailingContent = {
@@ -404,6 +408,7 @@ private fun InheritedGlobalRules(
             val enabledHere = rule.id !in settings.disabledGlobalRuleIds
             val silenceLabel = labels.silence
             ListItem(
+                leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.Tools, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.View)) },
                 headlineContent = { Text(rule.summaryText(silenceLabel)) },
                 supportingContent = { Text(if (enabledHere) labels.allowedInBook else labels.disabledForBook) },
                 trailingContent = {
@@ -515,7 +520,7 @@ private fun RuleEditorCard(
                 singleLine = !isRegex,
                 isError = !validation.isValid,
                 supportingText = if (validation.message != null) {
-                    { Text(validation.message.orEmpty()) }
+                    { Text(readerValidationMessage(validation.message.orEmpty())) }
                 } else {
                     null
                 },
@@ -630,6 +635,7 @@ private fun ReplacementRuleList(
         rules.forEach { rule ->
             val silenceLabel = labels.silence
             ListItem(
+                leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.Edit, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.Mark)) },
                 headlineContent = {
                     Text(
                         text = rule.summaryText(silenceLabel),

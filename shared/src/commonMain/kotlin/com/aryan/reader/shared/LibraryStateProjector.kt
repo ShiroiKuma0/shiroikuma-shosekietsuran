@@ -224,7 +224,7 @@ class SharedLibraryStateProjector(
             if (taggedBooks.isEmpty()) {
                 null
             } else {
-                Shelf("tag_${tag.id}", tag.name, ShelfType.TAG, sortBooks(taggedBooks, sortOrder))
+                Shelf("tag_${tag.id}", com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name), ShelfType.TAG, sortBooks(taggedBooks, sortOrder))
             }
         }
         shelves.addAll(tagShelves)
@@ -415,7 +415,7 @@ fun filterBySearch(books: List<BookItem>, searchQuery: String): List<BookItem> {
             book.displayName.contains(query, ignoreCase = true) ||
                 book.title?.contains(query, ignoreCase = true) == true ||
                 book.author?.contains(query, ignoreCase = true) == true ||
-                book.tags.any { tag -> tag.name.contains(query, ignoreCase = true) }
+                book.tags.any { tag -> com.aryan.reader.shared.ui.whitebear.wbTagMatches(tag.id, tag.name, query) }
         }
     }
 }

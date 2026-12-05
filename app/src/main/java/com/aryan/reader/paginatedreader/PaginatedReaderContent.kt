@@ -39,7 +39,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.magnifier
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -923,7 +923,7 @@ internal fun PaginatedReaderContent(
                                                     50
                                                 )
 
-                                                else -> "Non-text content"
+                                                else -> com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_non_text)
                                             }
 
                                             checkLayoutMismatch(
@@ -1552,7 +1552,7 @@ internal fun PaginatedReaderContent(
                                                 )
                                                 Text(
                                                     text = block.altText
-                                                        ?: "[Equation not available]",
+                                                        ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_no_equation),
                                                     style = textStyle,
                                                     modifier = paddingModifier
                                                 )
@@ -1630,7 +1630,7 @@ internal fun PaginatedReaderContent(
                                                 AsyncImage(
                                                     model = imageRequest,
                                                     contentDescription = block.altText
-                                                        ?: "Image from EPUB",
+                                                        ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_epub_image),
                                                     modifier = finalImageModifier,
                                                     contentScale = imageContentScale(style),
                                                     colorFilter = colorFilter
@@ -2657,7 +2657,7 @@ internal fun PaginatedReaderContent(
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.teardrop),
-                                contentDescription = if (isStart) "Start handle" else "End handle",
+                                contentDescription = if (isStart) com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_start_handle) else com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_end_handle),
                                 modifier = Modifier.size(36.dp).graphicsLayer {
                                     rotationZ = if (isStart) 30f else -30f
                                     transformOrigin = TransformOrigin(0.5f, 0f)
@@ -2714,7 +2714,7 @@ internal fun ChapterLoadingPlaceholder(title: String?) {
             CircularProgressIndicator()
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "Preparing chapter.",
+                text = com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_preparing_chapter),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)

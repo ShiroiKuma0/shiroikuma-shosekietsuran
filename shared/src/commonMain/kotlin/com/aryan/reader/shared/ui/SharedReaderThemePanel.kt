@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import com.aryan.reader.shared.ui.whitebear.Switch
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -45,20 +46,20 @@ data class SharedReaderThemePanelLabels(
     val edit: String,
     val delete: String,
     val preview: String,
-    val reverseColors: String = "Reverse colors",
+    val reverseColors: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_th_reverse", "Reverse colors"),
     val reverseColorsDescription: String = "Choose how PDF colors are inverted",
-    val reverseRgb: String = "Invert colors",
-    val reverseLightness: String = "Invert lightness",
-    val reverseLumaSrgb: String = "Invert luma (sRGB linear)",
-    val reverseLumaSymmetric: String = "Invert luma (symmetric)",
+    val reverseRgb: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_th_invert_rgb", "Invert colors"),
+    val reverseLightness: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_th_invert_light", "Invert lightness"),
+    val reverseLumaSrgb: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_th_invert_luma", "Invert luma (sRGB linear)"),
+    val reverseLumaSymmetric: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_th_invert_luma_sym", "Invert luma (symmetric)"),
 )
 
 data class SharedReaderThemeModeLabels(
-    val global: String = "Global Theme",
-    val local: String = "Local Theme",
-    val globalDescription: String = "Applies to all files",
-    val localDescription: String = "Saved for this file",
-    val selectMode: String = "Select theme mode",
+    val global: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_th_global", "Global Theme"),
+    val local: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_th_local", "Local Theme"),
+    val globalDescription: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_th_global_desc", "Applies to all files"),
+    val localDescription: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_th_local_desc", "Saved for this file"),
+    val selectMode: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_th_select_mode", "Select theme mode"),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -375,7 +376,7 @@ private fun SharedReaderThemeGridItem(
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            theme.name,
+            com.aryan.reader.shared.ui.whitebear.wbLabel(theme.name),
             style = MaterialTheme.typography.labelSmall,
             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,

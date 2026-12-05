@@ -51,7 +51,7 @@ fun SharedMobileLibraryContentRow(
     onLongPressBook: () -> Unit = {},
     onHitClick: (SharedGlobalSearchHit) -> Unit = {},
     matchCountText: (Int) -> String = { count -> if (count == 1) "1 match" else "$count matches" },
-    moreMatchesText: (Int) -> String = { hidden -> "Show $hidden more" },
+    moreMatchesText: (Int) -> String = { hidden -> com.aryan.reader.shared.ui.whitebear.wbText("wb_up_show_more_n", "Show %1\$d more", hidden) },
     fewerMatchesText: String = "Show fewer",
     modifier: Modifier = Modifier,
 ) {

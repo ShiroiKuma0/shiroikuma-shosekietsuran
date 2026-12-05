@@ -65,7 +65,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import com.aryan.reader.shared.ui.whitebear.Button
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import com.aryan.reader.shared.ui.whitebear.DropdownMenu
 import com.aryan.reader.shared.ui.whitebear.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -75,7 +75,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import com.aryan.reader.shared.ui.whitebear.Switch
@@ -903,7 +903,7 @@ fun ReaderTextFormatPanel(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Original image sizes (no resizing)",
+                    com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_original_image_sizes),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f)
                 )
@@ -938,7 +938,7 @@ fun ReaderTextFormatPanel(
         ) { activeAdjustment = null }
     }
 }
-private enum class ReaderFormatAdjustment(val title: String) {
+private enum class ReaderFormatAdjustment(private val titleEn: String) {
     FONT_SIZE("Font size"),
     FONT_WEIGHT("Font weight"),
     LETTER_SPACING("Letter spacing"),
@@ -947,7 +947,9 @@ private enum class ReaderFormatAdjustment(val title: String) {
     IMAGE_SIZE("Image size"),
     HORIZONTAL_MARGIN("Horizontal margin"),
     VERTICAL_MARGIN("Vertical margin"),
-    SPREAD_GAP("Spread gap")
+    SPREAD_GAP("Spread gap");
+
+    val title: String get() = com.aryan.reader.shared.ui.whitebear.wbLabel(titleEn)
 }
 
 @Composable
@@ -1126,6 +1128,7 @@ fun FontSelectionSheetContent(
                         items(ReaderFont.entries.toTypedArray()) { font ->
                             val isSelected = currentCustomFontPath == null && currentFont == font
                             ListItem(
+                                leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.Text, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.View)) },
                                 headlineContent = {
                                     Text(font.displayName, fontFamily = getComposeFontFamily(font, null))
                                 },
@@ -1198,6 +1201,7 @@ fun FontSelectionSheetContent(
                                     )
 
                                     ListItem(
+                                        leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.Text, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.View)) },
                                         headlineContent = {
                                             Text(family.familyName, fontFamily = fontFamily)
                                         },

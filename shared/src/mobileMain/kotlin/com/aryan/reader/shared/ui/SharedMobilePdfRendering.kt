@@ -1962,7 +1962,7 @@ internal fun SharedMobilePdfTtsControls(
     val isPreparing = chunkIndex < 0 || chunkCount <= 0
     val canPrevious = !isPreparing && (chunkIndex > 0 || pageIndex > 0)
     val canNext = !isPreparing && (chunkIndex < chunkCount - 1 || pageIndex < pageCount - 1)
-    val status = if (isPreparing) "Preparing" else "Part ${chunkIndex + 1} of $chunkCount"
+    val status = if (isPreparing) com.aryan.reader.shared.ui.whitebear.wbText("wb_up_preparing", "Preparing") else com.aryan.reader.shared.ui.whitebear.wbText("wb_up_part_of2", "Part %1\$d of %2\$d", chunkIndex + 1, chunkCount)
 
     Surface(
         modifier = modifier
@@ -2002,15 +2002,15 @@ internal fun SharedMobilePdfTtsControls(
                         modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(onClick = onLocate)
                             .padding(horizontal = 10.dp, vertical = 6.dp)
                     ) {
-                        Text("Page ${pageIndex + 1}", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                        Text(readerString("wb_up_page_n", "Page %1\$d", pageIndex + 1), style = MaterialTheme.typography.labelLarge, maxLines = 1)
                         Text(status, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                     IconButton(onClick = onPreviousPage, enabled = canPrevious, modifier = Modifier.size(40.dp)) {
-                        Icon(Icons.Default.SkipPrevious, "Previous reading part")
+                        Icon(Icons.Default.SkipPrevious, com.aryan.reader.shared.ui.whitebear.wbText("wb_up_prev_part", "Previous reading part"))
                     }
                     PdfTtsPlayButton(isSpeaking, isPreparing, onPauseResume, 48.dp, 22.dp)
                     IconButton(onClick = onNextPage, enabled = canNext, modifier = Modifier.size(40.dp)) {
-                        Icon(Icons.Default.SkipNext, "Next reading part")
+                        Icon(Icons.Default.SkipNext, com.aryan.reader.shared.ui.whitebear.wbText("wb_up_next_part", "Next reading part"))
                     }
                     IconButton(onClick = { onOverlaySizeChange(SharedPdfTtsOverlaySize.LARGE) }, modifier = Modifier.size(34.dp)) {
                         Icon(Icons.Default.KeyboardArrowUp, "Expand TTS player", tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -2023,7 +2023,7 @@ internal fun SharedMobilePdfTtsControls(
                 SharedPdfTtsOverlaySize.LARGE -> Column(Modifier.padding(16.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(8.dp)) {
-                            Text("Device native", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            Text(readerString("wb_up_device_native", "Device native"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                         }
                         Spacer(Modifier.weight(1f))
@@ -2043,18 +2043,18 @@ internal fun SharedMobilePdfTtsControls(
                     Spacer(Modifier.height(16.dp))
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Page ${pageIndex + 1}", style = MaterialTheme.typography.labelLarge)
+                            Text(readerString("wb_up_page_n", "Page %1\$d", pageIndex + 1), style = MaterialTheme.typography.labelLarge)
                             Text(status, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Spacer(Modifier.height(16.dp))
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = onPreviousPage, enabled = canPrevious, modifier = Modifier.size(40.dp)) {
-                            Icon(Icons.Default.SkipPrevious, "Previous reading part")
+                            Icon(Icons.Default.SkipPrevious, com.aryan.reader.shared.ui.whitebear.wbText("wb_up_prev_part", "Previous reading part"))
                         }
                         PdfTtsPlayButton(isSpeaking, isPreparing, onPauseResume, 56.dp, 28.dp)
                         IconButton(onClick = onNextPage, enabled = canNext, modifier = Modifier.size(40.dp)) {
-                            Icon(Icons.Default.SkipNext, "Next reading part")
+                            Icon(Icons.Default.SkipNext, com.aryan.reader.shared.ui.whitebear.wbText("wb_up_next_part", "Next reading part"))
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2175,7 +2175,7 @@ internal fun SharedMobilePdfPageSlider(
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.NavigateBefore,
-                    contentDescription = "Previous page",
+                    contentDescription = readerString("wb_up_prev_page", "Previous page"),
                     tint = contentColor.copy(alpha = if (pageIndex > 0) 0.9f else 0.32f)
                 )
             }
@@ -2218,7 +2218,7 @@ internal fun SharedMobilePdfPageSlider(
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.NavigateNext,
-                    contentDescription = "Next page",
+                    contentDescription = readerString("wb_up_next_page", "Next page"),
                     tint = contentColor.copy(alpha = if (pageIndex < maxPage) 0.9f else 0.32f)
                 )
             }

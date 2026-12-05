@@ -36,16 +36,20 @@ enum class ReaderTextAlign(val id: String, val cssValue: String, val displayName
     JUSTIFY("justify", "justify", "Justify")
 }
 
-enum class SystemUiMode(val id: Int, val title: String) {
+enum class SystemUiMode(val id: Int, private val titleEn: String) {
     DEFAULT(0, "Always Show"),
     SYNC(1, "Sync with Menus"),
-    HIDDEN(2, "Always Hide")
+    HIDDEN(2, "Always Hide");
+
+    val title: String get() = com.aryan.reader.shared.ui.whitebear.wbLabel(titleEn)
 }
 
-enum class PageInfoMode(val id: Int, val title: String) {
+enum class PageInfoMode(val id: Int, private val titleEn: String) {
     DEFAULT(0, "Always Show"),
     SYNC(1, "Sync with Menus"),
-    HIDDEN(2, "Always Hide")
+    HIDDEN(2, "Always Hide");
+
+    val title: String get() = com.aryan.reader.shared.ui.whitebear.wbLabel(titleEn)
 }
 
 enum class PageInfoPosition(val id: Int, val title: String) {
@@ -125,7 +129,7 @@ data class FormatSettings(
     val spreadGapDp: Float = DefaultReaderPageSpreadGutterDp
 )
 
-enum class ReaderTexture(val id: String, val displayName: String, val assetPath: String) {
+enum class ReaderTexture(val id: String, private val displayNameEn: String, val assetPath: String) {
     NATURAL_WHITE("asset:ep_naturalwhite.webp", "Natural White", "textures/ep_naturalwhite.webp"),
     NATURAL_BLACK("asset:ep_naturalblack.webp", "Natural Black", "textures/ep_naturalblack.webp"),
     LIGHT_VENEER("asset:light-veneer.webp", "Light Veneer", "textures/light-veneer.webp"),
@@ -136,7 +140,9 @@ enum class ReaderTexture(val id: String, val displayName: String, val assetPath:
     PAPER("paper", "Paper", "textures/texture_paper.png"),
     CANVAS("canvas", "Canvas", "textures/texture_canvas.png"),
     EINK("eink", "E-Ink", "textures/texture_eink.webp"),
-    SLATE("slate", "Slate", "textures/texture_slate.png")
+    SLATE("slate", "Slate", "textures/texture_slate.png");
+
+    val displayName: String get() = com.aryan.reader.shared.ui.whitebear.wbLabel(displayNameEn)
 }
 
 const val ReaderTextureFilePrefix = "file:"
@@ -362,7 +368,7 @@ fun readerTextureDisplayName(textureId: String?): String {
                 .substringAfterLast('/')
                 .substringAfterLast('\\')
                 .let { fileName -> fileName.substringBeforeLast('.', missingDelimiterValue = fileName) }
-                .ifBlank { "Custom Image" }
+                .ifBlank { com.aryan.reader.shared.ui.whitebear.wbText("wb_up_custom_image", "Custom image") }
     }
 }
 

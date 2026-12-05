@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import com.aryan.reader.shared.ui.whitebear.HorizontalDivider
 import androidx.compose.material3.ListItem
@@ -28,7 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import com.aryan.reader.shared.ui.whitebear.DropdownMenu
 import com.aryan.reader.shared.ui.whitebear.DropdownMenuItem
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import com.aryan.reader.shared.ui.whitebear.TextButton
 import androidx.compose.material3.MaterialTheme
@@ -88,6 +89,7 @@ fun SharedReaderSearchResultsPanel(
                     items(results.size) { index ->
                         val result = results[index]
                         ListItem(
+                            leadingContent = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Search, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.View)) },
                             headlineContent = {
                                 Text(result.locationTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             },
@@ -137,6 +139,7 @@ fun SharedReaderLazySearchResultsPanel(
                     items(itemCount, contentType = { "SearchResult" }) { index ->
                         itemAt(index)?.let { result ->
                             ListItem(
+                                leadingContent = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Search, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.View)) },
                                 headlineContent = {
                                     Text(result.locationTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 },
@@ -388,6 +391,7 @@ fun <T> SharedAndroidPdfHighlightsList(
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(sortedHighlights, key = key) { highlight ->
                 ListItem(
+                    leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.Edit, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.Mark)) },
                     headlineContent = {
                         Text(
                             text = text(highlight).ifBlank { strings.defaultHighlight },
@@ -455,6 +459,7 @@ fun <T> SharedAndroidPdfHighlightsList(
 
     showDeleteConfirmDialogFor?.let { highlightToDelete ->
         AlertDialog(
+            destructive = true,
             onDismissRequest = { showDeleteConfirmDialogFor = null },
             title = { Text(strings.deleteDialogTitle) },
             text = { Text(strings.deleteDialogDescription) },
@@ -502,6 +507,7 @@ fun <T> SharedAndroidPdfBookmarksList(
         items(bookmarks.size, key = { index -> key(index, bookmarks[index]) }) { index ->
             val bookmark = bookmarks[index]
             ListItem(
+                leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.Bookmark, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.Mark)) },
                 headlineContent = {
                     Text(
                         text = title(bookmark),
@@ -573,6 +579,7 @@ fun <T> SharedAndroidPdfBookmarksList(
 
     showDeleteConfirmDialogFor?.let { bookmarkToDelete ->
         AlertDialog(
+            destructive = true,
             onDismissRequest = { showDeleteConfirmDialogFor = null },
             title = { Text(strings.deleteDialogTitle) },
             text = { Text(strings.deleteDialogDescription) },
@@ -629,6 +636,7 @@ fun <T> SharedEpubBookmarksList(
             ) { row ->
                 val host = bookmarks.first { rowOf(it).key == row.key }
                 ListItem(
+                    leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.Bookmark, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.Mark)) },
                     headlineContent = {
                         Text(
                             text = row.title.ifBlank { strings.defaultLabel },
@@ -717,6 +725,7 @@ fun <T> SharedEpubBookmarksList(
 
     showDeleteConfirmDialogFor?.let { bookmarkToDelete ->
         AlertDialog(
+            destructive = true,
             onDismissRequest = { showDeleteConfirmDialogFor = null },
             title = { Text(strings.deleteDialogTitle) },
             text = { Text(strings.deleteDialogDescription) },

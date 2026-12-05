@@ -83,7 +83,7 @@ class LibraryProjector {
             book.displayName.contains(normalized, ignoreCase = true) ||
                 book.title?.contains(normalized, ignoreCase = true) == true ||
                 book.author?.contains(normalized, ignoreCase = true) == true ||
-                book.tags.any { it.name.contains(normalized, ignoreCase = true) }
+                book.tags.any { com.aryan.reader.shared.ui.whitebear.wbTagMatches(it.id, it.name, normalized) }
         }
     }
 
@@ -135,7 +135,7 @@ class LibraryProjector {
             .map { (tag, taggedBooks) ->
                 Shelf(
                     id = "tag_${tag.id}",
-                    name = tag.name,
+                    name = com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name),
                     type = ShelfType.TAG,
                     books = sortBooks(taggedBooks, SortOrder.TITLE_ASC)
                 )

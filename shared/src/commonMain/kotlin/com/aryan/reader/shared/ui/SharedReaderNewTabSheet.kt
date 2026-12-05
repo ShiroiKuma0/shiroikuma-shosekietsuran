@@ -52,6 +52,7 @@ fun SharedReaderNewTabSheetContent(
         LazyColumn(modifier = Modifier.fillMaxWidth()) {
             items(candidates, key = { it.bookId }) { candidate ->
                 ListItem(
+                    leadingContent = { androidx.compose.material3.Icon(com.aryan.reader.shared.ui.whitebear.WbMenuIcons.OpenFile, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.View)) },
                     headlineContent = {
                         Text(
                             text = candidate.title,

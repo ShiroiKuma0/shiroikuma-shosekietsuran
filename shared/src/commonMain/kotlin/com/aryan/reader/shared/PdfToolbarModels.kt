@@ -1,6 +1,6 @@
 package com.aryan.reader.shared
 
-enum class PdfReaderTool(val id: String, val title: String, val category: String) {
+enum class PdfReaderTool(val id: String, private val titleEn: String, val category: String) {
     DICTIONARY("dictionary", "External Apps", "Top Bar"),
     SPLIT_VIEW("split_view", "Split View", "Top Bar"),
     THEME("theme", "Theme", "Top Bar"),
@@ -30,6 +30,8 @@ enum class PdfReaderTool(val id: String, val title: String, val category: String
     SHARE("share", "Share", "Overflow Menu"),
     SAVE_COPY("save_copy", "Save Copy to Device", "Overflow Menu"),
     PRINT("print", "Print", "Overflow Menu");
+
+    val title: String get() = com.aryan.reader.shared.ui.whitebear.wbLabel(titleEn)
 
     val supportsToolbarPlacement: Boolean
         get() = this in toolbarPlacementTools
