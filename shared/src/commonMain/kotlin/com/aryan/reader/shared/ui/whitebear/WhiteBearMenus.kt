@@ -91,12 +91,12 @@ enum class MenuRole { View, Connect, Mark, Contact, Share, Block, Delete }
 
 /** The settable role colours of menu icons; the app's theme provides its own. */
 data class WhiteBearMenuColors(
-    val connect: Color = Color(0xFF00FF00),
-    val mark: Color = Color(0xFF4D94FF),
-    val contact: Color = Color(0xFF00FFFF),
-    val share: Color = Color(0xFFFF8000),
-    val block: Color = Color(0xFFFF00FF),
-    val delete: Color = Color(0xFFFF0000),
+    val connect: Color = Color.Unspecified,
+    val mark: Color = Color.Unspecified,
+    val contact: Color = Color.Unspecified,
+    val share: Color = Color.Unspecified,
+    val block: Color = Color.Unspecified,
+    val delete: Color = Color.Unspecified,
 )
 
 val LocalWhiteBearMenuColors = compositionLocalOf { WhiteBearMenuColors() }
@@ -107,14 +107,15 @@ private val LocalWhiteBearInMenu = compositionLocalOf { false }
 @Composable
 fun MenuRole.color(): Color {
     val colors = LocalWhiteBearMenuColors.current
+    val accent = MaterialTheme.colorScheme.primary
     return when (this) {
-        MenuRole.View -> MaterialTheme.colorScheme.primary
-        MenuRole.Connect -> colors.connect
-        MenuRole.Mark -> colors.mark
-        MenuRole.Contact -> colors.contact
-        MenuRole.Share -> colors.share
-        MenuRole.Block -> colors.block
-        MenuRole.Delete -> colors.delete
+        MenuRole.View -> accent
+        MenuRole.Connect -> colors.connect.orElse(accent)
+        MenuRole.Mark -> colors.mark.orElse(accent)
+        MenuRole.Contact -> colors.contact.orElse(accent)
+        MenuRole.Share -> colors.share.orElse(accent)
+        MenuRole.Block -> colors.block.orElse(accent)
+        MenuRole.Delete -> colors.delete.orElse(MaterialTheme.colorScheme.error)
     }
 }
 
@@ -180,7 +181,7 @@ fun DropdownMenu(
         scrollState = scrollState,
         properties = properties,
         shape = shape ?: androidx.compose.material3.MenuDefaults.shape,
-        containerColor = containerColor ?: androidx.compose.material3.MenuDefaults.containerColor,
+        containerColor = containerColor ?: LocalWhiteBearItemColors.current.menuGround.orElse(androidx.compose.material3.MenuDefaults.containerColor),
         border = border,
     ) {
         CompositionLocalProvider(LocalWhiteBearInMenu provides true) { content() }
@@ -217,11 +218,14 @@ fun DropdownMenuItem(
     iconColumn: Boolean = false,
     selected: Boolean = false,
 ) {
-    val accent = MaterialTheme.colorScheme.primary
+    val items = LocalWhiteBearItemColors.current
+    val accent = items.menuLabel.orElse(MaterialTheme.colorScheme.primary)
     val roleColor = role.color()
     val rowColor = if (role == MenuRole.Delete) roleColor else accent
     val alpha = if (enabled || header) 1f else MENU_DISABLED_ALPHA
     val ink = rowColor.copy(alpha = rowColor.alpha * alpha)
+    val frameColor = if (role == MenuRole.Delete) roleColor else items.menuFrame.orElse(MaterialTheme.colorScheme.primary)
+    val frameInk = frameColor.copy(alpha = frameColor.alpha * alpha)
     val iconInk = roleColor.copy(alpha = roleColor.alpha * alpha)
     val hasIcon = leadingIcon != null || icon != null || iconColumn
 
@@ -270,7 +274,7 @@ fun DropdownMenuItem(
 
         checked != null -> {
             val on = accent
-            val off = LocalWhiteBearSwitchOff.current
+            val off = whiteBearSwitchOffColor()
             val base = if (checked) on else off
             val position by animateFloatAsState(
                 targetValue = if (checked) 1f else 0f,
@@ -300,7 +304,7 @@ fun DropdownMenuItem(
                 .padding(horizontal = 8.dp, vertical = 3.dp)
                 .heightIn(min = 42.dp)
                 .clip(MENU_PILL)
-                .border(if (selected) MENU_STROKE_MAIN else MENU_STROKE, ink, MENU_PILL)
+                .border(if (selected) MENU_STROKE_MAIN else MENU_STROKE, frameInk, MENU_PILL)
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                 .padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -334,7 +338,7 @@ fun HorizontalDivider(
         androidx.compose.material3.HorizontalDivider(
             modifier = modifier.padding(horizontal = 8.dp, vertical = 3.dp),
             thickness = 1.dp,
-            color = lerp(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.primary, 0.7f)
+            color = whiteBearDividerColor()
         )
     } else {
         androidx.compose.material3.HorizontalDivider(modifier, thickness, color)
@@ -551,7 +555,7 @@ fun WhiteBearSettingsPillRow(
                 Text("›", color = ink, style = MaterialTheme.typography.titleMedium)
             }
         }
-        val dim = LocalWhiteBearNote.current.let { it.copy(alpha = it.alpha * alpha) }
+        val dim = whiteBearNoteInk().let { it.copy(alpha = it.alpha * alpha) }
         if (!note.isNullOrBlank()) {
             Text(
                 note,
@@ -602,7 +606,7 @@ fun WhiteBearSettingsSwitchRow(
                 Text(note, color = accent.copy(alpha = alpha), style = MaterialTheme.typography.labelSmall)
             }
             if (!summary.isNullOrBlank()) {
-                val dim = LocalWhiteBearNote.current
+                val dim = whiteBearNoteInk()
                 Text(summary, color = dim.copy(alpha = dim.alpha * alpha), style = MaterialTheme.typography.bodySmall)
             }
         }

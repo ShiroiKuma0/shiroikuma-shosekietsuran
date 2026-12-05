@@ -114,6 +114,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
@@ -502,22 +505,21 @@ fun EpubReaderHost(
 
     // 白い熊 UI: reading gesture config (tap thirds turn pages; side vertical swipes change
     // font size / brightness). Stepping helpers close over the reader state below.
-    val whiteBearGestures = remember { com.aryan.reader.whitebear.WhiteBearGestureState.get(context) }
-    val whiteBearParallel = remember { com.aryan.reader.whitebear.WhiteBearParallelState.get(context) }
-    var wbTabInfoBookId by remember { mutableStateOf<String?>(null) }
+    // One holder for every piece of 白い熊 reader state, on purpose: the reader's content
+    // lambda may capture at most 254 argument words, and each local captured there costs one.
+    // See [WhiteBearReaderHostState].
+    val wb = remember { WhiteBearReaderHostState(context) }
     LaunchedEffect(Unit) {
         // Preload page-turn sounds so the first tap isn't silent.
-        if (whiteBearGestures.pageTurnSound in 1..com.aryan.reader.whitebear.WhiteBearSound.SOUND_COUNT) {
+        if (wb.gestures.pageTurnSound in 1..com.aryan.reader.whitebear.WhiteBearSound.SOUND_COUNT) {
             com.aryan.reader.whitebear.WhiteBearSound.get(context)
         }
     }
     // Live overlay shown while swiping to change font size / brightness.
-    var whiteBearOverlayLabel by remember { mutableStateOf<String?>(null) }
-    var whiteBearOverlayTick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(whiteBearOverlayTick) {
-        if (whiteBearOverlayLabel != null) {
+    LaunchedEffect(wb.overlayTick) {
+        if (wb.overlayLabel != null) {
             delay(650)
-            whiteBearOverlayLabel = null
+            wb.overlayLabel = null
         }
     }
 
@@ -981,12 +983,11 @@ fun EpubReaderHost(
 
     // 白い熊 UI: per-book writing direction; tategaki chapters flow horizontally, so the
     // scroll-driven chunk loading is bypassed by loading every chunk up front.
-    var wbWritingMode by remember(readerCacheBookId) {
-        mutableStateOf(com.aryan.reader.whitebear.WhiteBearWritingMode.load(context, readerCacheBookId))
-    }
-    var wbChapterIsVertical by remember { mutableStateOf(false) }
-    var wbRubySpace by remember {
-        mutableStateOf(com.aryan.reader.whitebear.WhiteBearWritingMode.loadRubySpace(context))
+    // Per book: reload when the book behind this host changes. Written before anything in
+    // this composition has read it.
+    if (wb.writingModeBookId != readerCacheBookId) {
+        wb.writingModeBookId = readerCacheBookId
+        wb.writingMode = com.aryan.reader.whitebear.WhiteBearWritingMode.load(context, readerCacheBookId)
     }
 
     val chapterChunksState = remember(currentChapterIndex) { mutableStateOf<List<String>>(emptyList()) }
@@ -998,10 +999,10 @@ fun EpubReaderHost(
     val chapterHeadState = remember(currentChapterIndex) { mutableStateOf("") }
     var chapterHead by chapterHeadState
 
-    LaunchedEffect(wbChapterIsVertical, chapterChunks.size) {
+    LaunchedEffect(wb.chapterIsVertical, chapterChunks.size) {
         // Tategaki: the document scrolls on X, so Y-scroll chunk loading never fires —
         // load the whole chapter instead.
-        if (wbChapterIsVertical && chapterChunks.isNotEmpty()) {
+        if (wb.chapterIsVertical && chapterChunks.isNotEmpty()) {
             loadUpToChunkIndex = chapterChunks.lastIndex
             loadedChunkCount = chapterChunks.size
         }
@@ -5062,8 +5063,8 @@ fun EpubReaderHost(
             fun whiteBearStepFont(dir: Int) {
                 val next = ((format.currentFontSizeEm + dir * 0.1f).coerceIn(0.5f, 3.0f) * 100f).roundToInt() / 100f
                 format.currentFontSizeEm = next
-                whiteBearOverlayLabel = "Font  ${(next * 100f).roundToInt()}%"
-                whiteBearOverlayTick++
+                wb.overlayLabel = "Font  ${(next * 100f).roundToInt()}%"
+                wb.overlayTick++
             }
             fun whiteBearStepBrightness(dir: Int) {
                 val base = readerBrightnessSettings.safeCustomBrightness
@@ -5071,11 +5072,11 @@ fun EpubReaderHost(
                 updateReaderBrightness(
                     readerBrightnessSettings.copy(useSystemBrightness = false, customBrightness = stepped)
                 )
-                whiteBearOverlayLabel = "Brightness  ${(stepped * 100f).roundToInt()}%"
-                whiteBearOverlayTick++
+                wb.overlayLabel = "Brightness  ${(stepped * 100f).roundToInt()}%"
+                wb.overlayTick++
             }
             fun whiteBearPlayPageSound() {
-                val sound = whiteBearGestures.pageTurnSound
+                val sound = wb.gestures.pageTurnSound
                 if (sound in 1..com.aryan.reader.whitebear.WhiteBearSound.SOUND_COUNT) {
                     com.aryan.reader.whitebear.WhiteBearSound.get(context).play(sound)
                 }
@@ -5110,7 +5111,7 @@ fun EpubReaderHost(
             // link under the finger is opened instead of turning (links take precedence).
             fun whiteBearTurnPage(dir: Int, tapAt: androidx.compose.ui.geometry.Offset? = null) {
                 if (currentRenderMode == RenderMode.VERTICAL_SCROLL && !isNativeVerticalMode) {
-                    val fraction = whiteBearGestures.pageTurnStepPercent.coerceIn(50, 100) / 100.0
+                    val fraction = wb.gestures.pageTurnStepPercent.coerceIn(50, 100) / 100.0
                     val webView = webViewRefForTts
                     if (webView == null) {
                         navigateReaderPageBy(dir)
@@ -5129,7 +5130,7 @@ fun EpubReaderHost(
                         }
                         return
                     }
-                    val wbAnim = whiteBearGestures.pageTurnAnimation
+                    val wbAnim = wb.gestures.pageTurnAnimation
                     val wbCaptured = if (wbAnim.usesOverlay) {
                         com.aryan.reader.whitebear.captureWhiteBearPageBitmap(webView)
                     } else {
@@ -5163,7 +5164,7 @@ fun EpubReaderHost(
                 } else {
                     // Forced Vertical keeps the Japanese tap convention (left = forward)
                     // in the native/paginated renderers; Auto/Horizontal stay Western.
-                    val wbEffDir = if (wbWritingMode == com.aryan.reader.whitebear.WhiteBearWritingMode.VERTICAL) -dir else dir
+                    val wbEffDir = if (wb.writingMode == com.aryan.reader.whitebear.WhiteBearWritingMode.VERTICAL) -dir else dir
                     navigateReaderPageBy(wbEffDir)
                     whiteBearPlayPageSound()
                 }
@@ -5172,9 +5173,9 @@ fun EpubReaderHost(
             // neighbouring book of the active set, wrap-around, at its saved position.
             fun whiteBearParallelFlip(dir: Int) {
                 val currentId = uiState.selectedBookId?.removeSuffix("_reflow") ?: bookId
-                val target = whiteBearParallel.neighborOf(currentId, dir) ?: return
-                whiteBearOverlayLabel = whiteBearParallel.positionLabel(target)?.let { "本 $it" }
-                whiteBearOverlayTick++
+                val target = wb.parallel.neighborOf(currentId, dir) ?: return
+                wb.overlayLabel = wb.parallel.positionLabel(target)?.let { "本 $it" }
+                wb.overlayTick++
                 viewModel.openBookForParallelFlip(target)
             }
 
@@ -5198,12 +5199,12 @@ fun EpubReaderHost(
             // vertical list, and the WebView renderer alike. Side-third taps turn pages;
             // side-third vertical swipes step font (right) / brightness (left); everything
             // else (center taps → chrome, center scroll, horizontal page-swipes) passes through.
-            val whiteBearTapTurn = whiteBearGestures.enabled && whiteBearGestures.tapToTurnPages
-            val whiteBearRightSwipeFont = whiteBearGestures.enabled && whiteBearGestures.rightSwipeFontSize
-            val whiteBearLeftSwipeBrightness = whiteBearGestures.enabled && whiteBearGestures.leftSwipeBrightness
+            val whiteBearTapTurn = wb.gestures.enabled && wb.gestures.tapToTurnPages
+            val whiteBearRightSwipeFont = wb.gestures.enabled && wb.gestures.rightSwipeFontSize
+            val whiteBearLeftSwipeBrightness = wb.gestures.enabled && wb.gestures.leftSwipeBrightness
             // Disable the gesture layer while the top/bottom bars are shown, so their icons
             // stay tappable (the layer intercepts in the Initial pass, ahead of the bars).
-            val whiteBearParallelOn = whiteBearParallel.bookIds.size >= 2
+            val whiteBearParallelOn = wb.parallel.bookIds.size >= 2
             val whiteBearGestureModifier = if (
                 whiteBearScreenWidthPx > 0f &&
                 !showBars && !navigation.showFormatAdjustmentBars &&
@@ -5348,12 +5349,12 @@ fun EpubReaderHost(
             // two parallel companion panes according to the chosen layout; the dividers
             // between panes are draggable.
             val wbSplitCurrentId = uiState.selectedBookId?.removeSuffix("_reflow") ?: bookId
-            val wbSplitCompanion1Id = whiteBearParallel.neighborOf(wbSplitCurrentId, 1)
-            val wbSplitCompanion2Id = whiteBearParallel.neighborOf(wbSplitCurrentId, 2)
+            val wbSplitCompanion1Id = wb.parallel.neighborOf(wbSplitCurrentId, 1)
+            val wbSplitCompanion2Id = wb.parallel.neighborOf(wbSplitCurrentId, 2)
                 ?.takeIf { it != wbSplitCompanion1Id }
             val wbCompanionIds = listOfNotNull(wbSplitCompanion1Id, wbSplitCompanion2Id)
             val wbEffectiveLayout = com.aryan.reader.whitebear.effectiveParallelLayout(
-                whiteBearParallel.layout,
+                wb.parallel.layout,
                 1 + wbCompanionIds.size
             )
             val wbCompanionPaneFor: (String) -> (@androidx.compose.runtime.Composable (Modifier) -> Unit) =
@@ -5485,10 +5486,10 @@ fun EpubReaderHost(
                 // the parallel companion pane; the gesture layer sits on each pane.
                 com.aryan.reader.whitebear.WhiteBearSplitContainer(
                     layout = wbEffectiveLayout,
-                    mainRatio = whiteBearParallel.mainRatio,
-                    subRatio = whiteBearParallel.subRatio,
-                    onMainRatioChange = { whiteBearParallel.updateMainRatio(it) },
-                    onSubRatioChange = { whiteBearParallel.updateSubRatio(it) },
+                    mainRatio = wb.parallel.mainRatio,
+                    subRatio = wb.parallel.subRatio,
+                    onMainRatioChange = { wb.parallel.updateMainRatio(it) },
+                    onSubRatioChange = { wb.parallel.updateSubRatio(it) },
                     companions = wbCompanionIds.map { wbCompanionPaneFor(it) }
                 ) { wbPaneModifier ->
                 Box(
@@ -5501,9 +5502,9 @@ fun EpubReaderHost(
                         .then(whiteBearGestureModifier)
                 ) {
                 EpubReaderRenderSurfaces(
-                    whiteBearWritingMode = wbWritingMode,
-                    whiteBearRubySpace = wbRubySpace,
-                    onWhiteBearVerticalDetected = { wbChapterIsVertical = it },
+                    whiteBearWritingMode = wb.writingMode,
+                    whiteBearRubySpace = wb.rubySpace,
+                    onWhiteBearVerticalDetected = { wb.chapterIsVertical = it },
                     addBookmarkRequestState = addBookmarkRequestState,
                     bookReplacementPreferencesState = bookReplacementPreferencesState,
                     bookmarksState = bookmarksState,
@@ -5644,10 +5645,10 @@ fun EpubReaderHost(
                 com.aryan.reader.whitebear.WhiteBearPageTurnOverlay(
                     bitmap = wbPageTurnBitmap,
                     tick = wbPageTurnTick,
-                    style = whiteBearGestures.pageTurnAnimation,
+                    style = wb.gestures.pageTurnAnimation,
                     forward = wbPageTurnForward,
                     onDone = { wbPageTurnBitmap = null },
-                    durationMs = whiteBearGestures.pageTurnAnimMs
+                    durationMs = wb.gestures.pageTurnAnimMs
                 )
 
                 val isBookmarked: Boolean
@@ -6240,15 +6241,15 @@ fun EpubReaderHost(
                     onCustomizeTools = { dictTools.showCustomizeToolsSheet = true },
                     onOpenWhiteBearUi = onOpenWhiteBearUi,
                     onNavigateBack = { triggerSaveAndExit() },
-                    whiteBearTategakiActive = wbWritingMode == com.aryan.reader.whitebear.WhiteBearWritingMode.VERTICAL ||
-                        (wbWritingMode == com.aryan.reader.whitebear.WhiteBearWritingMode.AUTO && wbChapterIsVertical),
+                    whiteBearTategakiActive = wb.writingMode == com.aryan.reader.whitebear.WhiteBearWritingMode.VERTICAL ||
+                        (wb.writingMode == com.aryan.reader.whitebear.WhiteBearWritingMode.AUTO && wb.chapterIsVertical),
                     onWhiteBearWritingChange = { newMode ->
-                        wbWritingMode = newMode
+                        wb.writingMode = newMode
                         com.aryan.reader.whitebear.WhiteBearWritingMode.save(context, readerCacheBookId, newMode)
                     },
-                    whiteBearRubySpace = wbRubySpace,
+                    whiteBearRubySpace = wb.rubySpace,
                     onWhiteBearRubySpaceChange = { enabled ->
-                        wbRubySpace = enabled
+                        wb.rubySpace = enabled
                         com.aryan.reader.whitebear.WhiteBearWritingMode.saveRubySpace(context, enabled)
                     },
                     isKeepScreenOn = isKeepScreenOn,
@@ -6473,7 +6474,7 @@ fun EpubReaderHost(
                         // 白い熊 UI: parallel-reading tab bar (also for a single book, where
                         // it offers "Add book for parallel reading").
                         val wbCurrentId = uiState.selectedBookId?.removeSuffix("_reflow") ?: bookId
-                        val wbSetIds = whiteBearParallel.bookIds
+                        val wbSetIds = wb.parallel.bookIds
                         // A book outside the set stays free of it: it shows alone with only
                         // the "add" tab; the existing set is untouched until a new pairing
                         // is explicitly started from this book.
@@ -6490,21 +6491,21 @@ fun EpubReaderHost(
                             onSwitch = { targetId ->
                                 if (targetId != wbCurrentId) viewModel.openBookForParallelFlip(targetId)
                             },
-                            onReorder = { whiteBearParallel.updateSet(it) },
-                            onRemove = { whiteBearParallel.removeBook(it) },
-                            onInfo = { wbTabInfoBookId = it },
+                            onReorder = { wb.parallel.updateSet(it) },
+                            onRemove = { wb.parallel.removeBook(it) },
+                            onInfo = { wb.tabInfoBookId = it },
                             onAddBook = {
-                                if (wbCurrentId !in whiteBearParallel.bookIds) {
+                                if (wbCurrentId !in wb.parallel.bookIds) {
                                     // Starting parallel from a free book begins a NEW set.
-                                    whiteBearParallel.updateSet(listOf(wbCurrentId))
+                                    wb.parallel.updateSet(listOf(wbCurrentId))
                                 }
-                                whiteBearParallel.armPicking()
+                                wb.parallel.armPicking()
                                 viewModel.setMainScreenPage(1)
                                 viewModel.showBanner("Pick a book in the library to read in parallel.")
                                 triggerSaveAndExit()
                             },
-                            layout = whiteBearParallel.layout,
-                            onLayoutChange = { whiteBearParallel.updateLayout(it) }
+                            layout = wb.parallel.layout,
+                            onLayoutChange = { wb.parallel.updateLayout(it) }
                         )
                     }
                 )
@@ -7096,7 +7097,7 @@ fun EpubReaderHost(
 
                 // 白い熊 UI: live font-size / brightness readout while side-swiping —
                 // translucent yellow text with a black outline, readable over the page.
-                whiteBearOverlayLabel?.let { overlayText ->
+                wb.overlayLabel?.let { overlayText ->
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         val overlayStyle = MaterialTheme.typography.headlineLarge.copy(
                             fontWeight = FontWeight.Bold,
@@ -7160,14 +7161,14 @@ fun EpubReaderHost(
         )
 
         ReaderFileInfoDialogs(
-            isFileInfoVisible = navigation.showFileInfoDialog || wbTabInfoBookId != null,
+            isFileInfoVisible = navigation.showFileInfoDialog || wb.tabInfoBookId != null,
             onFileInfoVisibleChange = { visible ->
                 navigation.showFileInfoDialog = visible
-                if (!visible) wbTabInfoBookId = null
+                if (!visible) wb.tabInfoBookId = null
             },
             uiState = uiState,
-            primaryBookId = wbTabInfoBookId ?: uiState.selectedBookId ?: stableBookId,
-            uriString = if (wbTabInfoBookId == null) uiState.selectedEpubUri?.toString() else null,
+            primaryBookId = wb.tabInfoBookId ?: uiState.selectedBookId ?: stableBookId,
+            uriString = if (wb.tabInfoBookId == null) uiState.selectedEpubUri?.toString() else null,
             viewModel = viewModel
         )
 
@@ -7487,4 +7488,30 @@ fun EpubReaderHost(
             )
         }
     }
+}
+
+/**
+ * Every piece of 白い熊 state the EPUB reader host keeps, behind **one** reference.
+ *
+ * `EpubReaderHost` builds its content in a single lambda that captures some 240 locals of
+ * upstream's. A lambda's captures become the arguments of one constructor, and a method takes
+ * at most 255 argument words (`long` and `double` count twice, the receiver once). Nothing in
+ * the toolchain checks that: at 257 words R8 wrote the count modulo 256, and ART rejected the
+ * whole class — `VerifyError … expected 1 argument registers` — the moment a book was opened
+ * (build 1.0.60+001, 2026-12-05). Eight fork locals captured there were what took it over.
+ *
+ * So fork state for this host is added **here**, never as another local in `EpubReaderHost`.
+ * The `verifyLambdaCaptures` Gradle task fails the build when any lambda comes near the limit.
+ */
+@androidx.compose.runtime.Stable
+internal class WhiteBearReaderHostState(context: android.content.Context) {
+    val gestures = com.aryan.reader.whitebear.WhiteBearGestureState.get(context)
+    val parallel = com.aryan.reader.whitebear.WhiteBearParallelState.get(context)
+    var tabInfoBookId by mutableStateOf<String?>(null)
+    var overlayLabel by mutableStateOf<String?>(null)
+    var overlayTick by mutableIntStateOf(0)
+    var writingModeBookId: String? = null
+    var writingMode by mutableStateOf(com.aryan.reader.whitebear.WhiteBearWritingMode.AUTO)
+    var chapterIsVertical by mutableStateOf(false)
+    var rubySpace by mutableStateOf(com.aryan.reader.whitebear.WhiteBearWritingMode.loadRubySpace(context))
 }

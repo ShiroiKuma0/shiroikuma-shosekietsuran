@@ -16,8 +16,8 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.aryan.reader.shared.ui.whitebear.DropdownMenu
+import com.aryan.reader.shared.ui.whitebear.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -325,10 +325,45 @@ internal fun UnifiedLibraryHome(
     /** Host-provided "clear filters" affordance for an empty, filtered view. */
     clearFiltersLabel: String? = null,
     onClearFilters: (() -> Unit)? = null,
+    // shiroikuma fork: the 白い熊 book view (WhiteBearLibraryHome.kt) and what it needs.
+    whiteBear: WhiteBearLibraryHost? = null,
+    whiteBearAuthorSource: List<RecentFileItem> = emptyList(),
+    whiteBearTags: List<com.aryan.reader.data.TagEntity> = emptyList(),
+    whiteBearRefreshing: Boolean = false,
 ) {
     // Content search replaces the grid: one row per matching book, its matched
     // text, and an expand affordance for the rest of that book's matches.
     val contentSearchActive = searchInsideFiles && query.isNotBlank()
+    // shiroikuma fork: our own book view everywhere but in the inside-file search results.
+    if (whiteBear != null && !contentSearchActive) {
+        WhiteBearLibraryHome(
+            host = whiteBear,
+            modifier = modifier,
+            books = books,
+            authorSource = whiteBearAuthorSource,
+            allTags = whiteBearTags,
+            filter = filter,
+            filterLabels = UnifiedLibraryFilter.entries.associateWith { stringResource(it.labelRes) },
+            sortLabel = stringResource(sortOrder.labelRes),
+            advancedFilterCount = advancedFilterCount,
+            selectedBookIds = selectedBookIds,
+            pinnedBookIds = pinnedBookIds,
+            downloadingBookIds = downloadingBookIds,
+            usePdfFileNameAsDisplayName = usePdfFileNameAsDisplayName,
+            isRefreshing = whiteBearRefreshing,
+            isLoading = isLoading,
+            emptyActionLabel = clearFiltersLabel.takeIf {
+                onClearFilters != null && (filter != UnifiedLibraryFilter.ALL || query.isNotBlank())
+            },
+            onEmptyAction = onClearFilters,
+            onFilterChange = onFilterChange,
+            onControls = onControlsClick,
+            onAdvancedFilters = onAdvancedFiltersClick,
+            onBookClick = onBookClick,
+            onBookLongClick = onBookLongClick,
+        )
+        return
+    }
     com.aryan.reader.shared.ui.SharedAndroidUnifiedLibraryHome(
         books = books,
         continueReading = continueReading.takeIf { filter == UnifiedLibraryFilter.ALL && query.isBlank() },

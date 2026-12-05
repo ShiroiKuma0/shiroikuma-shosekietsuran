@@ -61,7 +61,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationDrawerItem
+import com.aryan.reader.shared.ui.whitebear.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
@@ -648,8 +648,16 @@ private fun SettingsSection(
     }
 }
 
+/** shiroikuma fork: settings rows take the black-yellow look (pill rows, outlined switch). */
+private const val WHITE_BEAR_SETTINGS_ROWS = true
+
 @Composable
 private fun SettingsGroupContainer(content: @Composable () -> Unit) {
+    // shiroikuma fork: pill rows carry their own frame — no tonal card around the group.
+    if (WHITE_BEAR_SETTINGS_ROWS) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), content = { content() })
+        return
+    }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = SharedSettingsTokens.groupShape(),
@@ -662,7 +670,7 @@ private fun SettingsGroupContainer(content: @Composable () -> Unit) {
 
 @Composable
 private fun SettingsRowDivider(visible: Boolean) {
-    if (!visible) return
+    if (!visible || WHITE_BEAR_SETTINGS_ROWS) return
     HorizontalDivider(
         modifier = Modifier.padding(start = DividerInset),
         color = MaterialTheme.colorScheme.outlineVariant
@@ -674,6 +682,35 @@ private fun SettingsRow(
     item: SharedSettingsItemModel,
     onClick: () -> Unit
 ) {
+    // shiroikuma fork (black-yellow theme, “Settings pages”, ported to 1.0.60's hub): a row that
+    // does something is an outlined pill with its role-coloured icon, a toggle row stays plain
+    // with the outlined switch. Upstream's tonal row below is kept for the next rebase.
+    if (WHITE_BEAR_SETTINGS_ROWS) {
+        val wbRole = if (item.kind == SharedSettingsItemKind.DESTRUCTIVE) {
+            com.aryan.reader.shared.ui.whitebear.MenuRole.Delete
+        } else {
+            com.aryan.reader.shared.ui.whitebear.whiteBearRoleForName(item.action.toString())
+        }
+        if (item.kind == SharedSettingsItemKind.TOGGLE) {
+            com.aryan.reader.shared.ui.whitebear.WhiteBearSettingsSwitchRow(
+                icon = item.action.iconForSettings(), role = wbRole,
+                label = readerSharedText(item.title), summary = readerSharedText(item.summary),
+                checked = item.checked == true, enabled = item.enabled,
+                onToggle = onClick
+            )
+        } else {
+            com.aryan.reader.shared.ui.whitebear.WhiteBearSettingsPillRow(
+                icon = item.action.iconForSettings(), role = wbRole,
+                label = readerSharedText(item.title), summary = readerSharedText(item.summary),
+                note = item.value,
+                // A destructive row acts in place after its confirmation; an info row only shows.
+                opens = item.kind == SharedSettingsItemKind.NAVIGATION || item.kind == SharedSettingsItemKind.CONTROL,
+                enabled = item.enabled,
+                onClick = onClick
+            )
+        }
+        return
+    }
     val isToggle = item.kind == SharedSettingsItemKind.TOGGLE
     val isDestructive = item.kind == SharedSettingsItemKind.DESTRUCTIVE
     val interactive = item.kind != SharedSettingsItemKind.INFO && item.enabled
@@ -777,6 +814,17 @@ private fun SettingsCategoryRow(
     category: SharedSettingsCategoryModel,
     onNavigate: (SharedSettingsDestination) -> Unit
 ) {
+    if (WHITE_BEAR_SETTINGS_ROWS) {
+        com.aryan.reader.shared.ui.whitebear.WhiteBearSettingsPillRow(
+            icon = category.destination.iconForSettingsDestination(),
+            role = com.aryan.reader.shared.ui.whitebear.whiteBearRoleForName(category.destination.toString()),
+            label = readerSharedText(category.title),
+            summary = readerSharedText(category.summary),
+            opens = true,
+            onClick = { onNavigate(category.destination) }
+        )
+        return
+    }
     Surface(
         onClick = { onNavigate(category.destination) },
         color = Color.Transparent,
@@ -842,6 +890,23 @@ private fun SettingsSearchResultRow(
 ) {
     val stringResolver = LocalSharedStringResolver.current
     val localizedBreadcrumb = result.breadcrumb.joinToString(" / ") { stringResolver.sharedText(it) }
+    if (WHITE_BEAR_SETTINGS_ROWS) {
+        com.aryan.reader.shared.ui.whitebear.WhiteBearSettingsPillRow(
+            icon = result.destination.iconForSettingsDestination(),
+            role = if (result.kind == SharedSettingsItemKind.DESTRUCTIVE) {
+                com.aryan.reader.shared.ui.whitebear.MenuRole.Delete
+            } else {
+                com.aryan.reader.shared.ui.whitebear.whiteBearRoleForName(result.destination.toString())
+            },
+            label = readerSharedText(result.title),
+            summary = readerSharedText(result.summary),
+            note = localizedBreadcrumb,
+            opens = true,
+            enabled = result.enabled,
+            onClick = { onNavigate(result.destination) }
+        )
+        return
+    }
 
     Surface(
         onClick = { onNavigate(result.destination) },

@@ -68,8 +68,8 @@ import androidx.compose.material3.BadgedBox
 import com.aryan.reader.shared.ui.whitebear.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.aryan.reader.shared.ui.whitebear.DropdownMenu
+import com.aryan.reader.shared.ui.whitebear.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.aryan.reader.shared.ui.whitebear.ExtendedFloatingActionButton
@@ -442,6 +442,29 @@ fun UnifiedLibraryScreen(
     }
     val advancedFilterCount = uiState.libraryFilters.activeFilterCount()
     val selectedItems = uiState.contextualActionItems
+    // shiroikuma fork: the 白い熊 library view — cover menu, parallel reading, rescan.
+    val wbLibraryHost = rememberWhiteBearLibraryHost(
+        onInfo = { item ->
+            selectedBookForInfo = item
+            showSelectedBookInfo = true
+        },
+        onTags = { item -> viewModel.openTagSelection(setOf(item.bookId)) },
+        onShare = { item -> shareOriginal(item) },
+        onSaveCopy = { item ->
+            pendingSaveOriginalItem = item
+            launchDocumentPicker(
+                onUnavailable = { pendingSaveOriginalItem = null }
+            ) { saveOriginalLauncher.launch(item.suggestedOriginalFileName()) }
+        },
+        onRescan = { viewModel.rescanLibraryForNewBooks() },
+        onAnnotationLibrary = { navController.navigateIfReady(AppDestinations.ANNOTATION_LIBRARY_SCREEN_ROUTE) },
+        onUiPage = { navController.navigateIfReady(AppDestinations.WHITE_BEAR_UI_SCREEN_ROUTE) },
+        onBanner = { viewModel.showBanner(it) },
+        onDeletePermanently = { viewModel.deleteBookPermanently(it) },
+        onOpenBook = { viewModel.onRecentFileClicked(it) },
+        onClearSelection = { viewModel.clearContextualAction() },
+    )
+    WhiteBearLibraryDialogs(wbLibraryHost, selectedItems, uiState.usePdfFileNameAsDisplayName)
     // Selection actions are shelf-scoped while a shelf is open in the Shelves section: delete
     // removes from that shelf instead of deleting the book.
     val isViewingShelf = section == UnifiedLibrarySection.SHELVES && selectedShelfId != null
@@ -759,6 +782,20 @@ fun UnifiedLibraryScreen(
                             { showPermanentDeleteConfirmation = true }
                         },
                         onClear = viewModel::clearContextualAction,
+                        // shiroikuma fork: two or three books selected can be read side by side.
+                        leadingActions = if (selectedItems.size in 2..3) {
+                            {
+                                IconButton(
+                                    onClick = { wbLibraryHost.showParallelOrder = true },
+                                    modifier = Modifier.testTag("SelectionToolbarParallel"),
+                                ) {
+                                    Icon(
+                                        painterResource(R.drawable.wb_grid),
+                                        contentDescription = stringResource(R.string.wb_lib_parallel_read),
+                                    )
+                                }
+                            }
+                        } else null,
                     )
                 }
             },
@@ -838,6 +875,10 @@ fun UnifiedLibraryScreen(
                         filter = UnifiedLibraryFilter.ALL
                         query = ""
                     },
+                    whiteBear = wbLibraryHost,
+                    whiteBearAuthorSource = uiState.rawLibraryFiles,
+                    whiteBearTags = uiState.allTags,
+                    whiteBearRefreshing = uiState.isRefreshing,
                 )
                 UnifiedLibrarySection.AUDIOBOOKS -> AudiobooksLibrarySection(
                     modifier = Modifier.padding(padding),

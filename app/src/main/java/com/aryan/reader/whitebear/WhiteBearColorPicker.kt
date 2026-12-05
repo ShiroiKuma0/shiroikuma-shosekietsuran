@@ -2,6 +2,7 @@ package com.aryan.reader.whitebear
 
 import com.aryan.reader.shared.ui.whitebear.Button
 import com.aryan.reader.shared.ui.whitebear.TextButton
+import com.aryan.reader.shared.ui.whitebear.OutlinedButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -115,21 +116,22 @@ fun WhiteBearColorPickerDialog(
                 }
                 Spacer(Modifier.height(6.dp))
 
-                ChannelSlider("R", r, Color(0xFFE53935)) { r = it; onPreview(packArgb(a, r, g, b)) }
-                ChannelSlider("G", g, Color(0xFF43A047)) { g = it; onPreview(packArgb(a, r, g, b)) }
-                ChannelSlider("B", b, Color(0xFF1E88E5)) { b = it; onPreview(packArgb(a, r, g, b)) }
+                ChannelSlider("R", r, Color(red = 1f, green = 0f, blue = 0f)) { r = it; onPreview(packArgb(a, r, g, b)) }
+                ChannelSlider("G", g, Color(red = 0f, green = 1f, blue = 0f)) { g = it; onPreview(packArgb(a, r, g, b)) }
+                ChannelSlider("B", b, Color(red = 0f, green = 0f, blue = 1f)) { b = it; onPreview(packArgb(a, r, g, b)) }
                 ChannelSlider("A", a, MaterialTheme.colorScheme.onSurfaceVariant) {
                     a = it; onPreview(packArgb(a, r, g, b))
                 }
             }
         },
         confirmButton = {
-            Button(onClick = { onConfirm(current) }) { Text("Apply") }
+            Button(onClick = { onConfirm(current) }) { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_picker_apply)) }
         },
         dismissButton = {
             Row {
-                TextButton(onClick = { apply(defaultArgb) }) { Text("Default") }
-                TextButton(onClick = onCancel) { Text("Cancel") }
+                OutlinedButton(onClick = { apply(defaultArgb) }) { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_picker_default)) }
+                Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = onCancel) { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_ui_044)) }
             }
         }
     )

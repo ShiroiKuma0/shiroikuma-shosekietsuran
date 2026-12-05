@@ -10628,10 +10628,9 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
     /** 白い熊 UI: persists the split pane's reading position when the pane goes away. */
     fun saveWhiteBearCompanionPosition(item: RecentFileItem, locator: Locator) {
         viewModelScope.launch(Dispatchers.IO) {
-            val uriString = item.uriString ?: return@launch
             runCatching {
                 recentFilesRepository.updateEpubReadingPosition(
-                    uriString = uriString,
+                    bookId = item.bookId,
                     locator = locator,
                     cfiForWebView = null,
                     progress = item.progressPercentage ?: 0f
