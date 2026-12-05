@@ -2,6 +2,36 @@
 
 Everything built on top of stock Episteme, per release.
 
+## 1.0.60+013 — 2026-12-05
+
+Base: Episteme Android v1.0.60 (oss). On top of `1.0.60+004`. Builds `+005`–`+012` were not released.
+
+### UI & theming
+
+- **Every dialog has the dialog frame** — a 2 dp frame in the dialog-frame role, upstream's dialogs included; dialogs that drew a frame of their own no longer show two.
+- **Bottom sheets and floating panels are framed** too, with a role of their own, “Sheet frame” (37 roles now).
+- **Destructive confirmations are red**: the confirming pill of a delete, remove or reset dialog takes the delete red, in nine of upstream's dialogs as well.
+- **Dialog buttons follow the pill rule by their slot**: the confirming action is the thick, bold pill, the dismissing one the thin pill.
+- **An icon on every list row** of upstream's sheets and pickers (23 lists), coloured by what the row does.
+- **Row icons sit on the first line of their label**, as tall as that line, instead of in the middle of a tall row.
+- The colour picker, the Export / Import panel and the page-turn preview read their colours from the roles.
+
+### Japanese
+
+- **Upstream's English that was written in code is translated.** Texts upstream wrote as literals — banners, toasts, reader and PDF messages, the font download errors, audiobook rows, “Chapter N”, “Page N”, “Part N/M”, the read-aloud voice settings, the theme panel, validation messages, accessibility descriptions — are resources now, in English and Japanese.
+- **Labels that models carry in English are looked up when shown**: the reader and PDF toolbar tools, “Always Show / Sync with Menus / Always Hide”, the format steppers, screen orientation, textures, theme presets, lookup services and the voice descriptions.
+- **Texts upstream looked up by a name that did not exist** (80 keys) are defined in both languages.
+- **The five seeded tags** — To Read, Reading, Finished, Favorites, Reference — are shown as これから読む, 読書中, 読了, お気に入り, 参考資料. The stored rows are untouched, a renamed tag keeps its name, and a search finds the tag under either name.
+- Code that has no screen around it reads its texts in the app's own language, so the “App language” choice holds there too.
+- “Directory” instead of “folder” in the texts touched.
+- The Japanese file holds every key of the default one (2,879 strings, 38 plurals).
+- Left in English on purpose: the AI prompts, and names — fonts, search services, voices.
+
+### Packaging
+
+- Texts looked up by name are kept from the resource shrinker (`res/raw/keep.xml`).
+- `shiroikuma-shosekietsuran_1.0.60+013_arm64-v8a.apk`, signed, version code 660013.
+
 ## 1.0.60+004 — 2026-12-05
 
 Base: Episteme Android v1.0.60 (oss) — the fork moves from v1.0.57 to v1.0.60 and takes over upstream's unified library, EPUB media overlays and everything else of 1.0.58–1.0.60. On top of `1.0.57+011`. Builds `+001`–`+003` were not released; `+001` crashed on opening a book.
