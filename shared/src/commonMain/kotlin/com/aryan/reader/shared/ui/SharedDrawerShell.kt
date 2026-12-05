@@ -18,13 +18,13 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.HorizontalDivider
+import com.aryan.reader.shared.ui.whitebear.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationDrawerItem
+import com.aryan.reader.shared.ui.whitebear.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import com.aryan.reader.shared.ui.whitebear.Switch
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
@@ -176,8 +176,11 @@ fun SharedDrawerItem(
     selected: Boolean = false,
     supporting: String? = null,
     trailing: (@Composable () -> Unit)? = null,
+    // shiroikuma fork: what the row does — colours its icon (black-yellow menu rule).
+    role: com.aryan.reader.shared.ui.whitebear.MenuRole = com.aryan.reader.shared.ui.whitebear.MenuRole.View,
 ) {
     NavigationDrawerItem(
+        role = role,
         icon = icon,
         label = {
             if (supporting == null) {

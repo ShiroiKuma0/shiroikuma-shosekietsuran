@@ -669,7 +669,37 @@ tasks.register("buildApk") {
     val userHome = providers.systemProperty("user.home")
     val propsFile = rootProject.file("gradle.properties")
     val currentBuildNumber = forkBuildNumber
+    val r8Mapping = layout.buildDirectory.file("outputs/mapping/ossRelease/mapping.txt")
     doLast {
+        // A lambda's captures become the arguments of one constructor, and a method takes at
+        // most 255 argument words (long and double count twice, the receiver once). Nothing in
+        // the toolchain checks it: past the limit R8 writes the count modulo 256 and ART
+        // rejects the whole class at run time (VerifyError — build 1.0.60+001 crashed on
+        // opening any EPUB, 2026-12-05). So no such build leaves this task.
+        val mapping = r8Mapping.get().asFile
+        if (!mapping.isFile) throw GradleException("No R8 mapping at $mapping — cannot check lambda captures.")
+        val captureField = Regex("""^\s+(\S+) \S+\.f\$\d+ -> \S+$""")
+        var owner = ""
+        val words = linkedMapOf<String, Int>()
+        mapping.forEachLine { line ->
+            if (line.isNotEmpty() && !line[0].isWhitespace() && line[0] != '#') {
+                owner = line.substringBefore(" -> ")
+            } else {
+                captureField.find(line)?.let { m ->
+                    val w = if (m.groupValues[1] == "long" || m.groupValues[1] == "double") 2 else 1
+                    words[owner] = (words[owner] ?: 1) + w
+                }
+            }
+        }
+        val worst = words.entries.sortedByDescending { it.value }.take(3)
+        worst.forEach { println("\u001B[1;36m>>> lambda captures: ${it.value}/255 words  ${it.key}\u001B[0m") }
+        worst.firstOrNull { it.value > 250 }?.let {
+            throw GradleException(
+                "Lambda ${it.key} captures ${it.value} argument words; the limit is 255 and this " +
+                    "build keeps a margin of 5. Bundle captured locals into one state holder."
+            )
+        }
+
         val apkName = "shiroikuma-shosekietsuran_${fvName}_arm64-v8a.apk"
         val outputDir = releaseApkDir.get().asFile
         val targetDir = File(userHome.get(), "tmp")

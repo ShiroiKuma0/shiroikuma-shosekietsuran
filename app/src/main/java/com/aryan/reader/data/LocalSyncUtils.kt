@@ -767,13 +767,12 @@ object LocalSyncUtils {
         sourceFolderUri: Uri,
         shouldStop: () -> Boolean = { false }
     ): Map<String, Pair<Long, String>> = withContext(Dispatchers.IO) {
-        preloadAnnotationSidecarIndex(context, sourceFolderUri)
-            .asSequence()
-            .takeWhile { !shouldStop() }
-            .mapNotNull { (bookId, handle) ->
-                readAnnotationSidecarPayload(context, handle)?.let { bookId to (handle.timestamp to it) }
-            }
-            .toMap()
+        val results = LinkedHashMap<String, Pair<Long, String>>()
+        for ((bookId, handle) in preloadAnnotationSidecarIndex(context, sourceFolderUri)) {
+            if (shouldStop()) break
+            readAnnotationSidecarPayload(context, handle)?.let { results[bookId] = handle.timestamp to it }
+        }
+        results
     }
 
     private fun readAnnotationIndex(

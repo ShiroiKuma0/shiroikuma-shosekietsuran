@@ -22,7 +22,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import com.aryan.reader.shared.ui.whitebear.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,6 +33,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+
+/** shiroikuma fork: tool-sheet rows take the black-yellow menu look (pill rows, outlined switch). */
+private const val WHITE_BEAR_TOOL_SHEET_ROWS = true
 
 /**
  * A row inside the reader's tool sheet.
@@ -56,6 +59,47 @@ fun SharedReaderToolSheetRow(
     selectedContentDescription: String? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    // shiroikuma fork (black-yellow menu rule, ported to 1.0.60's tool sheet): a row that acts
+    // is a full-width outlined pill with its icon inside; the tonal row below is upstream's.
+    if (WHITE_BEAR_TOOL_SHEET_ROWS) {
+        com.aryan.reader.shared.ui.whitebear.DropdownMenuItem(
+            text = {
+            Column {
+                Text(text = title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (supporting != null) {
+                    Text(
+                        text = supporting,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            },
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            icon = icon,
+            trailingIcon = trailing ?: if (selected) {
+                {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = selectedContentDescription,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            } else {
+                null
+            },
+            role = if (destructive) {
+                com.aryan.reader.shared.ui.whitebear.MenuRole.Delete
+            } else {
+                com.aryan.reader.shared.ui.whitebear.MenuRole.View
+            },
+            selected = selected,
+        )
+        return
+    }
     val contentColor = (
         when {
             destructive -> MaterialTheme.colorScheme.error
@@ -154,7 +198,34 @@ fun SharedReaderToolSheetRowItem(
     colors: MenuItemColors = MenuDefaults.itemColors(),
     contentPadding: PaddingValues = MenuDefaults.DropdownMenuItemContentPadding,
     interactionSource: MutableInteractionSource? = null,
+    // shiroikuma fork: the menu-row arguments of our themed DropdownMenuItem, so the reader
+    // menus keep their roles, › marks and toggles after upstream moved them into this sheet.
+    icon: ImageVector? = null,
+    role: com.aryan.reader.shared.ui.whitebear.MenuRole = com.aryan.reader.shared.ui.whitebear.MenuRole.View,
+    opens: Boolean = false,
+    checked: Boolean? = null,
+    header: Boolean = false,
+    iconColumn: Boolean = false,
+    selected: Boolean = false,
 ) {
+    if (WHITE_BEAR_TOOL_SHEET_ROWS) {
+        com.aryan.reader.shared.ui.whitebear.DropdownMenuItem(
+            text = text,
+            onClick = onClick,
+            modifier = modifier,
+            leadingIcon = leadingIcon,
+            trailingIcon = trailingIcon,
+            enabled = enabled,
+            icon = icon,
+            role = role,
+            opens = opens,
+            checked = checked,
+            header = header,
+            iconColumn = iconColumn,
+            selected = selected,
+        )
+        return
+    }
     Surface(
         onClick = onClick,
         enabled = enabled,
@@ -223,6 +294,29 @@ fun SharedReaderToolSheetSwitchRow(
     supporting: String? = null,
     icon: ImageVector? = null,
 ) {
+    if (WHITE_BEAR_TOOL_SHEET_ROWS) {
+        com.aryan.reader.shared.ui.whitebear.DropdownMenuItem(
+            text = {
+            Column {
+                Text(text = title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (supporting != null) {
+                    Text(
+                        text = supporting,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            },
+            onClick = { if (enabled) onCheckedChange(!checked) },
+            modifier = modifier,
+            enabled = enabled,
+            icon = icon,
+            checked = checked,
+        )
+        return
+    }
     SharedReaderToolSheetRow(
         title = title,
         onClick = { if (enabled) onCheckedChange(!checked) },

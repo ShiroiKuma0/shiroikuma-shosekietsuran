@@ -120,8 +120,13 @@ private fun Pill(
     // A filled caller's container colour was its accent; an outlined caller's content colour was.
     val accent = colors?.let { c ->
         c.containerColor.takeIf { it != Color.Transparent && it.alpha > 0f } ?: c.contentColor
-    } ?: MaterialTheme.colorScheme.primary
-    val ink = if (enabled) accent else accent.copy(alpha = DISABLED_ALPHA)
+    }
+    val items = LocalWhiteBearItemColors.current
+    // A caller's own colour (a destructive red) goes to frame and label alike; otherwise each
+    // takes its own role.
+    val frame = accent ?: items.buttonFrame.orElse(MaterialTheme.colorScheme.primary)
+    val label = accent ?: items.buttonText.orElse(MaterialTheme.colorScheme.primary)
+    val ink = if (enabled) frame else frame.copy(alpha = DISABLED_ALPHA)
     androidx.compose.material3.OutlinedButton(
         onClick = onClick,
         modifier = modifier,
@@ -129,9 +134,9 @@ private fun Pill(
         shape = PILL_SHAPE,
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = Color.Transparent,
-            contentColor = accent,
+            contentColor = label,
             disabledContainerColor = Color.Transparent,
-            disabledContentColor = accent.copy(alpha = DISABLED_ALPHA),
+            disabledContentColor = label.copy(alpha = DISABLED_ALPHA),
         ),
         border = BorderStroke(if (main) PILL_STROKE_MAIN else PILL_STROKE, ink),
         contentPadding = contentPadding,
@@ -145,10 +150,49 @@ private fun Pill(
 }
 
 /** Colour of a switch that is off; the app's theme provides its settable role. */
-val LocalWhiteBearSwitchOff = compositionLocalOf { Color(0xFF8C8C00) }
+val LocalWhiteBearSwitchOff = compositionLocalOf { Color.Unspecified }
 
 /** Dim gold of explanations and of the rule down their left edge; provided by the app's theme. */
-val LocalWhiteBearNote = compositionLocalOf { Color(0xFFC8C800) }
+val LocalWhiteBearNote = compositionLocalOf { Color.Unspecified }
+
+/**
+ * The roles of single items, as the app's theme provides them from its role table. No colour
+ * is written here: without a provider every one falls back to the Material scheme.
+ */
+data class WhiteBearItemColors(
+    val buttonFrame: Color = Color.Unspecified,
+    val buttonText: Color = Color.Unspecified,
+    val switchOn: Color = Color.Unspecified,
+    val menuGround: Color = Color.Unspecified,
+    val menuLabel: Color = Color.Unspecified,
+    val menuFrame: Color = Color.Unspecified,
+    val divider: Color = Color.Unspecified,
+    val heading: Color = Color.Unspecified,
+    val dialogFrame: Color = Color.Unspecified,
+    val warning: Color = Color.Unspecified,
+)
+
+val LocalWhiteBearItemColors = compositionLocalOf { WhiteBearItemColors() }
+
+fun Color.orElse(other: Color): Color = if (this == Color.Unspecified) other else this
+
+/** The line between sections and groups: its own role, else an opaque darker accent. */
+@Composable
+fun whiteBearDividerColor(): Color = LocalWhiteBearItemColors.current.divider.orElse(
+    androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.primary, 0.7f)
+)
+
+/** A switch that is off: its own role, else 55 % of the way from the background to the text. */
+@Composable
+fun whiteBearSwitchOffColor(): Color = LocalWhiteBearSwitchOff.current.orElse(
+    androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.onBackground, 0.55f)
+)
+
+/** Dim gold of explanations: its own role, else 78 % of the way from the background to the text. */
+@Composable
+fun whiteBearNoteInk(): Color = LocalWhiteBearNote.current.orElse(
+    androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.onBackground, 0.78f)
+)
 
 /**
  * The switch: an outlined pill with the background showing through and a solid dot — right and
@@ -165,8 +209,8 @@ fun Switch(
     @Suppress("UNUSED_PARAMETER") colors: SwitchColors? = null,
     @Suppress("UNUSED_PARAMETER") interactionSource: MutableInteractionSource? = null,
 ) {
-    val on = MaterialTheme.colorScheme.primary
-    val off = LocalWhiteBearSwitchOff.current
+    val on = LocalWhiteBearItemColors.current.switchOn.orElse(MaterialTheme.colorScheme.primary)
+    val off = whiteBearSwitchOffColor()
     val base = if (checked) on else off
     val ink = if (enabled) base else base.copy(alpha = DISABLED_ALPHA)
     val position by animateFloatAsState(

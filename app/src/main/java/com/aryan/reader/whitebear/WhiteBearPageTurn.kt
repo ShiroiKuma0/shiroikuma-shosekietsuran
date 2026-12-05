@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
@@ -43,12 +44,12 @@ import kotlin.math.sqrt
  * instantly, and animate the captured old page away on top. CURL folds the paper over a
  * moving diagonal crease, showing the washed-out backside of the page as it turns.
  */
-enum class WhiteBearPageTurnAnimation(val label: String, val jsMode: String, val usesOverlay: Boolean) {
-    NONE("None", "auto", false),
-    SLIDE("Slide", "slide", false),
-    FADE("Fade", "auto", true),
-    FLIP("Flip", "auto", true),
-    CURL("Curl", "auto", true)
+enum class WhiteBearPageTurnAnimation(val labelRes: Int, val jsMode: String, val usesOverlay: Boolean) {
+    NONE(com.aryan.reader.R.string.wb_anim_none, "auto", false),
+    SLIDE(com.aryan.reader.R.string.wb_anim_slide, "slide", false),
+    FADE(com.aryan.reader.R.string.wb_anim_fade, "auto", true),
+    FLIP(com.aryan.reader.R.string.wb_anim_flip, "auto", true),
+    CURL(com.aryan.reader.R.string.wb_anim_curl, "auto", true)
 }
 
 /** Capture the currently visible viewport of a (possibly scrolled) view as a bitmap. */
@@ -289,8 +290,10 @@ fun WhiteBearPageTurnPreview(
     val heightDp = 150.dp
     val widthPx = with(density) { widthDp.roundToPx() }
     val heightPx = with(density) { heightDp.roundToPx() }
-    val oldPage = remember(widthPx, heightPx) { makeWhiteBearPreviewPage(widthPx, heightPx, 1) }
-    val newPage = remember(widthPx, heightPx) { makeWhiteBearPreviewPage(widthPx, heightPx, 2) }
+    val ink = androidx.compose.material3.MaterialTheme.colorScheme.primary.toArgb()
+    val ground = androidx.compose.material3.MaterialTheme.colorScheme.background.toArgb()
+    val oldPage = remember(widthPx, heightPx, ink, ground) { makeWhiteBearPreviewPage(widthPx, heightPx, 1, ink, ground) }
+    val newPage = remember(widthPx, heightPx, ink, ground) { makeWhiteBearPreviewPage(widthPx, heightPx, 2, ink, ground) }
 
     var phase by remember { mutableStateOf(0) } // 0 = old page, 1 = turning, 2 = new page
     var tick by remember { mutableStateOf(0L) }
@@ -350,12 +353,12 @@ fun WhiteBearPageTurnPreview(
  * Fake book page for the preview, in the fork's black-yellow aesthetics: black paper,
  * yellow border, yellow text bars.
  */
-private fun makeWhiteBearPreviewPage(width: Int, height: Int, variant: Int): Bitmap {
+private fun makeWhiteBearPreviewPage(width: Int, height: Int, variant: Int, ink: Int, ground: Int): Bitmap {
     val bitmap = Bitmap.createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
     val canvas = android.graphics.Canvas(bitmap)
     val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-    val yellow = 0xFFFFFF00.toInt()
-    canvas.drawColor(0xFF000000.toInt())
+    val yellow = ink
+    canvas.drawColor(ground)
     val borderStroke = (width * 0.03f).coerceAtLeast(2f)
     paint.style = android.graphics.Paint.Style.STROKE
     paint.strokeWidth = borderStroke

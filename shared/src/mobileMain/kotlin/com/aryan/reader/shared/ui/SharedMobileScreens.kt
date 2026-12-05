@@ -169,6 +169,7 @@ fun SharedMobileAppDrawerContent(
             if (currentUser == null) {
                 item {
                     SharedDrawerItem(
+                        role = com.aryan.reader.shared.ui.whitebear.MenuRole.Contact,
                         icon = { Icon(Icons.Default.AccountCircle, contentDescription = null) },
                         label = signInLabel,
                         onClick = onSignInClick,
@@ -244,6 +245,7 @@ fun SharedMobileAppDrawerContent(
                             )
                         } else {
                             SharedDrawerItem(
+                                role = com.aryan.reader.shared.ui.whitebear.MenuRole.Connect,
                                 icon = { Icon(Icons.Default.Sync, contentDescription = null) },
                                 label = readerString("drawer_sync_library", "Sync library"),
                                 supporting = if (isCloudSyncing) {
@@ -337,6 +339,7 @@ fun SharedMobileAppDrawerContent(
                     }
                     MobileAppDrawerItem.HELP_FEEDBACK -> item {
                         SharedDrawerItem(
+                            role = com.aryan.reader.shared.ui.whitebear.MenuRole.Mark,
                             icon = { Icon(Icons.Default.Feedback, contentDescription = null) },
                             label = readerString("drawer_help_feedback", "Help & Feedback"),
                             onClick = onFeedbackClick,
@@ -351,6 +354,7 @@ fun SharedMobileAppDrawerContent(
                 item { SharedDrawerGroupDivider() }
                 item {
                     SharedDrawerItem(
+                        role = com.aryan.reader.shared.ui.whitebear.MenuRole.Block,
                         icon = {
                             Icon(
                                 Icons.Default.Logout,

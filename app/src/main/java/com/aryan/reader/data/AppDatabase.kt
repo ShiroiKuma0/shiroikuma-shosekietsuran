@@ -59,7 +59,7 @@ import com.aryan.reader.shared.compareNatural
         CloudFolderMetadataOutboxEntity::class,
         CloudBookDeleteIntentEntity::class,
     ],
-    version = 43,
+    version = AppDatabase.SCHEMA_VERSION,
     exportSchema = false
 )
 @TypeConverters(FileTypeConverter::class)
@@ -1312,6 +1312,7 @@ abstract class AppDatabase : RoomDatabase() {
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 CloudFolderPrivateStateMigrator.importLegacyState(context.applicationContext)
+                WhiteBearDatabaseGuard.beforeOpen(context.applicationContext, DATABASE_NAME, SCHEMA_VERSION)
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
@@ -1338,5 +1339,8 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         const val DATABASE_NAME = "reader_database"
+
+        /** The schema version — one constant, shared with [WhiteBearDatabaseGuard]. */
+        const val SCHEMA_VERSION = 43
     }
 }
