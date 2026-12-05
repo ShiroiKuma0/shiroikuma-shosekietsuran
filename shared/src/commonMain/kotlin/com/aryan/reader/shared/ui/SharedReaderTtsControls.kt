@@ -196,7 +196,7 @@ internal fun SharedReaderTtsControls(
                                     Column {
                                         Text(voice.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         Text(
-                                            voice.description,
+                                            com.aryan.reader.shared.ui.whitebear.wbLabel(voice.description),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
@@ -564,7 +564,7 @@ internal fun SharedTtsReplacementRuleEditor(
                 isError = !validation.isValid
             )
             if (!validation.isValid && validation.message != null) {
-                Text(validation.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                Text(readerValidationMessage(validation.message), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
             SharedStableOutlinedTextField(
                 value = to,
@@ -984,7 +984,7 @@ internal fun SharedReaderThemeChoice(
             }
         }
         Text(
-            theme.name,
+            com.aryan.reader.shared.ui.whitebear.wbLabel(theme.name),
             style = MaterialTheme.typography.labelSmall,
             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,

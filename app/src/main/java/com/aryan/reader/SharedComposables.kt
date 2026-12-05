@@ -98,7 +98,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.Policy
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import com.aryan.reader.shared.ui.whitebear.Button
 import androidx.compose.material3.ButtonDefaults
 import com.aryan.reader.shared.ui.whitebear.DropdownMenu
@@ -512,21 +512,21 @@ fun FileInfoDialog(
         headerActions = { isEditing, startEditing ->
             if (!isEditing) {
                 IconButton(onClick = startEditing) {
-                    Icon(Icons.Default.Edit, contentDescription = "Edit")
+                    Icon(Icons.Default.Edit, contentDescription = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_up_edit))
                 }
                 if (onShareFile != null) {
                     IconButton(onClick = onShareFile) {
-                        Icon(Icons.Default.Share, contentDescription = "Share file")
+                        Icon(Icons.Default.Share, contentDescription = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_up_share_file))
                     }
                 }
                 if (onSaveCopy != null) {
                     IconButton(onClick = onSaveCopy) {
-                        Icon(painterResource(id = R.drawable.wb_save_alt), contentDescription = "Save a copy")
+                        Icon(painterResource(id = R.drawable.wb_save_alt), contentDescription = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_up_save_copy))
                     }
                 }
                 if (onSelectForActions != null) {
                     IconButton(onClick = onSelectForActions) {
-                        Icon(Icons.Default.Check, contentDescription = "Select")
+                        Icon(Icons.Default.Check, contentDescription = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_up_select))
                     }
                 }
             }
@@ -574,14 +574,9 @@ fun FileInfoDialog(
     if (showDeleteConfirmation && onDeleteBook != null) {
         val wbFrame = remember { com.aryan.reader.whitebear.WhiteBearUiState.get(context) }
         AlertDialog(
-            modifier = Modifier.border(
-                wbFrame.borderWidth.coerceAtLeast(1f).dp,
-                MaterialTheme.colorScheme.outline,
-                MaterialTheme.shapes.extraLarge
-            ),
             onDismissRequest = { showDeleteConfirmation = false },
             icon = { Icon(Icons.Default.Delete, contentDescription = null) },
-            title = { Text("Delete this book?") },
+            title = { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_up_delete_book_q)) },
             text = {
                 Text(
                     "\u201C${item.cardTitle(usePdfFileNameAsDisplayName)}\u201D will be permanently deleted \u2014 " +
@@ -753,7 +748,7 @@ private fun MetadataCoverPreview(
 
 internal fun RecentFileItem.resolveDisplayPath(context: Context, isOpdsStream: Boolean): String {
     return if (isOpdsStream) {
-        "Source: OPDS Stream"
+        com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_source_opds)
     } else if (sourceFolderUri != null && uriString != null) {
         try {
             val uri = uriString.toUri()
@@ -996,7 +991,7 @@ fun BookTagChipsRow(
                             .background(tagColor, androidx.compose.foundation.shape.CircleShape)
                     )
                     Text(
-                        text = tag.name,
+                        text = com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name),
                         style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1

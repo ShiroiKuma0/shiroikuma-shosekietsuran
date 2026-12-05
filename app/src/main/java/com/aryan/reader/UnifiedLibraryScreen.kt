@@ -79,7 +79,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import com.aryan.reader.shared.ui.whitebear.NavigationDrawerItem
@@ -587,7 +587,7 @@ fun UnifiedLibraryScreen(
                         uiState = uiState,
                         onSignInClick = {
                             accountContext.findActivity()?.let(viewModel::signIn)
-                                ?: viewModel.showBanner("Unable to start sign in on this screen.", isError = true)
+                                ?: viewModel.showBanner(context.getString(com.aryan.reader.R.string.wb_up_sign_in_unavailable), isError = true)
                             scope.launch { accountDrawerState.close() }
                         },
                         onSignOutClick = { showSignOutConfirmation = true },
@@ -743,8 +743,8 @@ fun UnifiedLibraryScreen(
                                     ?: bookTtsProgress.firstOrNull { it.bookId == listenBook.bookId }
                             )
                             ?.copy(
-                                chapter = "Narration · Chapter ${(overlayChapter.takeIf { it >= 0 } ?: 0) + 1}",
-                                narrator = listenBook.mediaOverlay.narrator ?: "Publisher narration",
+                                chapter = com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_narration_chapter, (overlayChapter.takeIf { it >= 0 } ?: 0) + 1),
+                                narrator = listenBook.mediaOverlay.narrator ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_publisher_narration),
                             )
                     }
                 when {
@@ -762,7 +762,7 @@ fun UnifiedLibraryScreen(
                     }
                     activeTtsBook != null -> {
                         val item = activeTtsBook.toTtsAudiobookUiItem(bookTtsProgress.firstOrNull { it.bookId == activeTtsBook.bookId })
-                            .copy(chapter = ttsPlayback.chapterTitle ?: "Listening with TTS")
+                            .copy(chapter = ttsPlayback.chapterTitle ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_listening_tts))
                         AudiobookMiniPlayer(
                             item = item,
                             isPlaying = ttsPlayback.isPlaying,

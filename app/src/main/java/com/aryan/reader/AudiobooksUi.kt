@@ -64,7 +64,7 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sort
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.AssistChip
 import com.aryan.reader.shared.ui.whitebear.Button
 import androidx.compose.material3.Card
@@ -76,7 +76,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
@@ -275,17 +275,17 @@ internal fun RecentFileItem.toTtsAudiobookUiItem(
 ) = AudiobookUiItem(
     id = "tts-$bookId",
     title = title ?: displayName.substringBeforeLast('.'),
-    author = author ?: "Unknown author",
-    narrator = "Text-to-speech",
-    chapter = progress?.let { "Chapter ${it.chapterIndex + 1}" }
+    author = author ?: com.aryan.reader.wbString(com.aryan.reader.R.string.unknown_author),
+    narrator = com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_tts),
+    chapter = progress?.let { com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_chapter_n, it.chapterIndex + 1) }
         ?: if ((progressPercentage ?: 0f) > 0f) {
-            "Continue from your reading position"
+            com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_continue_from_position)
         } else {
-            "Start listening"
+            com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_start_listening)
         },
     progress = ((progress?.progressPercent ?: 0f) / 100f)
         .coerceIn(0f, 1f),
-    remaining = "Generated as you listen",
+    remaining = com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_generated_as_you_listen),
     isTts = true,
     coverPath = coverImagePath,
     sourceBook = this,
@@ -315,7 +315,7 @@ internal fun AudiobookWithParts.toUiItem(): AudiobookUiItem {
     val minutes = remainingMs / 60_000L
 
     val remaining = when {
-        model.effectiveDurationMs <= 0L -> "Duration unavailable"
+        model.effectiveDurationMs <= 0L -> com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_no_duration)
         minutes >= 60L -> "${minutes / 60} hr ${minutes % 60} min"
         else -> "$minutes min"
     }
@@ -326,8 +326,8 @@ internal fun AudiobookWithParts.toUiItem(): AudiobookUiItem {
     return AudiobookUiItem(
         id = model.bookId,
         title = model.title,
-        author = model.author ?: "Unknown author",
-        narrator = model.narrator ?: model.author ?: "Unknown narrator",
+        author = model.author ?: com.aryan.reader.wbString(com.aryan.reader.R.string.unknown_author),
+        narrator = model.narrator ?: model.author ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_unknown_narrator),
         chapter = chapter,
         progress = progress,
         remaining = remaining,
@@ -811,7 +811,7 @@ private fun AudiobookTranscript(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "Spoken text will appear when playback starts",
+                text = com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_spoken_text_hint),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyLarge
             )

@@ -186,6 +186,7 @@ internal fun SharedMobileEpubSearchOverlay(
                         LazyColumn(Modifier.fillMaxSize()) {
                             items(results) { result ->
                                 ListItem(
+                                    leadingContent = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Default.Search, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(com.aryan.reader.shared.ui.whitebear.MenuRole.View)) },
                                     headlineContent = {
                                         Text(result.chapterTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     },
@@ -304,9 +305,9 @@ internal fun ReaderLocator.mobileEpubJumpLabel(book: SharedEpubBook?): String {
     val chapter = chapterIndex
     return if (chapter != null) {
         book?.chapters?.getOrNull(chapter)?.title?.takeIf(String::isNotBlank)
-            ?: "Chapter ${chapter + 1}"
+            ?: com.aryan.reader.shared.ui.whitebear.wbText("wb_up_chapter_n", "Chapter %1\$d", chapter + 1)
     } else if (pageIndex != null) {
-        "Page ${pageIndex + 1}"
+        com.aryan.reader.shared.ui.whitebear.wbText("wb_up_page_n", "Page %1\$d", pageIndex + 1)
     } else {
         "Location"
     }
@@ -574,7 +575,7 @@ internal fun SharedEpubBook.searchMobileEpub(
                     add(
                         SharedMobileEpubSearchResult(
                             chapterIndex = chapterIndex,
-                            chapterTitle = chapter.title.ifBlank { "Chapter ${chapterIndex + 1}" },
+                            chapterTitle = chapter.title.ifBlank { com.aryan.reader.shared.ui.whitebear.wbText("wb_up_chapter_n", "Chapter %1\$d", chapterIndex + 1) },
                             chunkIndex = chunkIndex,
                             occurrenceIndex = chunkOccurrence,
                             snippet = trimmedSnippet,

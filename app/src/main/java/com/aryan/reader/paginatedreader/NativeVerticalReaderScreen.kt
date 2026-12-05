@@ -46,7 +46,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.magnifier
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -1510,7 +1510,7 @@ fun NativeVerticalReaderScreen(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.teardrop),
-                            contentDescription = if (isStart) "Start handle" else "End handle",
+                            contentDescription = if (isStart) com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_start_handle) else com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_end_handle),
                             modifier = Modifier
                                 .size(36.dp)
                                 .graphicsLayer {
@@ -1901,7 +1901,7 @@ internal fun RenderNativeMathBlock(
         )
     } else {
         Text(
-            text = block.altText ?: "[Equation not available]",
+            text = block.altText ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_no_equation),
             style = textStyle,
             modifier = modifier
         )

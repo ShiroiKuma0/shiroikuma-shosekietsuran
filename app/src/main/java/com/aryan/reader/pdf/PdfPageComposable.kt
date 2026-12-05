@@ -142,7 +142,7 @@ enum class Handle {
 private fun Throwable.readablePdfErrorDetail(): String {
     return localizedMessage?.takeIf { it.isNotBlank() }
         ?: javaClass.simpleName.takeIf { it.isNotBlank() }
-        ?: "Unknown error"
+        ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_unknown_error)
 }
 
 private const val PDF_TILE_SIZE_DP = 256

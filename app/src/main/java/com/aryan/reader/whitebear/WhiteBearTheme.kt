@@ -83,6 +83,7 @@ fun WhiteBearTheme(content: @Composable () -> Unit) {
             divider = role(WhiteBearSlot.DIVIDER),
             heading = role(WhiteBearSlot.HEADING),
             dialogFrame = role(WhiteBearSlot.DIALOG_FRAME),
+            sheetFrame = role(WhiteBearSlot.SHEET_FRAME),
             warning = role(WhiteBearSlot.WARNING),
         ),
     ) {

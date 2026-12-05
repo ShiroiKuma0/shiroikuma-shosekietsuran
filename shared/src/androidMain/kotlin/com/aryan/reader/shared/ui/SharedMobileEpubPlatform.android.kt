@@ -338,7 +338,7 @@ private class AndroidEpubWebViewCoordinator(
                 ?.takeIf { it.isNotEmpty() }
                 ?: return false
             return writeSharedClipboard(
-                label = "Copied Text",
+                label = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_copied_text", "Copied text"),
                 text = text,
             ).success
         }

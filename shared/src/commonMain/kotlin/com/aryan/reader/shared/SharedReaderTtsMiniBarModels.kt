@@ -47,12 +47,12 @@ fun sharedReaderTtsMiniBarBottomPaddingDp(isOnMainRoute: Boolean): Int =
 fun readerTtsChunkLabel(currentChunkIndex: Int, totalChunks: Int): String? {
     if (totalChunks <= 0) return null
     if (currentChunkIndex !in 0 until totalChunks) return null
-    return "Chunk ${currentChunkIndex + 1}/$totalChunks"
+    return com.aryan.reader.shared.ui.whitebear.wbText("wb_up_part_of", "Part %1\$d/%2\$d", currentChunkIndex + 1, totalChunks)
 }
 
 /** Android `formatReaderTtsChunkLabel` parity (`ReaderTtsOverlaySize.kt:37-41`): `Chunk X/Y`, empty when out of range. */
 fun SharedReaderTtsMiniBarState.chunkLabel(): String =
-    if (totalChunks > 0 && chunkIndex in 0 until totalChunks) "Chunk ${chunkIndex + 1}/$totalChunks" else ""
+    if (totalChunks > 0 && chunkIndex in 0 until totalChunks) com.aryan.reader.shared.ui.whitebear.wbText("wb_up_part_of", "Part %1\$d/%2\$d", chunkIndex + 1, totalChunks) else ""
 
 fun SharedReaderTtsMiniBarState.subtitle(): String =
     listOf(chunkLabel(), chapterTitle.orEmpty()).filter { it.isNotBlank() }.joinToString(" - ")

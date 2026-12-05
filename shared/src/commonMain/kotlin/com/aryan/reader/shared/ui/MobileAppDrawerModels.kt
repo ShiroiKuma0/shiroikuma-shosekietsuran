@@ -86,7 +86,7 @@ fun mobileAccountSignInLabel(providers: Set<AccountAuthProvider>): String = when
         "Sign in with Apple or Google"
     AccountAuthProvider.APPLE in providers -> "Sign in with Apple"
     AccountAuthProvider.GOOGLE in providers -> "Sign in with Google"
-    else -> "Sign in"
+    else -> com.aryan.reader.shared.ui.whitebear.wbText("wb_up_sign_in", "Sign in")
 }
 
 /**

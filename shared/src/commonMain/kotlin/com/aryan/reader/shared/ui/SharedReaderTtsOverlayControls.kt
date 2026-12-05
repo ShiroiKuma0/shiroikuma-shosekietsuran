@@ -106,7 +106,7 @@ fun SharedReaderTtsOverlayControls(
         ?: progress.currentPositionLabel
         ?: cloudTts.statusMessage
         ?: chapterLabel
-        ?: voice?.let { "${it.name}: ${it.description}" }
+        ?: voice?.let { "${it.name}: ${com.aryan.reader.shared.ui.whitebear.wbLabel(it.description)}" }
         ?: ""
     val scopeLabel = readerTtsScopeLabel(progress.scope)
 

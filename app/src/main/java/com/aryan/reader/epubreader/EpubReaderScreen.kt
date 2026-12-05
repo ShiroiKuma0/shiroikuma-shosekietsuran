@@ -77,12 +77,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -389,6 +389,7 @@ fun EpubReaderScreen(
     onOpenWhiteBearUi: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val originalPdfMissing = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_up_original_pdf_missing)
 
     // One object for the whole listen surface. It is created here, above the reader body, so the
     // body captures a single value: see [EpubReaderListenUi] for why the capture count matters.
@@ -422,7 +423,7 @@ fun EpubReaderScreen(
             if (originalItem != null) {
                 viewModel.switchToFileSeamlessly(originalItem, currentChapter)
             } else {
-                viewModel.showBanner("Original PDF not found.", true)
+                viewModel.showBanner(originalPdfMissing, true)
             }
         }
     } else null
@@ -444,9 +445,9 @@ fun EpubReaderScreen(
     if (!hasValidExtractionBasePath) {
         val isRecovering = uiState.isLoading || (requestedContentRecovery && uiState.errorMessage == null)
         val message = uiState.errorMessage ?: if (isRecovering) {
-            "Recovering book content..."
+            com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_recovering)
         } else {
-            "Book content not found. Reopen the book to recreate its cache."
+            com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_content_missing)
         }
 
         SharedMobileReaderRecoveryGate(
@@ -2732,7 +2733,7 @@ fun EpubReaderHost(
 
     fun toggleEpubPageSlider() {
         if (!isPageSliderVisible && currentRenderMode == RenderMode.PAGINATED && paginatedPagerState.pageCount <= 0) {
-            showBanner("Book is not paginated yet.")
+            showBanner(context.getString(com.aryan.reader.R.string.wb_up_not_paginated))
             return
         }
 
@@ -3005,7 +3006,7 @@ fun EpubReaderHost(
         showAiHubSheet = true
         isRecapLoading = true
         recapResult = null
-        recapProgressMessage = "Checking past chapters..."
+        recapProgressMessage = com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_checking_chapters)
 
         scope.launch {
             val token = viewModel.getAuthToken()
@@ -5119,7 +5120,7 @@ fun EpubReaderHost(
                                     }
                                 runRecap(chapterIndex, charsScrolled)
                             } else {
-                                showBanner("Wait for book to load fully.", isError = true)
+                                showBanner(context.getString(com.aryan.reader.R.string.wb_up_wait_load), isError = true)
                             }
                         } else {
                             isRequestingRecapCfi = true
@@ -5143,7 +5144,7 @@ fun EpubReaderHost(
                             )
                             runRecap(chapterIndex, charsScrolled.toInt())
                         } else {
-                            showBanner("Wait for book to load fully.", isError = true)
+                            showBanner(context.getString(com.aryan.reader.R.string.wb_up_wait_load), isError = true)
                         }
                     }
                 }
@@ -5253,7 +5254,7 @@ fun EpubReaderHost(
             fun whiteBearStepFont(dir: Int) {
                 val next = ((format.currentFontSizeEm + dir * 0.1f).coerceIn(0.5f, 3.0f) * 100f).roundToInt() / 100f
                 format.currentFontSizeEm = next
-                wb.overlayLabel = "Font  ${(next * 100f).roundToInt()}%"
+                wb.overlayLabel = com.aryan.reader.wbString(com.aryan.reader.R.string.wb_overlay_font, (next * 100f).roundToInt())
                 wb.overlayTick++
             }
             fun whiteBearStepBrightness(dir: Int) {
@@ -5262,7 +5263,7 @@ fun EpubReaderHost(
                 updateReaderBrightness(
                     readerBrightnessSettings.copy(useSystemBrightness = false, customBrightness = stepped)
                 )
-                wb.overlayLabel = "Brightness  ${(stepped * 100f).roundToInt()}%"
+                wb.overlayLabel = com.aryan.reader.wbString(com.aryan.reader.R.string.wb_overlay_brightness, (stepped * 100f).roundToInt())
                 wb.overlayTick++
             }
             fun whiteBearPlayPageSound() {
@@ -6673,7 +6674,7 @@ fun EpubReaderHost(
                                 }
                                 wb.parallel.armPicking()
                                 viewModel.setMainScreenPage(1)
-                                viewModel.showBanner("Pick a book in the library to read in parallel.")
+                                viewModel.showBanner(context.getString(com.aryan.reader.R.string.wb_up_pick_parallel))
                                 triggerSaveAndExit()
                             },
                             layout = wb.parallel.layout,
@@ -7139,7 +7140,7 @@ fun EpubReaderHost(
                         } else {
                             Toast.makeText(
                                 context,
-                                "Select an offline dictionary first.",
+                                com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_pick_dictionary),
                                 Toast.LENGTH_SHORT
                             ).show()
                             dictTools.showDictionarySettingsSheet = true

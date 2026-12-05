@@ -25,8 +25,8 @@ import com.aryan.reader.shared.search.SharedGlobalSearchHit
  * benchmark; this is the shared fallback iOS renders.
  */
 fun sharedContentSearchLocationLabel(hit: SharedGlobalSearchHit): String {
-    val chapter = hit.chapterIndex?.takeIf { it >= 0 }?.let { "Chapter ${it + 1}" }
-    val page = hit.pageIndex?.takeIf { it >= 0 }?.let { "Page ${it + 1}" }
+    val chapter = hit.chapterIndex?.takeIf { it >= 0 }?.let { com.aryan.reader.shared.ui.whitebear.wbText("wb_up_chapter_n", "Chapter %1\$d", it + 1) }
+    val page = hit.pageIndex?.takeIf { it >= 0 }?.let { com.aryan.reader.shared.ui.whitebear.wbText("wb_up_page_n", "Page %1\$d", it + 1) }
     return listOfNotNull(chapter, page).joinToString(" · ")
 }
 

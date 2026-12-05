@@ -66,10 +66,12 @@ data class ReaderCloudTtsVoice(
     val description: String
 )
 
-enum class ReaderAiFeature(val displayName: String) {
+enum class ReaderAiFeature(private val displayNameEn: String) {
     DEFINE("Smart dictionary"),
     SUMMARIZE("Summaries"),
-    RECAP("Recaps")
+    RECAP("Recaps");
+
+    val displayName: String get() = com.aryan.reader.shared.ui.whitebear.wbLabel(displayNameEn)
 }
 
 data class ReaderAiModelOption(
@@ -480,7 +482,7 @@ enum class ReaderExternalLookupAction(val title: String) {
     SEARCH("Search")
 }
 
-enum class ReaderExternalLookupService(val id: String, val title: String) {
+enum class ReaderExternalLookupService(val id: String, private val titleEn: String) {
     SYSTEM("system", "System Dictionary"),
     /**
      * In-app Safari (SFSafariViewController on iOS): renders the same web URL
@@ -516,6 +518,8 @@ enum class ReaderExternalLookupService(val id: String, val title: String) {
      * "Smart AI" in the Android dictionary sheet).
      */
     AI("ai", "Smart AI");
+
+    val title: String get() = com.aryan.reader.shared.ui.whitebear.wbLabel(titleEn)
 
     companion object {
         fun fromId(id: String?): ReaderExternalLookupService {
@@ -772,10 +776,12 @@ fun planReaderMusicianGesture(
     )
 }
 
-enum class ReaderTtsReadScope(val label: String) {
+enum class ReaderTtsReadScope(private val labelEn: String) {
     PAGE("Page"),
     CHAPTER("Chapter"),
-    BOOK("From here")
+    BOOK("From here");
+
+    val label: String get() = com.aryan.reader.shared.ui.whitebear.wbLabel(labelEn)
 }
 
 data class ReaderTtsChunk(
@@ -831,7 +837,7 @@ data class ReaderTtsProgress(
 
     val currentPositionLabel: String?
         get() = currentChunk?.let { chunk ->
-            "Part ${currentChunkIndex + 1}/${chunks.size} - ${chunk.chapterTitle.ifBlank { scope.label }}"
+            com.aryan.reader.shared.ui.whitebear.wbText("wb_up_part_of", "Part %1\$d/%2\$d", currentChunkIndex + 1, chunks.size) + " - " + chunk.chapterTitle.ifBlank { scope.label }
         }
 }
 
@@ -847,9 +853,9 @@ data class ReaderTtsCacheSummary(
 
     val currentVoiceLabel: String
         get() = if (hasCurrentVoiceCachedAudio) {
-            "$currentVoiceChunkCount chunks, ${formatReaderTtsBytes(currentVoiceSizeBytes)}"
+            com.aryan.reader.shared.ui.whitebear.wbText("wb_up_cache_parts", "%1\$d parts, %2\$s", currentVoiceChunkCount, formatReaderTtsBytes(currentVoiceSizeBytes))
         } else {
-            "No cached chunks for this voice"
+            com.aryan.reader.shared.ui.whitebear.wbText("wb_up_cache_none", "Nothing cached for this voice")
         }
 }
 

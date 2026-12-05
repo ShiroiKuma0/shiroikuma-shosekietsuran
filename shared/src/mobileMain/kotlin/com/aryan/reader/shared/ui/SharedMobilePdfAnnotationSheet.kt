@@ -35,7 +35,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -238,7 +238,7 @@ internal fun SharedMobilePdfAnnotationBottomSheet(
                         noteText = it
                         autosave.onTextChanged(it)
                     },
-                    placeholder = { Text("Add a note") },
+                    placeholder = { Text(readerString("wb_up_add_note", "Add a note")) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp)
@@ -266,9 +266,9 @@ internal fun SharedMobilePdfAnnotationBottomSheet(
                             contentColor = MaterialTheme.colorScheme.onErrorContainer
                         )
                     ) {
-                        Icon(Icons.Default.Delete, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Delete")
+                        Icon(Icons.Default.Delete, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(readerString("wb_up_delete", "Delete"))
                     }
-                    Button(onClick = dismissWithFlush) { Text("Done") }
+                    Button(onClick = dismissWithFlush) { Text(readerString("wb_up_done", "Done")) }
                 }
             }
         }
@@ -342,12 +342,12 @@ private fun SharedMobilePdfCommentsEditor(
         if (replyTargetId != null || editingCommentId != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(if (editingCommentId != null) "Editing comment" else "Replying to comment", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
-                TextButton(onClick = onCancel) { Text("Cancel") }
+                TextButton(onClick = onCancel) { Text(readerString("wb_ui_044", "Cancel")) }
             }
         }
-        OutlinedTextField(commentAuthor, onAuthorChange, label = { Text("Author") }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp))
+        OutlinedTextField(commentAuthor, onAuthorChange, label = { Text(readerString("wb_up_author", "Author")) }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp))
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(commentText, onTextChange, placeholder = { Text("Add a comment") }, modifier = Modifier.fillMaxWidth().heightIn(min = 88.dp), maxLines = 4, shape = RoundedCornerShape(12.dp))
+        OutlinedTextField(commentText, onTextChange, placeholder = { Text(readerString("wb_up_add_comment", "Add a comment")) }, modifier = Modifier.fillMaxWidth().heightIn(min = 88.dp), maxLines = 4, shape = RoundedCornerShape(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onSubmit, enabled = commentText.isNotBlank()) { Text(if (editingCommentId != null) "Save comment" else "Add comment") }
         }
@@ -367,7 +367,7 @@ private fun SharedMobilePdfCommentThread(
                 Column(Modifier.weight(1f)) {
                     Text(comment.author.ifBlank { DEFAULT_SHARED_PDF_COMMENT_AUTHOR }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                     Text(comment.contents, style = MaterialTheme.typography.bodyMedium)
-                    Row { TextButton({ onReply(comment) }) { Text("Reply") }; TextButton({ onEdit(comment) }) { Text("Edit") }; TextButton({ onDelete(comment) }) { Text("Delete", color = MaterialTheme.colorScheme.error) } }
+                    Row { TextButton({ onReply(comment) }) { Text(readerString("wb_up_reply", "Reply")) }; TextButton({ onEdit(comment) }) { Text(readerString("wb_up_edit", "Edit")) }; TextButton({ onDelete(comment) }) { Text(readerString("wb_up_delete", "Delete"), color = MaterialTheme.colorScheme.error) } }
                 }
             }
             SharedMobilePdfCommentThread(comments, comment.id, depth + 1, visited + comment.id, onReply, onEdit, onDelete)

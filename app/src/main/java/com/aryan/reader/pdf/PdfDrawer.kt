@@ -37,7 +37,7 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import com.aryan.reader.shared.ui.whitebear.DropdownMenu
 import com.aryan.reader.shared.ui.whitebear.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -224,7 +224,7 @@ internal fun flattenToc(bookmarks: List<Bookmark>, level: Int = 0): List<TocEntr
     Timber.tag("PdfTocDebug").d("Processing level $level with ${bookmarks.size} items")
     val entries = mutableListOf<TocEntry>()
     for ((index, bookmark) in bookmarks.withIndex()) {
-        val title = bookmark.title ?: "Untitled Chapter"
+        val title = bookmark.title ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_untitled_chapter)
         val childCount = bookmark.children.size
 
         Timber.tag("PdfTocDebug").d(

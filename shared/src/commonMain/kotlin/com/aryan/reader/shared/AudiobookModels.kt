@@ -367,7 +367,7 @@ fun formatSharedAudiobookSleepTimer(remainingSeconds: Int): String {
  * mirroring the Listen row's remaining-time text on Android.
  */
 fun sharedAudiobookRemainingLabel(durationMs: Long, positionMs: Long): String {
-    if (durationMs <= 0L) return "Duration unavailable"
+    if (durationMs <= 0L) return com.aryan.reader.shared.ui.whitebear.wbText("wb_up_no_duration", "Duration unavailable")
     val minutes = (durationMs - positionMs).coerceAtLeast(0L) / 60_000L
     return if (minutes >= 60L) {
         "${minutes / 60} hr ${minutes % 60} min"
@@ -547,7 +547,7 @@ data class SharedTtsListenItem(
         get() = book.title?.takeIf { it.isNotBlank() }
             ?: book.displayName.substringBeforeLast('.').ifBlank { book.displayName }
     val author: String
-        get() = book.author ?: "Unknown author"
+        get() = book.author ?: com.aryan.reader.shared.ui.whitebear.wbText("unknown_author", "Unknown author")
     val hasMediaOverlayNarration: Boolean get() = mediaOverlay.hasNarration
 }
 

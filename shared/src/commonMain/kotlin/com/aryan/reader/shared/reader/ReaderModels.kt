@@ -69,10 +69,12 @@ enum class ReaderReadingMode {
     VERTICAL
 }
 
-enum class ReaderScreenOrientationMode(val title: String) {
+enum class ReaderScreenOrientationMode(private val titleEn: String) {
     FOLLOW_SYSTEM("Follow system"),
     PORTRAIT("Portrait"),
-    LANDSCAPE("Landscape")
+    LANDSCAPE("Landscape");
+
+    val title: String get() = com.aryan.reader.shared.ui.whitebear.wbLabel(titleEn)
 }
 
 enum class ReaderPageSpreadMode {

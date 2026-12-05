@@ -58,7 +58,7 @@ import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Tag as TagIcon
 import com.aryan.reader.shared.ui.whitebear.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -74,7 +74,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import com.aryan.reader.shared.ui.whitebear.NavigationDrawerItem
 import androidx.compose.material3.OutlinedTextField
@@ -2146,7 +2146,7 @@ fun SharedMobileLibraryScreen(
             it.id in selectedIds && it.sourceFolder != null
         }
         SharedMobileDeleteConfirmationDialog(
-            title = "Permanently delete ${selectedIds.size} selected book(s)?",
+            title = readerString("wb_up_delete_selected_q", "Permanently delete the %1\$d selected books?", selectedIds.size),
             body = if (containsFolderBooks) {
                 "Warning: Some selected items are synced from a local folder. Proceeding will delete the actual files from your device storage.\n\nThis action cannot be undone."
             } else {
@@ -2382,7 +2382,7 @@ private fun SharedMobileShelfDetail(
                     },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = readerString("wb_ui_008", "Back"))
                         }
                     },
                     actions = {
@@ -2988,7 +2988,7 @@ private fun SharedMobileHomeTopBar(
         actions = {
             tabsMenu()
             IconButton(onClick = onSettingsClick, modifier = Modifier.testTag("MobileHomeSettings")) {
-                Icon(Icons.Default.Settings, contentDescription = "Settings")
+                Icon(Icons.Default.Settings, contentDescription = readerString("wb_up_settings", "Settings"))
             }
             IconButton(onClick = onAppThemeClick, modifier = Modifier.testTag("MobileHomeTheme")) {
                 Icon(Icons.Default.Palette, contentDescription = readerString("app_theme_title", "App Theme"))

@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.aryan.reader.shared.ui.whitebear.TextButton
@@ -42,7 +42,7 @@ internal fun SharedMobilePdfEmbeddedAnnotationLayer(
                     SharedMobilePdfEmbeddedComment(annotation, depth = 0)
                 }
             },
-            confirmButton = { TextButton(onClick = { selected = null }) { Text("Close") } },
+            confirmButton = { TextButton(onClick = { selected = null }) { Text(readerString("wb_up_close", "Close")) } },
         )
     }
 }
@@ -52,7 +52,7 @@ private fun SharedMobilePdfEmbeddedComment(annotation: SharedPdfEmbeddedAnnotati
     Column(Modifier.padding(start = (depth * 16).dp)) {
         if (depth > 0) {
             Text(
-                annotation.author.ifBlank { "Unknown author" },
+                annotation.author.ifBlank { com.aryan.reader.shared.ui.whitebear.wbText("unknown_author", "Unknown author") },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )

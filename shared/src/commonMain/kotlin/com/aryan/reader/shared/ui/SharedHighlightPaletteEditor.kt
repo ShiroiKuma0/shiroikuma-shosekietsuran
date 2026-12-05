@@ -206,7 +206,8 @@ fun SharedHighlightPaletteSlotDialog(
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = Color(0xFF2C2C2C),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = androidx.compose.foundation.BorderStroke(2.dp, com.aryan.reader.shared.ui.whitebear.LocalWhiteBearItemColors.current.dialogFrame.let { if (it == Color.Unspecified) MaterialTheme.colorScheme.outline else it }),
             modifier = modifier
                 .fillMaxWidth(0.9f)
                 .padding(16.dp)

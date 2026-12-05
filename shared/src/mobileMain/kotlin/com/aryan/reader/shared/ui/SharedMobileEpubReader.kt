@@ -38,11 +38,11 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.aryan.reader.shared.ui.whitebear.ModalBottomSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.ScrollableTabRow
 import com.aryan.reader.shared.epub.EpubDrawerCapabilities
@@ -2226,8 +2226,8 @@ fun SharedMobileEpubReaderScreen(
             bookmarks + ReaderBookmark(
                 id = "ios_epub_bookmark_${currentTimestamp()}",
                 pageIndex = currentPageIndex,
-                chapterTitle = loadedBook?.chapters?.getOrNull(chapterIndex)?.title ?: "Chapter ${chapterIndex + 1}",
-                preview = locator.textQuote.orEmpty().ifBlank { "Page ${currentPageIndex + 1}" },
+                chapterTitle = loadedBook?.chapters?.getOrNull(chapterIndex)?.title ?: com.aryan.reader.shared.ui.whitebear.wbText("wb_up_chapter_n", "Chapter %1\$d", chapterIndex + 1),
+                preview = locator.textQuote.orEmpty().ifBlank { com.aryan.reader.shared.ui.whitebear.wbText("wb_up_page_n", "Page %1\$d", currentPageIndex + 1) },
                 locator = locator
             )
         }
@@ -2439,7 +2439,7 @@ fun SharedMobileEpubReaderScreen(
                             chapterTitleOf = { chapterIndex ->
                                 loadedBook?.chapters?.getOrNull(chapterIndex)?.title
                                     ?.takeIf(String::isNotBlank)
-                                    ?: "Chapter ${chapterIndex + 1}"
+                                    ?: com.aryan.reader.shared.ui.whitebear.wbText("wb_up_chapter_n", "Chapter %1\$d", chapterIndex + 1)
                             },
                             palette = readerHighlightPalette,
                             onHighlightClick = { highlight ->
@@ -3558,11 +3558,11 @@ fun SharedMobileEpubReaderScreen(
                 val chapterTitle = if (settings.readingMode == ReaderReadingMode.PAGINATED) {
                     paginatedSpreadChapterIndex?.let { loadedBook?.chapters?.getOrNull(it)?.title }
                         ?: loadedBook?.chapters?.getOrNull(currentChapterIndex)?.title
-                        ?: "Chapter ${currentChapterIndex + 1}"
+                        ?: com.aryan.reader.shared.ui.whitebear.wbText("wb_up_chapter_n", "Chapter %1\$d", currentChapterIndex + 1)
                 } else {
                     loadedBook?.effectiveReaderTocEntries()?.getOrNull(selectedTocIndex)?.label
                         ?: loadedBook?.chapters?.getOrNull(currentChapterIndex)?.title
-                        ?: "Chapter ${currentChapterIndex + 1}"
+                        ?: com.aryan.reader.shared.ui.whitebear.wbText("wb_up_chapter_n", "Chapter %1\$d", currentChapterIndex + 1)
                 }
                 // Temporary: catches chrome strobing (which would leave both
                 // bars mid-animation: overlapping, translucent, gappy).
@@ -4605,7 +4605,7 @@ fun SharedMobileEpubReaderScreen(
         val hubBook = loadedBook
         val hubChapterIndex = currentChapterIndex
         val hubChapterTitle = hubBook?.chapters?.getOrNull(hubChapterIndex)?.title?.takeIf { it.isNotBlank() }
-            ?: "Chapter ${hubChapterIndex + 1}"
+            ?: com.aryan.reader.shared.ui.whitebear.wbText("wb_up_chapter_n", "Chapter %1\$d", hubChapterIndex + 1)
         val hubBookTitle = hubBook?.title?.takeIf { it.isNotBlank() } ?: book.displayName
         val hubCacheEntries = remember(book.id, aiCacheRevision) {
             summaryCache?.getAllSummaries(hubBookTitle).orEmpty()
@@ -4633,7 +4633,7 @@ fun SharedMobileEpubReaderScreen(
                 hubBook?.let { epub ->
                     val pastSections = epub.chapters.take(hubChapterIndex).mapIndexed { index, chapter ->
                         ReaderRecapSection(
-                            title = chapter.title.takeIf { it.isNotBlank() } ?: "Chapter ${index + 1}",
+                            title = chapter.title.takeIf { it.isNotBlank() } ?: com.aryan.reader.shared.ui.whitebear.wbText("wb_up_chapter_n", "Chapter %1\$d", index + 1),
                             text = chapter.plainText,
                         )
                     }

@@ -576,7 +576,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
             try { // <--- We now wrap the WHOLE thing in a Throwable catch
                 val modelFile = File(context.getExternalFilesDir(null), "manga_speech_bubble_v3.ort")
                 if (!modelFile.exists()) {
-                    withContext(Dispatchers.Main) { showBanner("ONNX Model not found", isError = true) }
+                    withContext(Dispatchers.Main) { showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_onnx_missing), isError = true) }
                     return@launch
                 }
 
@@ -584,7 +584,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                     ?: uiState.value.allRecentFiles.firstOrNull { it.type == FileType.CBZ }
 
                 if (cbzItem == null) {
-                    withContext(Dispatchers.Main) { showBanner("No CBZ found in Library.", isError = true) }
+                    withContext(Dispatchers.Main) { showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_no_cbz), isError = true) }
                     return@launch
                 }
 
@@ -595,7 +595,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                 try {
                     Timber.d("Initializing Speech Bubble Detector...")
                     val detector = getOrInitSpeechBubbleDetector(context) ?: run {
-                        withContext(Dispatchers.Main) { showBanner("ONNX Model could not be loaded", isError = true) }
+                        withContext(Dispatchers.Main) { showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_onnx_load_failed), isError = true) }
                         return@launch
                     }
                     Timber.d("Detector successfully initialized. Copying CBZ to cache...")
@@ -631,7 +631,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                                 Timber.d(">>> [BUBBLE] $logLine")
 
                                 withContext(Dispatchers.Main) {
-                                    showBanner("Bubble Test Complete! $logLine")
+                                    showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_bubble_test_done, logLine))
                                 }
                                 bitmap.recycle()
                             }
@@ -640,7 +640,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                     } else {
                         Timber.e("Page $targetIndex out of bounds")
                         withContext(Dispatchers.Main) {
-                            showBanner("CBZ does not have a 3rd page.", isError = true)
+                            showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_cbz_no_third_page), isError = true)
                         }
                     }
                     archiveDoc.close()
@@ -734,9 +734,9 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
             speechBubbleModelDownloadProgress.value = null
             withContext(Dispatchers.Main) {
                 if (success) {
-                    showBanner("Bubble Zoom model downloaded successfully!")
+                    showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_bubble_model_done))
                 } else {
-                    showBanner("Download failed. Please keep the app open during download.", isError = true)
+                    showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_download_failed), isError = true)
                 }
             }
         }
@@ -1070,7 +1070,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
         val currentState = reconcileTabState(_internalState.value, availableBookIds)
         if (!canOpenMobileTab(currentState.tabState.openBookIdsFor(kind), bookId)) {
             viewModelScope.launch(Dispatchers.Main) {
-                showBanner("Maximum of $MAX_OPEN_TABS_PER_KIND tabs allowed. Please close a tab first.", isError = true)
+                showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_max_tabs, MAX_OPEN_TABS_PER_KIND), isError = true)
             }
             return
         }
@@ -1709,20 +1709,20 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
 
             if (connection.responseCode != 200) {
                 return SharedGoogleFontsDownloadOutcome(
-                    errorMessage = "'$fontName' is not available on Google Fonts."
+                    errorMessage = com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_gf_unavailable, fontName)
                 )
             }
 
             val css = connection.inputStream.bufferedReader().readText()
             val fontUrl = googleFontDownloadUrlFromCss(css)
                 ?: return SharedGoogleFontsDownloadOutcome(
-                    errorMessage = "Could not find a download link for '$fontName'."
+                    errorMessage = com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_gf_no_link, fontName)
                 )
 
             val ext = googleFontDownloadExtension(fontUrl)
             if (ext != "ttf" && ext != "otf") {
                 return SharedGoogleFontsDownloadOutcome(
-                    errorMessage = "Google Fonts returned an unsupported format ($ext) for '$fontName'."
+                    errorMessage = com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_gf_bad_format, ext, fontName)
                 )
             }
 
@@ -1752,7 +1752,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
         } catch (e: Exception) {
             Timber.e(e, "Failed to download Google Font: $fontName")
             SharedGoogleFontsDownloadOutcome(
-                errorMessage = "Failed to download '$fontName': ${e.localizedMessage}"
+                errorMessage = com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_gf_failed, fontName, e.localizedMessage)
             )
         }
     }
@@ -2818,7 +2818,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun getDisplayPathFromUri(context: Context, uriString: String): String {
         val uri = uriString.toUri()
-        val fallbackName = WhiteBearPathAccess.documentTree(context, uri)?.name ?: "Unknown Folder"
+        val fallbackName = WhiteBearPathAccess.documentTree(context, uri)?.name ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_unknown_directory)
         if (DocumentsContract.isTreeUri(uri) && DocumentsContract.getTreeDocumentId(uri)
                 .isNotEmpty()
         ) {
@@ -2984,7 +2984,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                 recentFilesRepository.deleteFilePermanently(listOf(bookId))
             }
 
-            showBanner("Deleted: $deletedPath")
+            showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_deleted_path, deletedPath))
             withContext(Dispatchers.Main) {
                 onDeleted()
             }
@@ -7317,7 +7317,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
         val existingItem = bookStore.getFileByBookId(bookId)
         val displayName = customDisplayName ?: existingItem?.displayName ?: getFileNameFromUri(
             uri, appContext
-        ) ?: "Unknown File"
+        ) ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_unknown_file)
 
         var coverPath: String? = bundleResult?.coverCachePath
         var title: String? = bundleResult?.title
@@ -7777,7 +7777,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                         val internalUri = importResult.internalUri
                         val bookId = importResult.bookId
                         val type = importResult.type
-                        val displayName = getFileNameFromUri(externalUri, appContext) ?: "Unknown File"
+                        val displayName = getFileNameFromUri(externalUri, appContext) ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_unknown_file)
 
                         addFileToRecent(
                             uri = internalUri,
@@ -7964,7 +7964,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                             isTemporaryExternalIntent = isTemporaryExternalIntent
                         )
                     }
-                    val displayName = getFileNameFromUri(externalUri, appContext) ?: "Unknown File"
+                    val displayName = getFileNameFromUri(externalUri, appContext) ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_unknown_file)
                     openBook(
                         internalUri, bookId = bookId, type = type,
                         originalDisplayName = displayName, bundleResult = importResult.bundleResult
@@ -8038,7 +8038,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                 return@launch
             }
 
-            val displayName = getFileNameFromUri(externalUri, appContext) ?: "Temporary File"
+            val displayName = getFileNameFromUri(externalUri, appContext) ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_temporary_file)
             val bookId = "temporary-${UUID.randomUUID()}"
             trackExternalOpenForClose(
                 bookId = bookId,
@@ -8378,7 +8378,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
             if (!canOpenMobileTab(currentTabState.tabState.openBookIdsFor(tabKind), bookId)) {
                 viewModelScope.launch(Dispatchers.Main) {
                     showBanner(
-                        "Maximum of $MAX_OPEN_TABS_PER_KIND tabs allowed. Please close a tab first.",
+                        appContext.getString(com.aryan.reader.R.string.wb_up_max_tabs, MAX_OPEN_TABS_PER_KIND),
                         isError = true,
                     )
                 }
@@ -9154,10 +9154,10 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                 val intent = AndroidShareArtifactManager.buildShareIntent(
                     artifact = artifact,
                     mimeType = "text/plain",
-                    title = "App Debug Logs",
+                    title = appContext.getString(com.aryan.reader.R.string.wb_up_debug_logs),
                 )
 
-                val chooser = Intent.createChooser(intent, "Export Debug Logs")
+                val chooser = Intent.createChooser(intent, com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_export_debug_logs))
                 if (activityContext !is android.app.Activity) {
                     chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
@@ -9166,9 +9166,9 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                     activityContext.startActivity(chooser)
                 }
             } catch (e: Exception) {
-                Timber.e(e, "Failed to export logs")
+                Timber.e(e, appContext.getString(com.aryan.reader.R.string.wb_up_logs_export_failed))
                 withContext(Dispatchers.Main) {
-                    showBanner("Failed to export logs", isError = true)
+                    showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_logs_export_failed), isError = true)
                 }
             }
         }
@@ -10684,7 +10684,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             val item = recentFilesRepository.getFileByBookId(targetBookId)
             if (item == null) {
-                showBanner("Parallel book is no longer in the library.", isError = true)
+                showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_parallel_gone), isError = true)
                 return@launch
             }
             showBanner("▶ ${item.cardTitle(false)}")
@@ -10707,14 +10707,14 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                 return@launch
             }
             if (currentItem.type != FileType.EPUB) {
-                showBanner("Only EPUB and PDF files support embedded metadata editing right now.", isError = true)
+                showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_meta_edit_unsupported), isError = true)
                 return@launch
             }
 
             val editResult = epubMetadataFileEditor.writeMetadata(currentItem, metadataWithTags)
             editResult.onFailure { error ->
                 Timber.e(error, "Failed to update EPUB metadata for $bookId")
-                showBanner("Could not update EPUB metadata.", isError = true)
+                showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_meta_epub_failed), isError = true)
             }.onSuccess { result ->
                 cleanupBookDataLocally(bookId)
                 val savedMetadata = BookMetadataEdit(
@@ -10740,7 +10740,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                 if (updatedItem != null && uiState.value.isSyncEnabled && updatedItem.sourceFolderUri == null) {
                     uploadNewBookAndMetadata(updatedItem)
                 }
-                showBanner("EPUB metadata updated.")
+                showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_meta_epub_done))
             }
         }
     }
@@ -10752,7 +10752,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
         editResult.onFailure { error ->
             Timber.e(error, "Failed to update PDF metadata for $bookId")
             val reason = error.message?.takeIf { it.isNotBlank() }
-            showBanner(reason ?: "Could not update PDF metadata.", isError = true)
+            showBanner(reason ?: com.aryan.reader.wbString(com.aryan.reader.R.string.wb_up_meta_pdf_failed), isError = true)
         }.onSuccess { result ->
             val savedMetadata = BookMetadataEdit(
                 title = result.title ?: metadata.title,
@@ -10767,7 +10767,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                 fileSize = result.fileSize,
                 fileContentModifiedTimestamp = result.fileContentModifiedTimestamp
             )
-            showBanner("PDF metadata updated.")
+            showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_meta_pdf_done))
         }
     }
 
@@ -10775,7 +10775,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             val currentItem = bookStore.getFileByBookId(bookId) ?: return@launch
             if (currentItem.type != FileType.EPUB) {
-                showBanner("Only EPUB files support embedded metadata restore right now.", isError = true)
+                showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_meta_restore_unsupported), isError = true)
                 return@launch
             }
             val originalTitle = currentItem.originalTitle ?: currentItem.title
@@ -10785,7 +10785,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                 currentItem.originalDescription.isNullOrBlank() &&
                 currentItem.originalSeriesIndex == null
             ) {
-                showBanner("No original EPUB metadata is available.", isError = true)
+                showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_meta_no_original), isError = true)
                 return@launch
             }
 
@@ -10800,7 +10800,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
             val editResult = epubMetadataFileEditor.writeMetadata(currentItem, metadata)
             editResult.onFailure { error ->
                 Timber.e(error, "Failed to restore EPUB metadata for $bookId")
-                showBanner("Could not restore EPUB metadata.", isError = true)
+                showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_meta_restore_failed), isError = true)
             }.onSuccess { result ->
                 cleanupBookDataLocally(bookId)
                 val coverPath = result.cover?.let { cover ->
@@ -10818,7 +10818,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                 if (restoredItem != null && uiState.value.isSyncEnabled && restoredItem.sourceFolderUri == null) {
                     uploadNewBookAndMetadata(restoredItem)
                 }
-                showBanner("Original EPUB metadata restored.")
+                showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_meta_restored))
             }
         }
     }
@@ -10977,7 +10977,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
             try {
                 val modelFile = File(context.getExternalFilesDir(null), "best_float16.tflite")
                 if (!modelFile.exists()) {
-                    withContext(Dispatchers.Main) { showBanner("Model not found", isError = true) }
+                    withContext(Dispatchers.Main) { showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_model_missing), isError = true) }
                     return@launch
                 }
 
@@ -10985,7 +10985,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                     ?: uiState.value.allRecentFiles.firstOrNull { it.type == FileType.CBZ }
 
                 if (cbzItem == null) {
-                    withContext(Dispatchers.Main) { showBanner("No CBZ found in Library.", isError = true) }
+                    withContext(Dispatchers.Main) { showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_no_cbz), isError = true) }
                     return@launch
                 }
 
@@ -10995,7 +10995,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                 var cacheFile: File? = null
                 try {
                     val detector = getOrInitDetector(context) ?: run {
-                        withContext(Dispatchers.Main) { showBanner("Model could not be loaded", isError = true) }
+                        withContext(Dispatchers.Main) { showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_model_load_failed), isError = true) }
                         return@launch
                     }
                     cacheFile = File(context.cacheDir, "temp_test_batch.cbz")
@@ -11046,7 +11046,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
 
                     withContext(Dispatchers.Main) {
                         Timber.i(resultsLog.toString())
-                        showBanner("Batch test complete! Check logs for page-by-page timings.")
+                        showBanner(appContext.getString(com.aryan.reader.R.string.wb_up_batch_done))
                     }
 
                 } finally {
