@@ -207,9 +207,9 @@ fun WhiteBearCompanionPane(
         when {
             loadFailed -> Text(
                 if (item?.type == FileType.PDF) {
-                    "PDF companion view is not supported yet — flip to it instead."
+                    androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_split_pdf)
                 } else {
-                    "This book cannot be shown in the split pane."
+                    androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_split_unsupported)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -267,6 +267,12 @@ fun WhiteBearCompanionPane(
                     userHighlights = emptyList(),
                     onHighlightCreated = { _, _, _, _, _ -> },
                     onHighlightDeleted = {},
+                    onHighlightRecolored = { _, _, _ -> },
+                    chapterHighlightIndexes = com.aryan.reader.paginatedreader.rememberChapterHighlightIndexes(
+                        highlights = emptyList(),
+                        chapterBlocks = { null },
+                        onHighlightsRepaired = {},
+                    ),
                     activeHighlightPalette = listOf(0xFFFFEB3B.toInt()),
                     onUpdatePalette = { _, _ -> }
                 )

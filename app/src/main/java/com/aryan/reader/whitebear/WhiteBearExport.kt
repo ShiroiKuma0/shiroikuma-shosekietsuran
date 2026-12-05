@@ -607,16 +607,16 @@ object WhiteBearExport {
     /** (message, isWarning) for the "last export" line — newest matching file in the directory. */
     fun lastExportStatus(context: Context): Pair<String, Boolean> {
         val dir = exportDir(context)
-            ?: return "No directory set yet — pick one to enable one-tap export." to true
+            ?: return context.getString(com.aryan.reader.R.string.wb_bk_status_no_dir) to true
         val newest = runCatching {
             dir.listFiles().filter { file ->
                 val name = file.name
                 file.isFile && name != null && name.endsWith(".zip") &&
                     (name.startsWith(EXPORT_PREFIX) || name.startsWith(LEGACY_EXPORT_PREFIX))
             }.maxByOrNull { it.lastModified() }
-        }.getOrNull() ?: return "No export in this directory yet." to true
+        }.getOrNull() ?: return context.getString(com.aryan.reader.R.string.wb_bk_status_none) to true
         val ts = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(Date(newest.lastModified()))
-        return "Last export: $ts" to false
+        return context.getString(com.aryan.reader.R.string.wb_bk_status_last, ts) to false
     }
 
     // ---- Generic type-tagged SharedPreferences serialization ----

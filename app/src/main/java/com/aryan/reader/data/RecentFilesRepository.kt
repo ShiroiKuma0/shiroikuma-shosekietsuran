@@ -205,7 +205,7 @@ class RecentFilesRepository(
                 tagDao.insertTag(created)
                 existingByName[key] = created
             }
-            tagDao.insertBookTagCrossRef(BookTagCrossRef(bookId, tag.id))
+            tagDao.insertBookTagCrossRefs(listOf(BookTagCrossRef(bookId, tag.id)))
         }
     }
 

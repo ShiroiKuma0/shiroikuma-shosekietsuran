@@ -61,3 +61,6 @@ app/src/androidTest/assets/
 # shiroikuma fork
 keystore.properties
 .claude/settings.local.json
+
+# Work files of the chats — never part of the repository.
+.scratch/

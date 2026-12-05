@@ -21,6 +21,8 @@ import com.aryan.reader.shared.ui.whitebear.LocalWhiteBearMenuColors
 import com.aryan.reader.shared.ui.whitebear.LocalWhiteBearNote
 import com.aryan.reader.shared.ui.whitebear.WhiteBearMenuColors
 import com.aryan.reader.shared.ui.whitebear.LocalWhiteBearSwitchOff
+import com.aryan.reader.shared.ui.whitebear.LocalWhiteBearItemColors
+import com.aryan.reader.shared.ui.whitebear.WhiteBearItemColors
 
 /** Border thickness for fork-drawn chrome rules (e.g. the top-bar underline). 0 = none. */
 val LocalWhiteBearBorderWidth = compositionLocalOf<Dp> { 0.dp }
@@ -40,25 +42,17 @@ fun WhiteBearTheme(content: @Composable () -> Unit) {
         return
     }
 
-    val background = Color(state.color(WhiteBearSlot.BACKGROUND))
-    val surface = Color(state.color(WhiteBearSlot.SURFACE))
-    val surfaceHigh = Color(state.color(WhiteBearSlot.SURFACE_HIGH))
-    val text = Color(state.color(WhiteBearSlot.TEXT))
-    val accent = Color(state.color(WhiteBearSlot.ACCENT))
-    val border = Color(state.color(WhiteBearSlot.BORDER))
+    fun role(slot: WhiteBearSlot) = Color(state.color(slot))
     val fontScale = state.fontScale
     val fontWeight = state.fontWeight
     val cornerRadius = state.cornerRadius
     val borderWidth = state.borderWidth
 
     val base = MaterialTheme.colorScheme
-    val scheme = remember(base, background, surface, surfaceHigh, text, accent, border) {
-        whiteBearColorScheme(base, background, surface, surfaceHigh, text, accent, border)
-    }.let { built ->
-        // Every destructive tint in the app follows the settable delete role.
-        val delete = Color(state.color(WhiteBearSlot.MENU_DELETE))
-        remember(built, delete) { built.copy(error = delete) }
-    }
+    // Upstream's screens read Material's colour scheme, so each slot of the scheme is fed from
+    // the role of the item that slot draws; two items that share a slot upstream share a role.
+    val roles = WhiteBearSlot.entries.map { state.color(it) }
+    val scheme = remember(base, roles) { whiteBearColorScheme(base, ::role) }
 
     val baseTypography = MaterialTheme.typography
     val typography = remember(baseTypography, fontScale, fontWeight) {
@@ -72,13 +66,25 @@ fun WhiteBearTheme(content: @Composable () -> Unit) {
         LocalWhiteBearNote provides Color(state.color(WhiteBearSlot.NOTE)),
         LocalWhiteBearSwitchOff provides Color(state.color(WhiteBearSlot.SWITCH_OFF)),
         LocalWhiteBearMenuColors provides WhiteBearMenuColors(
-            connect = Color(state.color(WhiteBearSlot.MENU_CONNECT)),
-            mark = Color(state.color(WhiteBearSlot.MENU_MARK)),
-            contact = Color(state.color(WhiteBearSlot.MENU_CONTACT)),
-            share = Color(state.color(WhiteBearSlot.MENU_SHARE)),
-            block = Color(state.color(WhiteBearSlot.MENU_BLOCK)),
-            delete = Color(state.color(WhiteBearSlot.MENU_DELETE))
-        )
+            connect = role(WhiteBearSlot.MENU_CONNECT),
+            mark = role(WhiteBearSlot.MENU_MARK),
+            contact = role(WhiteBearSlot.MENU_CONTACT),
+            share = role(WhiteBearSlot.MENU_SHARE),
+            block = role(WhiteBearSlot.MENU_BLOCK),
+            delete = role(WhiteBearSlot.MENU_DELETE)
+        ),
+        LocalWhiteBearItemColors provides WhiteBearItemColors(
+            buttonFrame = role(WhiteBearSlot.BUTTON_FRAME),
+            buttonText = role(WhiteBearSlot.BUTTON_TEXT),
+            switchOn = role(WhiteBearSlot.SWITCH_ON),
+            menuGround = role(WhiteBearSlot.MENU_GROUND),
+            menuLabel = role(WhiteBearSlot.MENU_LABEL),
+            menuFrame = role(WhiteBearSlot.MENU_FRAME),
+            divider = role(WhiteBearSlot.DIVIDER),
+            heading = role(WhiteBearSlot.HEADING),
+            dialogFrame = role(WhiteBearSlot.DIALOG_FRAME),
+            warning = role(WhiteBearSlot.WARNING),
+        ),
     ) {
         MaterialTheme(
             colorScheme = scheme,
@@ -91,54 +97,57 @@ fun WhiteBearTheme(content: @Composable () -> Unit) {
 
 /** Dim gold of explanations and their left rule — the settable [WhiteBearSlot.NOTE] role. */
 @Composable
-fun whiteBearNoteColor(): Color = LocalWhiteBearNote.current
+fun whiteBearNoteColor(): Color = com.aryan.reader.shared.ui.whitebear.whiteBearNoteInk()
 
-private fun whiteBearColorScheme(
-    base: ColorScheme,
-    background: Color,
-    surface: Color,
-    surfaceHigh: Color,
-    text: Color,
-    accent: Color,
-    border: Color
-): ColorScheme {
-    val onAccent = if (accent.luminance() > 0.5f) Color.Black else Color.White
-    val textSecondary = text.copy(alpha = 0.75f * text.alpha)
+private fun whiteBearColorScheme(base: ColorScheme, role: (WhiteBearSlot) -> Color): ColorScheme {
+    val background = role(WhiteBearSlot.BACKGROUND)
+    val accent = role(WhiteBearSlot.ACCENT)
+    val text = role(WhiteBearSlot.TEXT)
+    // What stands on a filled accent area reads against it; derived, never a constant.
+    val onAccent = if (accent.luminance() > 0.5f) background else text
+    val selectionGround = role(WhiteBearSlot.SELECTION_GROUND)
+    val selectionText = role(WhiteBearSlot.SELECTION_TEXT)
     return base.copy(
         primary = accent,
         onPrimary = onAccent,
-        primaryContainer = surfaceHigh,
-        onPrimaryContainer = accent,
+        primaryContainer = selectionGround,
+        onPrimaryContainer = selectionText,
         secondary = accent,
         onSecondary = onAccent,
-        secondaryContainer = surfaceHigh,
-        onSecondaryContainer = accent,
+        secondaryContainer = selectionGround,
+        onSecondaryContainer = selectionText,
         tertiary = accent,
         onTertiary = onAccent,
-        tertiaryContainer = surfaceHigh,
-        onTertiaryContainer = accent,
+        tertiaryContainer = selectionGround,
+        onTertiaryContainer = selectionText,
         background = background,
         onBackground = text,
-        surface = surface,
+        // Bars and the screens under them.
+        surface = role(WhiteBearSlot.BAR_GROUND),
         onSurface = text,
-        surfaceVariant = surfaceHigh,
-        onSurfaceVariant = textSecondary,
+        surfaceVariant = role(WhiteBearSlot.FIELD_GROUND),
+        onSurfaceVariant = role(WhiteBearSlot.TEXT_SECONDARY),
         // Transparent tint: Material3 tonal elevation must not tint bars/cards toward the
         // yellow accent (that produced an olive cast over the black surfaces).
         surfaceTint = Color.Transparent,
         inverseSurface = text,
         inverseOnSurface = background,
         inversePrimary = background,
-        outline = border,
-        outlineVariant = border.copy(alpha = 0.5f * border.alpha),
-        scrim = Color.Black,
-        surfaceBright = surfaceHigh,
+        outline = role(WhiteBearSlot.BORDER),
+        outlineVariant = role(WhiteBearSlot.DIVIDER),
+        scrim = background,
+        error = role(WhiteBearSlot.MENU_DELETE),
+        surfaceBright = role(WhiteBearSlot.FIELD_GROUND),
         surfaceDim = background,
         surfaceContainerLowest = background,
-        surfaceContainerLow = surface,
-        surfaceContainer = surfaceHigh,
-        surfaceContainerHigh = surfaceHigh,
-        surfaceContainerHighest = surfaceHigh
+        // Lists, sheets and cards.
+        surfaceContainerLow = role(WhiteBearSlot.SURFACE),
+        // Menus and the navigation drawer.
+        surfaceContainer = role(WhiteBearSlot.MENU_GROUND),
+        // Dialogs.
+        surfaceContainerHigh = role(WhiteBearSlot.SURFACE_HIGH),
+        // Text fields and chips.
+        surfaceContainerHighest = role(WhiteBearSlot.FIELD_GROUND)
     )
 }
 

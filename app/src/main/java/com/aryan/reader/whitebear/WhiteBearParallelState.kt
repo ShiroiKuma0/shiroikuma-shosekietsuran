@@ -12,16 +12,16 @@ import androidx.compose.runtime.setValue
  * layouts the chooser offers; with fewer books available the layout degrades via
  * [effectiveParallelLayout].
  */
-enum class WhiteBearParallelLayout(val label: String, val minBooks: Int) {
-    SINGLE("One book at a time", 1),
-    TWO_COLUMNS("Two — side by side", 2),
-    TWO_ROWS("Two — stacked", 2),
-    THREE_COLUMNS("Three — side by side", 3),
-    THREE_ROWS("Three — stacked", 3),
-    ONE_PLUS_TWO_RIGHT("One left + two stacked right", 3),
-    TWO_PLUS_ONE_RIGHT("Two stacked left + one right", 3),
-    ONE_PLUS_TWO_BOTTOM("One top + two side-by-side bottom", 3),
-    TWO_PLUS_ONE_BOTTOM("Two side-by-side top + one bottom", 3)
+enum class WhiteBearParallelLayout(val labelRes: Int, val minBooks: Int) {
+    SINGLE(com.aryan.reader.R.string.wb_par_single, 1),
+    TWO_COLUMNS(com.aryan.reader.R.string.wb_par_two_cols, 2),
+    TWO_ROWS(com.aryan.reader.R.string.wb_par_two_rows, 2),
+    THREE_COLUMNS(com.aryan.reader.R.string.wb_par_three_cols, 3),
+    THREE_ROWS(com.aryan.reader.R.string.wb_par_three_rows, 3),
+    ONE_PLUS_TWO_RIGHT(com.aryan.reader.R.string.wb_par_1_2_right, 3),
+    TWO_PLUS_ONE_RIGHT(com.aryan.reader.R.string.wb_par_2_1_right, 3),
+    ONE_PLUS_TWO_BOTTOM(com.aryan.reader.R.string.wb_par_1_2_bottom, 3),
+    TWO_PLUS_ONE_BOTTOM(com.aryan.reader.R.string.wb_par_2_1_bottom, 3)
 }
 
 /** Degrade the chosen layout to what the current number of books can actually show. */

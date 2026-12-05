@@ -243,6 +243,7 @@ internal fun AppDrawerContent(
                 if (user == null) {
                     item {
                         SharedDrawerItem(
+                            role = com.aryan.reader.shared.ui.whitebear.MenuRole.Contact,
                             icon = { Icon(Icons.Outlined.AccountCircle, contentDescription = null) },
                             label = stringResource(R.string.drawer_sign_in),
                             onClick = onSignInClick,
@@ -314,6 +315,7 @@ internal fun AppDrawerContent(
                             )
                         } else {
                             SharedDrawerItem(
+                                role = com.aryan.reader.shared.ui.whitebear.MenuRole.Connect,
                                 icon = { Icon(Icons.Default.Sync, contentDescription = null) },
                                 label = stringResource(R.string.drawer_sync_library),
                                 supporting = stringResource(R.string.content_desc_pro_feature),
@@ -325,6 +327,7 @@ internal fun AppDrawerContent(
                     if (uiState.canUseCloudFolderSync()) {
                         item {
                             SharedDrawerItem(
+                                role = com.aryan.reader.shared.ui.whitebear.MenuRole.Mark,
                                 icon = { Icon(Icons.Default.FolderSpecial, contentDescription = null) },
                                 label = stringResource(R.string.drawer_folder_sync),
                                 supporting = if (uiState.isSyncEnabled) {
@@ -400,6 +403,7 @@ internal fun AppDrawerContent(
             }
             item {
                 SharedDrawerItem(
+                    role = com.aryan.reader.shared.ui.whitebear.MenuRole.Mark,
                     icon = { Icon(painterResource(R.drawable.feedback), contentDescription = null) },
                     label = stringResource(R.string.drawer_help_feedback),
                     onClick = { navController.navigateIfReady(SharedMobileAppDestination.FEEDBACK) },
@@ -411,6 +415,7 @@ internal fun AppDrawerContent(
                 item {
                     // Last row in the sheet, and the only destructive one.
                     NavigationDrawerItem(
+                        role = com.aryan.reader.shared.ui.whitebear.MenuRole.Block,
                         icon = {
                             Icon(
                                 painterResource(R.drawable.logout),
@@ -757,28 +762,7 @@ fun AppThemeBottomSheet(
 }
 @Composable
 fun LanguageSelectionDialog(onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val currentLocales = AppCompatDelegate.getApplicationLocales()
-    val currentTag = if (!currentLocales.isEmpty) currentLocales.get(0)?.toLanguageTag() else null
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.options_language)) },
-        text = {
-            SharedMobileLanguageSelectionList(
-                selectedTag = currentTag,
-                onSelect = { tag ->
-                    val locales = tag?.let { LocaleListCompat.forLanguageTags(it) }
-                        ?: LocaleListCompat.getEmptyLocaleList()
-                    AppCompatDelegate.setApplicationLocales(locales)
-                    onDismiss()
-                    context.findActivity()?.recreate()
-                },
-                maxListHeight = 360.dp
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        }
-    )
+    // shiroikuma fork: one language picker for the whole app — the one of the UI page, which
+    // also stores the choice so that it survives an update.
+    WhiteBearLanguageDialog(onDismiss = onDismiss)
 }
