@@ -2,6 +2,25 @@
 
 Everything built on top of stock Episteme, per release.
 
+## 1.0.60+014 — 2026-12-07
+
+Base: Episteme Android v1.0.60 (oss). On top of `1.0.60+013`.
+
+### Reader
+
+- **The page info bar can take the page background.** The strip with the clock, the chapter and the percentage is filled with the page's own colour instead of a tint — pure black on a black page.
+- **Compact height.** The bar is one line tall: no padding above or below the text, and no extra allowance for the rounded corners. The chapter title stays on one line; a long one shrinks, then ends in an ellipsis.
+- **Separator line.** A faint hairline in the text colour on the edge of the bar that faces the page — the top edge of a bottom bar, the bottom edge of a top one.
+- **Each is a switch** in the reader's Visual Options, under the bar's position: “Page background”, “Compact height”, “Separator line”. All three are on by default; with all three off the bar is upstream's.
+
+### Japanese
+
+- The six new texts are translated.
+
+### Packaging
+
+- `shiroikuma-shosekietsuran_1.0.60+014_arm64-v8a.apk`, signed, version code 660014.
+
 ## 1.0.60+013 — 2026-12-05
 
 Base: Episteme Android v1.0.60 (oss). On top of `1.0.60+004`. Builds `+005`–`+012` were not released.
