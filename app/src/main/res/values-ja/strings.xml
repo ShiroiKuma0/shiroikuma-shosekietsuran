@@ -592,6 +592,12 @@
     <string name="visual_options_progress_bar">進捗バー</string>
     <string name="visual_options_progress_bar_desc">読書画面の読書進捗と章インジケーター。</string>
     <string name="visual_options_progress_bar_position">位置</string>
+    <string name="visual_options_page_info_bar_plain">ページの背景色</string>
+    <string name="visual_options_page_info_bar_plain_desc">バーを色付きの帯にせず、ページと同じ背景色で塗ります。</string>
+    <string name="visual_options_page_info_bar_compact">高さを詰める</string>
+    <string name="visual_options_page_info_bar_compact_desc">文字の上下に余白を入れず、1行分の高さにします。</string>
+    <string name="visual_options_page_info_bar_separator">区切り線</string>
+    <string name="visual_options_page_info_bar_separator_desc">バーとページの間に、薄く細い線を引きます。</string>
     <string name="visual_options_seamless_chapter">シームレスな章移動</string>
     <string name="visual_options_seamless_chapter_desc">プル更新アニメーションなしで、末尾を越えてスクロールしたときに次/前の章を即座に読み込みます。</string>
     <string name="visual_options_edge_padding">端の余白を削除</string>
