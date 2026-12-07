@@ -1094,6 +1094,12 @@
     <string name="visual_options_progress_bar">Progress Bar</string>
     <string name="visual_options_progress_bar_desc">The reading progress and chapter indicator on the reading screen.</string>
     <string name="visual_options_progress_bar_position">Position</string>
+    <string name="visual_options_page_info_bar_plain">Page background</string>
+    <string name="visual_options_page_info_bar_plain_desc">Fill the bar with the page background instead of a tinted strip.</string>
+    <string name="visual_options_page_info_bar_compact">Compact height</string>
+    <string name="visual_options_page_info_bar_compact_desc">One line tall, with no padding above or below the text.</string>
+    <string name="visual_options_page_info_bar_separator">Separator line</string>
+    <string name="visual_options_page_info_bar_separator_desc">A faint hairline between the bar and the page.</string>
     <!-- "Seamless Chapter Transition" is a reading feature name. -->
     <string name="visual_options_seamless_chapter">Seamless Chapter Transition</string>
     <!-- Settings summary for seamless chapter transitions: next/previous chapter loads instantly while scrolling, no pull-to-refresh animation. -->

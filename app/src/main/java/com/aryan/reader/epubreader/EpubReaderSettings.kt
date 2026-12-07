@@ -162,6 +162,10 @@ private const val VOLUME_SCROLL_ENABLED_KEY = "volume_scroll_enabled"
 private const val SYSTEM_UI_MODE_KEY = "reader_system_ui_mode"
 private const val PAGE_INFO_MODE_KEY = "reader_page_info_mode"
 private const val PAGE_INFO_POSITION_KEY = "reader_page_info_position"
+// Fork: the look of the page info bar. All three default to on.
+private const val PAGE_INFO_BAR_PLAIN_KEY = "reader_page_info_bar_plain"
+private const val PAGE_INFO_BAR_COMPACT_KEY = "reader_page_info_bar_compact"
+private const val PAGE_INFO_BAR_SEPARATOR_KEY = "reader_page_info_bar_separator"
 private const val PULL_TO_TURN_ENABLED_KEY = "reader_pull_to_turn_enabled"
 private const val HIDE_IMAGES_KEY = "reader_hide_images"
 private const val NATIVE_VERTICAL_RENDERER_KEY = "reader_native_vertical_renderer"
@@ -409,6 +413,25 @@ fun loadPageInfoPosition(context: Context): PageInfoPosition {
     val id = prefs.getInt(PAGE_INFO_POSITION_KEY, PageInfoPosition.BOTTOM.id)
     return PageInfoPosition.entries.find { it.id == id } ?: PageInfoPosition.BOTTOM
 }
+
+private fun saveReaderFlag(context: Context, key: String, enabled: Boolean) {
+    context.getSharedPreferences(SETTINGS_PREFS_NAME, Context.MODE_PRIVATE).edit { putBoolean(key, enabled) }
+}
+
+private fun loadReaderFlag(context: Context, key: String, default: Boolean): Boolean =
+    context.getSharedPreferences(SETTINGS_PREFS_NAME, Context.MODE_PRIVATE).getBoolean(key, default)
+
+/** The bar is filled with the page background instead of a tinted strip. */
+fun savePageInfoBarPlain(context: Context, enabled: Boolean) = saveReaderFlag(context, PAGE_INFO_BAR_PLAIN_KEY, enabled)
+fun loadPageInfoBarPlain(context: Context): Boolean = loadReaderFlag(context, PAGE_INFO_BAR_PLAIN_KEY, true)
+
+/** The bar is one line tall, with no padding above or below the text. */
+fun savePageInfoBarCompact(context: Context, enabled: Boolean) = saveReaderFlag(context, PAGE_INFO_BAR_COMPACT_KEY, enabled)
+fun loadPageInfoBarCompact(context: Context): Boolean = loadReaderFlag(context, PAGE_INFO_BAR_COMPACT_KEY, true)
+
+/** A faint hairline is drawn on the bar's edge that faces the page. */
+fun savePageInfoBarSeparator(context: Context, enabled: Boolean) = saveReaderFlag(context, PAGE_INFO_BAR_SEPARATOR_KEY, enabled)
+fun loadPageInfoBarSeparator(context: Context): Boolean = loadReaderFlag(context, PAGE_INFO_BAR_SEPARATOR_KEY, true)
 
 fun savePullToTurn(context: Context, enabled: Boolean) {
     val prefs = context.getSharedPreferences(SETTINGS_PREFS_NAME, Context.MODE_PRIVATE)
@@ -1285,11 +1308,13 @@ fun VisualOptionsSheet(
     pageSpreadMode: ReaderPageSpreadMode,
     onPageSpreadModeChange: (ReaderPageSpreadMode) -> Unit,
     isPaginated: Boolean,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    pageInfoBarLook: com.aryan.reader.shared.ui.SharedReaderPageInfoBarLook? = null
 ) {
     val configuration = LocalConfiguration.current
     val maxSheetHeight = readerModalMaxHeightDp(configuration.screenHeightDp).dp
     SharedReaderVisualOptionsSheet(
+        pageInfoBarLook = pageInfoBarLook,
         systemUiMode = systemUiMode,
         onSystemUiModeChange = onSystemUiModeChange,
         pageInfoMode = pageInfoMode,
@@ -1328,7 +1353,13 @@ fun VisualOptionsSheet(
                     ReaderPageSpreadMode.SINGLE -> stringResource(R.string.visual_options_epub_spread_single)
                     ReaderPageSpreadMode.TWO_PAGE -> stringResource(R.string.visual_options_epub_spread_two)
                 }
-            }
+            },
+            pageInfoBarPlain = stringResource(R.string.visual_options_page_info_bar_plain),
+            pageInfoBarPlainDescription = stringResource(R.string.visual_options_page_info_bar_plain_desc),
+            pageInfoBarCompact = stringResource(R.string.visual_options_page_info_bar_compact),
+            pageInfoBarCompactDescription = stringResource(R.string.visual_options_page_info_bar_compact_desc),
+            pageInfoBarSeparator = stringResource(R.string.visual_options_page_info_bar_separator),
+            pageInfoBarSeparatorDescription = stringResource(R.string.visual_options_page_info_bar_separator_desc)
         ),
         pageSpreadMode = pageSpreadMode.takeIf { isPaginated },
         onPageSpreadModeChange = onPageSpreadModeChange.takeIf { isPaginated },

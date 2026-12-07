@@ -24,6 +24,7 @@
 
 package com.aryan.reader.epubreader
 
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -1458,7 +1459,9 @@ fun EpubReaderHost(
         }
     } ?: Modifier
 
-    val infoBarBgColor = remember(effectiveBg, isDarkTheme) {
+    val infoBarBgColor = remember(effectiveBg, isDarkTheme, prefs.pageInfoBarPlain) {
+        // Fork: the plain bar is the page itself, with no tint.
+        if (prefs.pageInfoBarPlain) return@remember effectiveBg
         val overlayAlpha = if (isDarkTheme) 0.08f else 0.06f
         val overlayColor = if (isDarkTheme) Color.White else Color.Black
         val outR = overlayColor.red * overlayAlpha + effectiveBg.red * (1 - overlayAlpha)
@@ -3173,9 +3176,12 @@ fun EpubReaderHost(
         savePaginatedPositionAt(pageToSave, paginatedPagerState.pageCount)
     }
 
-    val pageInfoBarContentHeight = sharedMobileEpubPageInfoBarContentHeight()
+    val pageInfoBarContentHeight = sharedMobileEpubPageInfoBarContentHeight(compact = prefs.pageInfoBarCompact)
     val pageInfoCornerClearance = sharedMobileEpubPageInfoCornerClearance()
-    val pageInfoBarHeight = pageInfoBarContentHeight + pageInfoCornerBottomPadding
+    // Fork: the compact bar carries no vertical padding at all, the rounded-corner
+    // allowance included; the corners are cleared sideways by pageInfoCornerClearance.
+    val pageInfoBarHeight = pageInfoBarContentHeight +
+        if (prefs.pageInfoBarCompact) 0.dp else pageInfoCornerBottomPadding
 
     val isPageInfoVisible = shouldShowEpubPageInfoBar(
         pageInfoMode = prefs.pageInfoMode,
@@ -5938,6 +5944,7 @@ fun EpubReaderHost(
                             .height(pageInfoBarHeight)
                             .background(infoBarBgColor)
                             .then(activeTextureModifier)
+                            .pageInfoBarSeparator(prefs, effectiveText)
                             // The clock and the percentage are pinned to the very
                             // edges, so they are the only parts of the reader that can
                             // sit under a cutout or a gesture-nav pill, and the only
@@ -5986,6 +5993,7 @@ fun EpubReaderHost(
                             progressText = progressText,
                             color = effectiveText.copy(alpha = 0.8f),
                             contentHeight = pageInfoBarContentHeight,
+                            titleMaxLines = pageInfoBarTitleMaxLines(prefs),
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -6014,6 +6022,7 @@ fun EpubReaderHost(
                             .height(pageInfoBarHeight)
                             .background(infoBarBgColor)
                             .then(activeTextureModifier)
+                            .pageInfoBarSeparator(prefs, effectiveText)
                             // Same edge handling as the vertical bar above; see the
                             // comment there.
                             .windowInsetsPadding(
@@ -6105,6 +6114,7 @@ fun EpubReaderHost(
                             progressText = progressText,
                             color = effectiveText.copy(alpha = 0.8f),
                             contentHeight = pageInfoBarContentHeight,
+                            titleMaxLines = pageInfoBarTitleMaxLines(prefs),
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -7269,6 +7279,23 @@ fun EpubReaderHost(
                     prefs.pageInfoPosition = it
                     savePageInfoPosition(context, it)
                 },
+                pageInfoBarLook = com.aryan.reader.shared.ui.SharedReaderPageInfoBarLook(
+                    plain = prefs.pageInfoBarPlain,
+                    onPlainChange = {
+                        prefs.pageInfoBarPlain = it
+                        savePageInfoBarPlain(context, it)
+                    },
+                    compact = prefs.pageInfoBarCompact,
+                    onCompactChange = {
+                        prefs.pageInfoBarCompact = it
+                        savePageInfoBarCompact(context, it)
+                    },
+                    separator = prefs.pageInfoBarSeparator,
+                    onSeparatorChange = {
+                        prefs.pageInfoBarSeparator = it
+                        savePageInfoBarSeparator(context, it)
+                    }
+                ),
                 pullToTurnEnabled = prefs.pullToTurnEnabled,
                 onPullToTurnChange = {
                     prefs.pullToTurnEnabled = it
@@ -7515,4 +7542,38 @@ internal class WhiteBearReaderHostState(context: android.content.Context) {
     var writingMode by mutableStateOf(com.aryan.reader.whitebear.WhiteBearWritingMode.AUTO)
     var chapterIsVertical by mutableStateOf(false)
     var rubySpace by mutableStateOf(com.aryan.reader.whitebear.WhiteBearWritingMode.loadRubySpace(context))
+}
+
+/**
+ * Fork: lines the page info bar's title may take — one in the compact bar, which
+ * is exactly one line tall.
+ *
+ * A top-level function of `prefs` rather than a local of the reader composable:
+ * the bar's lambda already sits near the 255-word capture limit.
+ */
+private fun pageInfoBarTitleMaxLines(prefs: EpubReaderReadingPrefsState): Int =
+    if (prefs.pageInfoBarCompact) 1 else com.aryan.reader.shared.ReaderPageInfoTitleMaxLines
+
+/**
+ * Fork: a faint hairline in the text colour on the bar's edge that faces the
+ * page, so a bar filled with the page background still reads as a separate strip.
+ */
+private fun Modifier.pageInfoBarSeparator(
+    prefs: EpubReaderReadingPrefsState,
+    textColor: Color
+): Modifier {
+    if (!prefs.pageInfoBarSeparator) return this
+    val atTop = prefs.pageInfoPosition != PageInfoPosition.TOP
+    val lineColor = textColor.copy(alpha = 0.25f)
+    return drawWithContent {
+        drawContent()
+        val thickness = maxOf(1f, 0.5.dp.toPx())
+        val y = if (atTop) thickness / 2f else size.height - thickness / 2f
+        drawLine(
+            color = lineColor,
+            start = androidx.compose.ui.geometry.Offset(0f, y),
+            end = androidx.compose.ui.geometry.Offset(size.width, y),
+            strokeWidth = thickness
+        )
+    }
 }

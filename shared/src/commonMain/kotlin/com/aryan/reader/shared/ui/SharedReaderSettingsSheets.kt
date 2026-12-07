@@ -94,7 +94,27 @@ data class SharedReaderVisualOptionsLabels(
     val hideImagesDescription: String,
     val pageSpread: String = "",
     val pageSpreadDescription: String = "",
-    val spreadOptions: Map<ReaderPageSpreadMode, String> = emptyMap()
+    val spreadOptions: Map<ReaderPageSpreadMode, String> = emptyMap(),
+    val pageInfoBarPlain: String = "",
+    val pageInfoBarPlainDescription: String = "",
+    val pageInfoBarCompact: String = "",
+    val pageInfoBarCompactDescription: String = "",
+    val pageInfoBarSeparator: String = "",
+    val pageInfoBarSeparatorDescription: String = ""
+)
+
+/**
+ * Fork: the look of the page info bar — its fill, its height and the hairline
+ * that separates it from the page. Passed as one optional value so a platform
+ * that does not offer these switches simply leaves it out.
+ */
+data class SharedReaderPageInfoBarLook(
+    val plain: Boolean,
+    val onPlainChange: (Boolean) -> Unit,
+    val compact: Boolean,
+    val onCompactChange: (Boolean) -> Unit,
+    val separator: Boolean,
+    val onSeparatorChange: (Boolean) -> Unit
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -116,7 +136,8 @@ fun SharedReaderVisualOptionsSheet(
     labels: SharedReaderVisualOptionsLabels,
     onDismiss: () -> Unit,
     pageSpreadMode: ReaderPageSpreadMode? = null,
-    onPageSpreadModeChange: ((ReaderPageSpreadMode) -> Unit)? = null
+    onPageSpreadModeChange: ((ReaderPageSpreadMode) -> Unit)? = null,
+    pageInfoBarLook: SharedReaderPageInfoBarLook? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
@@ -161,6 +182,29 @@ fun SharedReaderVisualOptionsSheet(
             Spacer(Modifier.height(8.dp))
             SharedReaderOptionSegmentedControl(PageInfoPosition.entries, pageInfoPosition, onPageInfoPositionChange) {
                 labels.pageInfoPositionOptions.getValue(it)
+            }
+            if (pageInfoBarLook != null) {
+                Spacer(Modifier.height(12.dp))
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column {
+                        SharedReaderPageInfoBarLookRow(
+                            labels.pageInfoBarPlain, labels.pageInfoBarPlainDescription,
+                            pageInfoBarLook.plain, pageInfoBarLook.onPlainChange
+                        )
+                        SharedReaderPageInfoBarLookRow(
+                            labels.pageInfoBarCompact, labels.pageInfoBarCompactDescription,
+                            pageInfoBarLook.compact, pageInfoBarLook.onCompactChange
+                        )
+                        SharedReaderPageInfoBarLookRow(
+                            labels.pageInfoBarSeparator, labels.pageInfoBarSeparatorDescription,
+                            pageInfoBarLook.separator, pageInfoBarLook.onSeparatorChange
+                        )
+                    }
+                }
             }
             if (pageSpreadMode != null && onPageSpreadModeChange != null) {
                 Spacer(Modifier.height(24.dp))
@@ -236,6 +280,27 @@ fun SharedReaderVisualOptionsSheet(
             }
             Spacer(Modifier.height(32.dp))
         }
+    }
+}
+
+@Composable
+private fun SharedReaderPageInfoBarLookRow(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) }.padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(16.dp))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 

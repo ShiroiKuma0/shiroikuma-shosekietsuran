@@ -65,10 +65,20 @@ private val ReaderPageInfoBarMinContentHeight = 25.dp
  * indicator and curved corners instead of growing the content row.
  */
 @Composable
-fun sharedMobileEpubPageInfoBarContentHeight(): Dp {
+fun sharedMobileEpubPageInfoBarContentHeight(compact: Boolean = false): Dp {
     val density = LocalDensity.current
-    val titleFontSize = MaterialTheme.typography.bodySmall.fontSize * ReaderPageInfoTitleSizeRatio
+    val labelStyle = MaterialTheme.typography.bodySmall
+    val titleFontSize = labelStyle.fontSize * ReaderPageInfoTitleSizeRatio
     return with(density) {
+        // Fork: the compact bar is exactly one line tall — the taller of the title
+        // and the side labels — with no padding and no floor. The title then stays
+        // on one line (see `titleMaxLines` on the row).
+        if (compact) {
+            return@with maxOf(
+                (titleFontSize * ReaderPageInfoTitleLineHeightEm).roundToPx(),
+                labelStyle.lineHeight.roundToPx()
+            ).toDp()
+        }
         readerPageInfoBarContentHeightPx(
             titleLineHeightPx = (titleFontSize * ReaderPageInfoTitleLineHeightEm).roundToPx(),
             maxLines = ReaderPageInfoTitleMaxLines,
@@ -124,6 +134,7 @@ fun SharedReaderPageInfoBarRow(
     color: Color,
     contentHeight: Dp,
     modifier: Modifier = Modifier,
+    titleMaxLines: Int = ReaderPageInfoTitleMaxLines,
 ) {
     val textStyle = MaterialTheme.typography.bodySmall
     val density = LocalDensity.current
@@ -151,7 +162,7 @@ fun SharedReaderPageInfoBarRow(
         // Measured, not guessed: a rung "fits" only when the real layout at that
         // size has no overflow left in either direction, so word wrapping and the
         // two-line cap are both honoured before the rung is accepted.
-        val titleStep = remember(titleText, titleWidthPx, contentHeightPx, textStyle, density) {
+        val titleStep = remember(titleText, titleWidthPx, contentHeightPx, textStyle, density, titleMaxLines) {
             if (titleWidthPx <= 0 || contentHeightPx <= 0) {
                 ReaderPageInfoTitleFontSteps.last()
             } else {
@@ -162,7 +173,8 @@ fun SharedReaderPageInfoBarRow(
                         text = titleText,
                         style = textStyle.readerPageInfoTitleAtStep(step),
                         maxWidthPx = titleWidthPx,
-                        maxHeightPx = contentHeightPx
+                        maxHeightPx = contentHeightPx,
+                        maxLines = titleMaxLines
                     )
                 }
             }
@@ -173,7 +185,7 @@ fun SharedReaderPageInfoBarRow(
             style = textStyle.readerPageInfoTitleAtStep(titleStep),
             color = color,
             textAlign = TextAlign.Center,
-            maxLines = ReaderPageInfoTitleMaxLines,
+            maxLines = titleMaxLines,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .align(Alignment.Center)
@@ -206,14 +218,15 @@ private fun TextMeasurer.measureTitle(
     text: String,
     style: TextStyle,
     maxWidthPx: Int,
-    maxHeightPx: Int
+    maxHeightPx: Int,
+    maxLines: Int
 ): Boolean {
     val result = measure(
         text = text,
         style = style,
         overflow = TextOverflow.Ellipsis,
         softWrap = true,
-        maxLines = ReaderPageInfoTitleMaxLines,
+        maxLines = maxLines,
         constraints = Constraints(maxWidth = maxWidthPx, maxHeight = maxHeightPx)
     )
     return !result.hasVisualOverflow && result.size.height <= maxHeightPx
