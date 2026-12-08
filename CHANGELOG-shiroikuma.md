@@ -1,6 +1,15 @@
 # Changelog — 白い熊 書籍閲覧
 
-Everything built on top of stock Episteme, per release.
+Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
+
+## Unreleased
+
+### 白い熊 書籍閲覧
+
+- **The version code is a plain number of its own**, raised by one with every build and never reset (660015 next), instead of being computed from upstream's code.
+- **The build counter starts again at `+000`** on each new upstream version.
+- **A build never overwrites an older APK** of the same name.
+- This changelog is now `CHANGELOG-shiroikuma.md`.
 
 ## 1.0.60+014 — 2026-12-07
 
