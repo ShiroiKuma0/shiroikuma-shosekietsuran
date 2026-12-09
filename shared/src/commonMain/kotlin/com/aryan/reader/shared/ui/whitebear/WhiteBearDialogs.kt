@@ -6,6 +6,7 @@
 package com.aryan.reader.shared.ui.whitebear
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -48,19 +49,34 @@ fun ModalBottomSheet(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     val frame = LocalWhiteBearItemColors.current.sheetFrame.orElse(MaterialTheme.colorScheme.outline)
+    // The frame is drawn by the sheet's own content, not by `modifier`: Material applies the
+    // caller's modifier before it slides the sheet into place, so a border there stayed at the
+    // sheet's starting position (top of the screen) instead of following the sheet.
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = onDismissRequest,
-        modifier = modifier.border(DIALOG_FRAME, frame, shape),
+        modifier = modifier,
         sheetState = sheetState,
         sheetMaxWidth = sheetMaxWidth,
         shape = shape,
         containerColor = containerColor,
         contentColor = contentColor,
         scrimColor = scrimColor,
-        dragHandle = dragHandle,
+        dragHandle = null,
         contentWindowInsets = contentWindowInsets,
-        content = content,
-    )
+    ) {
+        androidx.compose.foundation.layout.Column(
+            Modifier
+                .fillMaxWidth()
+                .border(DIALOG_FRAME, frame, shape),
+        ) {
+            if (dragHandle != null) {
+                androidx.compose.foundation.layout.Box(
+                    Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally),
+                ) { dragHandle() }
+            }
+            content()
+        }
+    }
 }
 
 private val DIALOG_FRAME = 2.dp
