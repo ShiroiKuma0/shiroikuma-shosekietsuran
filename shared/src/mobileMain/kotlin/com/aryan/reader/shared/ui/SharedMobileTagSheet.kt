@@ -32,7 +32,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import com.aryan.reader.shared.ui.whitebear.TextButton
-import androidx.compose.material3.TriStateCheckbox
+import com.aryan.reader.shared.ui.whitebear.TriStateCheckbox
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -165,7 +165,7 @@ fun SharedMobileTagSheet(
                             .testTag("TagSheetRow_${tag.id}"),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        TriStateCheckbox(state = toggleState, onClick = null)
+                        TriStateCheckbox(state = toggleState, onClick = null, modifier = Modifier.padding(start = 4.dp, end = 12.dp))
                         Surface(
                             shape = CircleShape,
                             color = tagColor.copy(alpha = 0.2f),
