@@ -33,7 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import com.aryan.reader.shared.ui.whitebear.AlertDialog
-import androidx.compose.material3.Checkbox
+import com.aryan.reader.shared.ui.whitebear.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -586,11 +586,6 @@ private fun CheckRow(
         Checkbox(
             checked = checked,
             onCheckedChange = onToggle,
-            colors = androidx.compose.material3.CheckboxDefaults.colors(
-                checkedColor = MaterialTheme.colorScheme.primary,
-                uncheckedColor = com.aryan.reader.shared.ui.whitebear.whiteBearSwitchOffColor(),
-                checkmarkColor = MaterialTheme.colorScheme.background
-            )
         )
         // One icon column for every row, coloured by what the category holds.
         Box(Modifier.width(28.dp), contentAlignment = Alignment.CenterStart) {
