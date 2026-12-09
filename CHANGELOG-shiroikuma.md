@@ -2,6 +2,22 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
+## 1.0.60+017 — 2026-12-10
+
+### 白い熊 書籍閲覧
+
+On top of `1.0.60+015`; build `1.0.60+016` was delivered for testing only and is contained here.
+
+- **The frame of every bottom sheet follows the sheet.** It was drawn where the sheet stands before it slides up — a stray yellow rectangle over the top of the screen, while the sheet itself had no frame below its first lines (most visible in the tag sheet). The frame is now part of the sheet and moves with it, also while it is dragged.
+- **Every checkbox is in the theme.** Outlined, never filled: a check mark when chosen, an empty box in the dim yellow when not.
+  - In the tag sheet the box has a third state: a dash when only some of the selected books carry the tag.
+  - The same box marks the choices everywhere else: the directories chosen for Cloud sync, the export sheet, choosing shelves for a book and books for a shelf, and the font list's family and font selection.
+- `shiroikuma-shosekietsuran_1.0.60+017_arm64-v8a.apk`, signed.
+
+### Upstream Episteme v1.0.60
+
+Nothing new: the base is still Episteme Android v1.0.60 (oss).
+
 ## 1.0.60+015 — 2026-12-08
 
 ### 白い熊 書籍閲覧
