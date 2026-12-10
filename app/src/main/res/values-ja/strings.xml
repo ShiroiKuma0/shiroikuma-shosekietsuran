@@ -2819,6 +2819,7 @@
     <string name="wb_lbl_paper">紙</string>
     <string name="wb_lbl_canvas">画布</string>
     <string name="wb_lbl_e_ink">電子ペーパー</string>
+    <string name="wb_lbl_newsprint">新聞紙</string>
     <string name="wb_lbl_slate">石板</string>
     <string name="wb_lbl_smart_dictionary">AI 辞書</string>
     <string name="wb_lbl_summaries">要約</string>
@@ -2895,4 +2896,59 @@
     <string name="wb_tag_default_finished">読了</string>
     <string name="wb_tag_default_favorites">お気に入り</string>
     <string name="wb_tag_default_reference">参考資料</string>
+    <!-- Upstream 1.0.61 -->
+    <string name="audiobooks_no_files_found">そのディレクトリにオーディオブックは見つかりませんでした。</string>
+    <plurals name="listen_audiobooks_imported">
+        <item quantity="other">オーディオブック %1$d 冊を「聴く」に追加しました</item>
+    </plurals>
+    <plurals name="listen_audiobooks_imported_partial">
+        <item quantity="other">オーディオブック %1$d 冊を「聴く」に追加しました(%2$d 件は失敗)</item>
+    </plurals>
+    <string name="audiobooks_add_files">オーディオブックのファイルを選択</string>
+    <string name="audiobooks_add_files_desc">ファイルを 1 つ以上選びます。同じ本の章は 1 冊にまとめられます。</string>
+    <string name="auto_scroll_advance_chapters">章を自動で進める</string>
+    <string name="auto_scroll_help">自動スクロールの説明</string>
+    <string name="auto_scroll_help_title">自動スクロールの操作</string>
+    <string name="auto_scroll_help_intro">自動スクロールはページを自動で送ります。各操作のはたらきは次のとおりです。</string>
+    <string name="auto_scroll_help_input_mode_title">スライダー/増減ボタン</string>
+    <string name="auto_scroll_help_musician_title">ミュージシャンモード</string>
+    <string name="auto_scroll_help_expand_desc">パネルを小さくたたむ、またはすべての操作を開きます。</string>
+    <string name="auto_scroll_help_play_desc">自動スクロールを開始または一時停止します。回転する印は、章が変わったあとの短い自動停止を表します。</string>
+    <string name="auto_scroll_help_speed_scope_desc">グローバルはすべての本に適用されます。ローカルはこの本にのみ保存されます。チェック印が現在の選択です。</string>
+    <string name="auto_scroll_help_min_max_desc">スライダーと増減ボタンで使える最低速度と最高速度を決めます。</string>
+    <string name="auto_scroll_help_input_mode_desc">速度スライダーをドラッグする方法と、− と + をタップする方法を切り替えます。</string>
+    <string name="auto_scroll_help_speed_step_desc">タップするたびに速度を 0.1× ずつ変えます。</string>
+    <string name="auto_scroll_help_scroll_top_desc">現在の章の先頭へ移動します。</string>
+    <string name="auto_scroll_help_musician_desc">ページを大きなタップ領域にします。左側を長押しすると章の先頭へ、右側を長押しすると章の末尾へ移動します。</string>
+    <string name="auto_scroll_help_close_desc">自動スクロールを止め、これらの操作を隠します。</string>
+    <string name="auto_scroll_help_auto_advance_desc">オンにすると、章の末尾で自動スクロールが次の章へ続きます。オフにすると、現在の章の末尾で止まります。</string>
+    <string name="now_listening_audiobook">オーディオブック</string>
+    <string name="now_listening_generated_narration">生成された朗読</string>
+    <string name="now_listening_publisher_narration">出版社の朗読</string>
+    <string name="content_desc_pause_listening">再生を一時停止</string>
+    <string name="content_desc_resume_listening">再生を再開</string>
+    <string name="content_desc_listen_skip_back">前の章</string>
+    <string name="content_desc_listen_skip_forward">次の章</string>
+    <string name="content_desc_stop_listening">再生を停止</string>
+    <string name="read_aloud_unavailable_listening">再生中は読み上げを使えません</string>
+    <string name="read_aloud_unavailable_listening_desc">この本を読み上げるには、オーディオブックを停止してください</string>
+    <string name="content_desc_read_aloud_blocked">再生中は読み上げを使えません</string>
+    <!-- Upstream 1.0.61: texts that exist only as fallbacks in code -->
+    <string name="audiobooks_listening_to_audiobook">オーディオブックを再生中</string>
+    <string name="audiobooks_no_chapters">このオーディオブックには章がありません</string>
+    <string name="eink_appearance">外観</string>
+    <string name="eink_appearance_ink">墨</string>
+    <string name="eink_appearance_paper">紙</string>
+    <string name="eink_display_mode">電子ペーパー表示</string>
+    <string name="eink_display_mode_summary">白黒の配色、影の代わりに枠線、アニメーションなし。</string>
+    <string name="eink_fixed_notes">オンの間はアニメーションを止め、ページめくりは即時になり、文字は完全な黒または白で表示されます。オフにすると、元のテーマと読書設定に戻ります。</string>
+    <string name="eink_full_refresh">全画面の書き換え</string>
+    <string name="eink_panel_color">カラー</string>
+    <string name="eink_panel_monochrome">白黒</string>
+    <string name="eink_panel_summary">白黒では、すべての画像とページの色を灰色にします。カラー電子ペーパーでは「カラー」を選ぶと色が残ります。</string>
+    <string name="eink_panel_type">パネル</string>
+    <string name="eink_refresh_now">今すぐ書き換える</string>
+    <string name="eink_refresh_off">オフ</string>
+    <string name="eink_refresh_pages">%d ページごと</string>
+    <string name="eink_refresh_summary">全画面の書き換えは、ページをめくるうちにたまる灰色の残像を消します。</string>
 </resources>
