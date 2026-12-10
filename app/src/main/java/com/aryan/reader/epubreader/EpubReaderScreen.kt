@@ -568,6 +568,7 @@ fun EpubReaderHost(
     // lambda may capture at most 254 argument words, and each local captured there costs one.
     // See [WhiteBearReaderHostState].
     val wb = remember { WhiteBearReaderHostState(context) }
+    wb.onOpenUi = onOpenWhiteBearUi
     LaunchedEffect(Unit) {
         // Preload page-turn sounds so the first tap isn't silent.
         if (wb.gestures.pageTurnSound in 1..com.aryan.reader.whitebear.WhiteBearSound.SOUND_COUNT) {
@@ -1218,7 +1219,6 @@ fun EpubReaderHost(
     val format = remember(isFormatLocal, bookId) { EpubReaderFormatState(context, bookId, isFormatLocal) }
     // 白い熊 UI: 0 = "original image sizes" (no forced resizing in the WebView renderer);
     // the native renderers have no such mode, so they fall back to the 1.0 default.
-    val wbNativeImageSize = if (format.currentImageSize == 0f) 1f else format.currentImageSize
 
     var showFontSelectionSheet by remember { mutableStateOf(false) }
     val fontSheetState = rememberModalBottomSheetState()
@@ -1550,18 +1550,8 @@ fun EpubReaderHost(
         }
     } ?: Modifier
 
-    val infoBarBgColor = remember(effectiveBg, isDarkTheme, prefs.pageInfoBarPlain) {
-        // Fork: the plain bar is the page itself, with no tint.
-        if (prefs.pageInfoBarPlain) return@remember effectiveBg
-        val overlayAlpha = if (isDarkTheme) 0.08f else 0.06f
-        val overlayColor = if (isDarkTheme) Color.White else Color.Black
-        val outR = overlayColor.red * overlayAlpha + effectiveBg.red * (1 - overlayAlpha)
-        val outG = overlayColor.green * overlayAlpha + effectiveBg.green * (1 - overlayAlpha)
-        val outB = overlayColor.blue * overlayAlpha + effectiveBg.blue * (1 - overlayAlpha)
-        // Opaque: the bar is chrome, not an overlay. A translucent fill let the WebView's text
-        // show through the bottom stack, unlike the PDF reader's solid bars.
-        Color(outR, outG, outB)
-    }
+    // Fork: the bar's fill is [pageInfoBarBackground], computed where it is drawn — a local
+    // here would cost the reader's content lambda two of its 255 argument words.
 
     val currentChapterInPaginatedMode by remember {
         derivedStateOf {
@@ -3290,6 +3280,9 @@ fun EpubReaderHost(
     // allowance included; the corners are cleared sideways by pageInfoCornerClearance.
     val pageInfoBarHeight = pageInfoBarContentHeight +
         if (prefs.pageInfoBarCompact) 0.dp else pageInfoCornerBottomPadding
+    // Read from the holder inside the content lambda (one captured word fewer); writing an
+    // equal value is a no-op, and nothing has read it yet at this point of the composition.
+    wb.pageInfoBarHeight = pageInfoBarHeight
 
     val isPageInfoVisible = shouldShowEpubPageInfoBar(
         pageInfoMode = prefs.pageInfoMode,
@@ -5575,7 +5568,7 @@ fun EpubReaderHost(
                             fontSizeMultiplier = format.currentFontSizeEm,
                             lineHeightMultiplier = format.currentLineHeight,
                             paragraphGapMultiplier = format.currentParagraphGap,
-                            imageSizeMultiplier = wbNativeImageSize,
+                            imageSizeMultiplier = if (format.currentImageSize == 0f) 1f else format.currentImageSize,
                             horizontalMarginMultiplier = format.currentHorizontalMargin,
                             verticalMarginMultiplier = format.currentVerticalMargin,
                             fontFamily = format.activeFontFamily,
@@ -5772,7 +5765,7 @@ fun EpubReaderHost(
                     epubFontFaceCss = epubFontFaceCss,
                     focusManager = focusManager,
                     format = format,
-                    pageInfoBarHeight = pageInfoBarHeight,
+                    pageInfoBarHeight = wb.pageInfoBarHeight,
                     prefs = prefs,
                     readerCacheBookId = readerCacheBookId,
                     scope = scope,
@@ -6132,8 +6125,8 @@ fun EpubReaderHost(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(pageInfoBarHeight)
-                            .background(infoBarBgColor)
+                            .height(wb.pageInfoBarHeight)
+                            .background(pageInfoBarBackground(prefs, effectiveBg, isDarkTheme))
                             .then(activeTextureModifier)
                             .pageInfoBarSeparator(prefs, effectiveText)
                             // The clock and the percentage are pinned to the very
@@ -6183,7 +6176,7 @@ fun EpubReaderHost(
                             titleText = "$chapterTitle$displayPageInfo",
                             progressText = progressText,
                             color = effectiveText.copy(alpha = 0.8f),
-                            contentHeight = pageInfoBarContentHeight,
+                            contentHeight = sharedMobileEpubPageInfoBarContentHeight(compact = prefs.pageInfoBarCompact),
                             titleMaxLines = pageInfoBarTitleMaxLines(prefs),
                             modifier = Modifier.fillMaxSize()
                         )
@@ -6210,8 +6203,8 @@ fun EpubReaderHost(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(pageInfoBarHeight)
-                            .background(infoBarBgColor)
+                            .height(wb.pageInfoBarHeight)
+                            .background(pageInfoBarBackground(prefs, effectiveBg, isDarkTheme))
                             .then(activeTextureModifier)
                             .pageInfoBarSeparator(prefs, effectiveText)
                             // Same edge handling as the vertical bar above; see the
@@ -6304,7 +6297,7 @@ fun EpubReaderHost(
                             titleText = textToShow,
                             progressText = progressText,
                             color = effectiveText.copy(alpha = 0.8f),
-                            contentHeight = pageInfoBarContentHeight,
+                            contentHeight = sharedMobileEpubPageInfoBarContentHeight(compact = prefs.pageInfoBarCompact),
                             titleMaxLines = pageInfoBarTitleMaxLines(prefs),
                             modifier = Modifier.fillMaxSize()
                         )
@@ -6441,7 +6434,7 @@ fun EpubReaderHost(
                     toolOrder = dictTools.toolOrder,
                     bottomTools = dictTools.bottomTools,
                     onCustomizeTools = { dictTools.showCustomizeToolsSheet = true },
-                    onOpenWhiteBearUi = onOpenWhiteBearUi,
+                    onOpenWhiteBearUi = wb.openUi,
                     onNavigateBack = { triggerSaveAndExit() },
                     whiteBearTategakiActive = wb.writingMode == com.aryan.reader.whitebear.WhiteBearWritingMode.VERTICAL ||
                         (wb.writingMode == com.aryan.reader.whitebear.WhiteBearWritingMode.AUTO && wb.chapterIsVertical),
@@ -6721,7 +6714,7 @@ fun EpubReaderHost(
                         pageInfoReserve = if (
                             prefs.pageInfoPosition == PageInfoPosition.BOTTOM && showBars
                         ) {
-                            pageInfoBarHeight
+                            wb.pageInfoBarHeight
                         } else {
                             0.dp
                         },
@@ -7286,7 +7279,7 @@ fun EpubReaderHost(
                     isJumpHistoryVisible = isEpubJumpHistoryVisible,
                     isPageInfoVisible = isPageInfoVisible,
                     pageInfoPosition = prefs.pageInfoPosition,
-                    pageInfoBarHeight = pageInfoBarHeight,
+                    pageInfoBarHeight = wb.pageInfoBarHeight,
                     colors = epubReaderSliderColors,
                     motionPolicy = motionPolicy,
                     modifier = Modifier.align(Alignment.BottomCenter),
@@ -7735,6 +7728,10 @@ internal class WhiteBearReaderHostState(context: android.content.Context) {
     val gestures = com.aryan.reader.whitebear.WhiteBearGestureState.get(context)
     val parallel = com.aryan.reader.whitebear.WhiteBearParallelState.get(context)
     var tabInfoBookId by mutableStateOf<String?>(null)
+    /** The caller's “open the 白い熊 UI page” callback; [openUi] is the stable way to call it. */
+    var onOpenUi: () -> Unit = {}
+    val openUi: () -> Unit = { onOpenUi() }
+    var pageInfoBarHeight by mutableStateOf(0.dp)
     var overlayLabel by mutableStateOf<String?>(null)
     var overlayTick by mutableIntStateOf(0)
     var writingModeBookId: String? = null
@@ -7750,6 +7747,26 @@ internal class WhiteBearReaderHostState(context: android.content.Context) {
  * A top-level function of `prefs` rather than a local of the reader composable:
  * the bar's lambda already sits near the 255-word capture limit.
  */
+/**
+ * Fork: the page info bar's fill — the page itself when the bar is plain, otherwise the page
+ * tinted slightly. Opaque: the bar is chrome, not an overlay; a translucent fill let the
+ * WebView's text show through the bottom stack, unlike the PDF reader's solid bars.
+ */
+private fun pageInfoBarBackground(
+    prefs: EpubReaderReadingPrefsState,
+    pageBackground: Color,
+    isDarkTheme: Boolean
+): Color {
+    if (prefs.pageInfoBarPlain) return pageBackground
+    val overlayAlpha = if (isDarkTheme) 0.08f else 0.06f
+    val overlay = if (isDarkTheme) Color.White else Color.Black
+    return Color(
+        overlay.red * overlayAlpha + pageBackground.red * (1 - overlayAlpha),
+        overlay.green * overlayAlpha + pageBackground.green * (1 - overlayAlpha),
+        overlay.blue * overlayAlpha + pageBackground.blue * (1 - overlayAlpha)
+    )
+}
+
 private fun pageInfoBarTitleMaxLines(prefs: EpubReaderReadingPrefsState): Int =
     if (prefs.pageInfoBarCompact) 1 else com.aryan.reader.shared.ReaderPageInfoTitleMaxLines
 

@@ -3547,6 +3547,7 @@
     <string name="wb_lbl_paper">Paper</string>
     <string name="wb_lbl_canvas">Canvas</string>
     <string name="wb_lbl_e_ink">E-Ink</string>
+    <string name="wb_lbl_newsprint">Newsprint</string>
     <string name="wb_lbl_slate">Slate</string>
     <string name="wb_lbl_smart_dictionary">Smart dictionary</string>
     <string name="wb_lbl_summaries">Summaries</string>
@@ -3623,4 +3624,22 @@
     <string name="wb_tag_default_finished">Finished</string>
     <string name="wb_tag_default_favorites">Favorites</string>
     <string name="wb_tag_default_reference">Reference</string>
+    <!-- 白い熊: upstream 1.0.61 texts that exist only as fallbacks in code -->
+    <string name="audiobooks_listening_to_audiobook">Listening to Audiobook</string>
+    <string name="audiobooks_no_chapters">This audiobook contains no chapters</string>
+    <string name="eink_appearance">Appearance</string>
+    <string name="eink_appearance_ink">Ink</string>
+    <string name="eink_appearance_paper">Paper</string>
+    <string name="eink_display_mode">E-ink display</string>
+    <string name="eink_display_mode_summary">Monochrome palette, borders instead of shadows, and no animation.</string>
+    <string name="eink_fixed_notes">Animations are off, page turns are instant, and text uses full black or white while this is on. Your own theme and reading settings return when you switch it off.</string>
+    <string name="eink_full_refresh">Full refresh</string>
+    <string name="eink_panel_color">Colour</string>
+    <string name="eink_panel_monochrome">Monochrome</string>
+    <string name="eink_panel_summary">Monochrome greys every image and page colour. Choose Colour on a colour e-ink panel to keep them.</string>
+    <string name="eink_panel_type">Panel</string>
+    <string name="eink_refresh_now">Refresh now</string>
+    <string name="eink_refresh_off">Off</string>
+    <string name="eink_refresh_pages">%d pages</string>
+    <string name="eink_refresh_summary">A full refresh clears the grey shadow that builds up as pages turn.</string>
 </resources>

@@ -2,6 +2,56 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
+## Unreleased
+
+### 白い熊 書籍閲覧
+
+Rebased onto Episteme Android v1.0.61 (oss); all 92 commits of ours are kept.
+
+- **The database guard covers upstream's new schema.** Upstream moves the database from schema 40 to 43; our one constant `SCHEMA_VERSION` is 43, so the library is copied aside as `reader_database.v40.bak` before the first migration runs.
+- **The library rescan keeps its single streaming walk** and hands audio files to upstream's new Listen library on the way, instead of collecting them as books.
+- **Pin-point fragment jumps live in upstream's new TOC routine.** Upstream moved table-of-contents navigation into one helper; `window.readerJumpToAnchor` and the chunk lookup on the Kotlin side now sit inside it.
+- **Saving the reading position** uses upstream's cheap lookup of the book id first and falls back to our lookup over the path.
+- **Japanese for everything upstream added:** the 32 new strings, and 17 texts of the e-ink settings and the audiobook player that upstream wrote only in code. The texture upstream renamed to “Newsprint” is 「新聞紙」.
+- The stop-playback entry in upstream's new audiobook player is a pill menu row like the others.
+
+### Upstream Episteme v1.0.61
+
+Upstream's release notes, verbatim:
+
+#### E-ink display mode
+- New device-local e-ink profile with monochrome or color panel and paper/ink polarity.
+- Motion is reduced app-wide, with instant page turns and honest grey color controls.
+
+#### Listen & audiobooks
+- Audiobooks import as one Listen-only book; files and folders are grouped and later imports merge into it.
+- Audiobooks stay out of Home, shelves, counts and recent files.
+- Keep listening while reading, with a compact reader bar and passage stepping for generated narration.
+- Refreshed player visuals and continuous media-overlay playback.
+
+#### EPUB reader
+- Fixed TOC navigation for split spine documents; open tabs now follow chapters.
+- Removed the top page gap and fixed zoomed ink offset and stylus page turns.
+- Auto-scroll gains a help legend, chapter advance defaults and reliable chapter-top jumps.
+- Epub pagination mode rendering updates.
+
+#### Documents & imports
+- DOCX/DOC/ODT imports now get real chapters and a working table of contents from a shared outline.
+- OPDS downloads now follow HTML interstitial pages.
+
+#### PDF & sync
+- Deleted annotations no longer reappear from another device; conflict copies are cleaned up during folder sync.
+- Fixed reader crashes from invalid CSS and PDF heights.
+
+#### Performance & stability
+- Faster cold start with a baseline profile, and cheaper page turns via new database indexes and a separate EPUB progress table.
+- Faster pagination, viewport-sized cover and image caching, and less main-thread work in the library.
+- Low-memory cache releasing and safer cover cache pruning.
+
+#### Other
+- Doubao added to Android translate lookups.
+- Bug fixes and performance upgrades.
+
 ## 1.0.60+017 — 2026-12-10
 
 ### 白い熊 書籍閲覧
