@@ -2,7 +2,7 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
-## Unreleased
+## 1.0.61+000 — 2026-12-10
 
 ### 白い熊 書籍閲覧
 
@@ -14,6 +14,8 @@ Rebased onto Episteme Android v1.0.61 (oss); all 92 commits of ours are kept.
 - **Saving the reading position** uses upstream's cheap lookup of the book id first and falls back to our lookup over the path.
 - **Japanese for everything upstream added:** the 32 new strings, and 17 texts of the e-ink settings and the audiobook player that upstream wrote only in code. The texture upstream renamed to “Newsprint” is 「新聞紙」.
 - The stop-playback entry in upstream's new audiobook player is a pill menu row like the others.
+- **The reader's content lambda is back under the capture limit.** Upstream's additions took it to 256 argument words, one more than a method can take; six words of ours are folded into the reader's state holder and into helpers, which leaves it at 250.
+- `shiroikuma-shosekietsuran_1.0.61+000_arm64-v8a.apk`, signed; version code 660018.
 
 ### Upstream Episteme v1.0.61
 
