@@ -2,6 +2,49 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
+## 1.0.61+009 — 2026-12-11
+
+### 白い熊 書籍閲覧
+
+Library home — the Author and Tag filters:
+
+- **The Tag menu has a search box at the top** (“Search tags…”, 「タグを検索…」), filtering as you type, like the Author menu.
+- **The two filters compound.** With a tag chosen, the Author menu lists only the authors of that tag's books; with an author chosen, the Tag menu lists only that author's tags.
+- **A tag that no book carries is not offered** in the Tag menu.
+- **A set filter is visible at a glance:** the Author or Tag pill takes the thick frame and bold text while its filter is set, and the clear-filters icon turns red.
+- The Tag pill shows a seeded tag under its Japanese name once it is selected, as the menu already did.
+
+Tags:
+
+- **No more duplicate tags.** The library backfill and the metadata worker both create tags from a book's embedded subjects; they could each create the same name at the same moment. They now share one lock.
+- **Existing duplicates are merged on start.** Tags with the same name (compared without case) are folded into one — a seeded tag if there is one, otherwise the one with the most books, otherwise the oldest — and the others hand it their books before they are deleted.
+
+File information:
+
+- **The page shows all its cards again.** The wrapper that makes the page's text selectable stacked the cards on top of each other, so that only the last one and the tails of the others were visible. They now sit one under another and the page scrolls as a whole.
+- **Order: title, Tags, Summary, Metadata, File.**
+- **The Tags card is one line:** the heading, the tags, and the “Add / Edit” pill; the “Library tags” line is gone.
+- **Tags are labels, not pills:** small square-cornered boxes with a thin dim frame — no red fill, no dot — here, in the library list rows and in the reader's file information.
+- **The summary shows its beginning,** up to about eight lines, and the “…more” pill appears only when the text really is taller than that. The pill's frame no longer cuts into its first letter.
+- The cover menu loses its “Tags” row — tags are set in File info — and the “File info” icon is blue.
+
+EPUB chapter titles:
+
+- **A file without a title takes the title of the section it belongs to.** A file with no table-of-contents entry and no heading of its own used to be called “Chapter N”, N being its position among the book's files — “Chapter 16” on a page headed “CHAPTER 5”. It now carries the title of the nearest earlier table-of-contents entry.
+- **A book with an empty table of contents gets it from its own contents page.** Where the machine-readable table of contents names fewer than a quarter of the book's files (a single “Start” entry, typically), the links of the book's own contents page are used instead — the page the book's metadata marks as its contents, or the early page that links to the most files. The reader's footer shows the real chapter title and the contents drawer lists every chapter.
+- EPUBs opened with an earlier build are parsed again once, on their next opening.
+
+Drawer, About, Help:
+
+- **“白い熊 書籍閲覧 UI” is the first row of the drawer,** above Settings.
+- **Nothing leads to upstream's pages any more:** the “Support the Project” row, the drawer's footer with privacy policy, terms and licences, the same three rows in About, and the e-mail card in Help & Feedback are gone. The GitHub rows, which open this fork, stay.
+
+- `shiroikuma-shosekietsuran_1.0.61+009_arm64-v8a.apk`, signed; version code 660027. Builds +002 to +008 were steps towards it and are not released.
+
+### Upstream Episteme v1.0.61
+
+Nothing new: the base is the same as in 1.0.61+000.
+
 ## 1.0.61+001 — 2026-12-11
 
 ### 白い熊 書籍閲覧
