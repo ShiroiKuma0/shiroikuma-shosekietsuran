@@ -124,6 +124,8 @@ fun SharedAndroidAboutDialog(
     onTermsClick: () -> Unit,
     onLicensesClick: () -> Unit,
     githubIcon: @Composable () -> Unit,
+    // 白い熊: the privacy, terms and licences rows open upstream's pages; the fork hides them.
+    showLegal: Boolean = true,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -153,6 +155,7 @@ fun SharedAndroidAboutDialog(
                     )
                     Spacer(Modifier.height(10.dp))
                 }
+                if (showLegal) {
                 SharedAndroidAboutInfoRow(
                     icon = {
                         Icon(Icons.Default.Policy, contentDescription = null, modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
@@ -179,6 +182,7 @@ fun SharedAndroidAboutDialog(
                     subtitle = strings.licensesDescription,
                     onClick = onLicensesClick,
                 )
+                }
             }
         },
         confirmButton = {
@@ -234,6 +238,8 @@ fun SharedAndroidUtilityLinkScreen(
     heroIcon: @Composable () -> Unit,
     firstIcon: @Composable () -> Unit,
     secondIcon: @Composable () -> Unit,
+    // 白い熊: the second card is upstream's e-mail address; the fork hides it.
+    showSecond: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -276,6 +282,7 @@ fun SharedAndroidUtilityLinkScreen(
                 icon = firstIcon,
                 onClick = onFirstClick,
             )
+            if (showSecond) {
             Spacer(Modifier.height(16.dp))
             SharedAndroidUtilityOptionCard(
                 title = strings.secondTitle,
@@ -284,6 +291,7 @@ fun SharedAndroidUtilityLinkScreen(
                 icon = secondIcon,
                 onClick = onSecondClick,
             )
+            }
             Spacer(Modifier.weight(1f))
         }
     }

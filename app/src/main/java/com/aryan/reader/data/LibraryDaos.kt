@@ -92,6 +92,14 @@ interface TagDao {
     @Query("DELETE FROM tags WHERE id = :tagId")
     suspend fun deleteTag(tagId: String)
 
+    /** 白い熊 UI: how many books carry the tag (choosing which of two same-named tags stays). */
+    @Query("SELECT COUNT(*) FROM book_tag_cross_ref WHERE tagId = :tagId")
+    suspend fun countBooksForTag(tagId: String): Int
+
+    /** 白い熊 UI: hands a tag's books to another tag; a book that has both keeps its one row. */
+    @Query("UPDATE OR IGNORE book_tag_cross_ref SET tagId = :toTagId WHERE tagId = :fromTagId")
+    suspend fun moveBooksToTag(fromTagId: String, toTagId: String)
+
     @Query("DELETE FROM book_tag_cross_ref")
     suspend fun clearAllBookTagCrossRefs()
 

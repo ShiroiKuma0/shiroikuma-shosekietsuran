@@ -255,11 +255,8 @@ internal fun WhiteBearBookCoverMenu(
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.wb_lib_menu_info)) },
                 leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
-                onClick = { open = false; actions.onInfo(item) }, opens = true)
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.wb_lib_menu_tags)) },
-                leadingIcon = { Icon(painterResource(id = R.drawable.tag), contentDescription = null) },
-                onClick = { open = false; actions.onTags(item) }, role = MenuRole.Mark, opens = true)
+                // Tags are set inside File info, so the menu has no row of its own for them.
+                onClick = { open = false; actions.onInfo(item) }, role = MenuRole.Mark, opens = true)
             if (item.canExportOriginalFile()) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.wb_lib_menu_share)) },

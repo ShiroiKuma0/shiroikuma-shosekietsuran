@@ -835,6 +835,7 @@ fun AboutDialog(onDismiss: () -> Unit) {
             closeAction = stringResource(R.string.action_close),
         ),
         showGitHub = isOss,
+        showLegal = false,
         onDismiss = onDismiss,
         onGitHubClick = { uriHandler.openUri("https://github.com/ShiroiKuma0/shiroikuma-shosekietsuran") },
         onPrivacyClick = { uriHandler.openUri(PRIVACY_POLICY_URL) },
@@ -971,33 +972,21 @@ fun BookTagChipsRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         tags.forEach { tag ->
-            val tagColor = tag.displayColor()
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = tagColor.copy(alpha = 0.14f),
-                contentColor = tagColor
-            ) {
-                Row(
-                    modifier = Modifier.padding(
-                        horizontal = if (compact) 8.dp else 10.dp,
-                        vertical = if (compact) 4.dp else 6.dp
-                    ),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(if (compact) 6.dp else 8.dp)
-                            .background(tagColor, androidx.compose.foundation.shape.CircleShape)
+            // 白い熊 UI: a tag here is a label, not something to press — so it is not a pill:
+            // a small square-cornered box with a thin dim frame, like the cards around it.
+            Text(
+                text = com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name),
+                color = MaterialTheme.colorScheme.primary,
+                style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                modifier = Modifier
+                    .border(
+                        1.dp,
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+                        RoundedCornerShape(4.dp)
                     )
-                    Text(
-                        text = com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name),
-                        style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1
-                    )
-                }
-            }
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+            )
         }
     }
 }

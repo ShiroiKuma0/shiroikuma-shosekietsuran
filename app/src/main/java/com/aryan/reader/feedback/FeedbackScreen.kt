@@ -93,6 +93,7 @@ fun FeedbackScreen(
         onNavigateBack = onNavigateBack,
         onFirstClick = { uriHandler.openUri("https://github.com/ShiroiKuma0/shiroikuma-shosekietsuran/issues") },
         onSecondClick = { launchEmailFeedback(context) },
+        showSecond = false,
         heroIcon = {
             Icon(
                 Icons.Outlined.Feedback,

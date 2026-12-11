@@ -429,6 +429,25 @@ private fun WhiteBearLayoutMenuSlider(
     }
 }
 
+/** The Author / Tag pill: thick frame and bold text while its filter is set, thin otherwise. */
+@Composable
+private fun WhiteBearFilterPill(
+    selected: Boolean,
+    onClick: () -> Unit,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit
+) {
+    if (selected) {
+        Button(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = androidx.compose.material3.ButtonDefaults.TextButtonContentPadding,
+            content = content
+        )
+    } else {
+        TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth(), content = content)
+    }
+}
+
 /** Author / Tag pull-down filters with a clear-filters icon on the left. */
 @Composable
 private fun WhiteBearLibraryFilterRow(
@@ -444,8 +463,19 @@ private fun WhiteBearLibraryFilterRow(
     var tagMenuOpen by remember { mutableStateOf(false) }
     var authorQuery by remember { mutableStateOf("") }
     var authorSortByLastName by rememberSaveable { mutableStateOf(false) }
+    var tagQuery by remember { mutableStateOf("") }
     val filtersActive = selectedAuthor != null || selectedTagId != null
     val sortedTags = remember(allTags) { allTags.sortedBy { com.aryan.reader.shared.ui.whitebear.wbTagName(it.id, it.name).lowercase() } }
+    val visibleTags = remember(sortedTags, tagQuery) {
+        if (tagQuery.isBlank()) {
+            sortedTags
+        } else {
+            sortedTags.filter {
+                com.aryan.reader.shared.ui.whitebear.wbTagName(it.id, it.name)
+                    .contains(tagQuery.trim(), ignoreCase = true)
+            }
+        }
+    }
     val visibleAuthors = remember(authors, authorQuery, authorSortByLastName) {
         val filtered = if (authorQuery.isBlank()) {
             authors
@@ -469,12 +499,12 @@ private fun WhiteBearLibraryFilterRow(
             Icon(
                 painterResource(id = R.drawable.wb_filter_off),
                 contentDescription = stringResource(R.string.wb_lib_show_all),
-                tint = if (filtersActive) MaterialTheme.colorScheme.primary
+                tint = if (filtersActive) androidx.compose.ui.graphics.Color(0xFFFF0000)
                 else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
             )
         }
         Box(modifier = Modifier.weight(1f)) {
-            TextButton(onClick = { authorMenuOpen = true }, modifier = Modifier.fillMaxWidth()) {
+            WhiteBearFilterPill(selected = selectedAuthor != null, onClick = { authorMenuOpen = true }) {
                 Text(
                     selectedAuthor ?: stringResource(R.string.wb_lib_author),
                     maxLines = 1,
@@ -526,9 +556,11 @@ private fun WhiteBearLibraryFilterRow(
             }
         }
         Box(modifier = Modifier.weight(1f)) {
-            TextButton(onClick = { tagMenuOpen = true }, modifier = Modifier.fillMaxWidth()) {
+            WhiteBearFilterPill(selected = selectedTagId != null, onClick = { tagMenuOpen = true }) {
                 Text(
-                    sortedTags.firstOrNull { it.id == selectedTagId }?.name ?: stringResource(R.string.wb_lib_tag),
+                    sortedTags.firstOrNull { it.id == selectedTagId }
+                        ?.let { com.aryan.reader.shared.ui.whitebear.wbTagName(it.id, it.name) }
+                        ?: stringResource(R.string.wb_lib_tag),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
@@ -536,7 +568,18 @@ private fun WhiteBearLibraryFilterRow(
                 Icon(Icons.Default.ArrowDropDown, contentDescription = null)
             }
             DropdownMenu(expanded = tagMenuOpen, onDismissRequest = { tagMenuOpen = false }) {
-                sortedTags.forEach { tag ->
+                // 白い熊 UI: search-as-you-type, as in the author menu.
+                androidx.compose.material3.OutlinedTextField(
+                    value = tagQuery,
+                    onValueChange = { tagQuery = it },
+                    placeholder = { Text(stringResource(R.string.wb_lib_search_tags)) },
+                    singleLine = true,
+                    modifier = Modifier
+                        .width(300.dp)
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                )
+                HorizontalDivider()
+                visibleTags.forEach { tag ->
                     DropdownMenuItem(
                         text = { Text(com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         trailingIcon = if (tag.id == selectedTagId) {
@@ -545,6 +588,7 @@ private fun WhiteBearLibraryFilterRow(
                         onClick = {
                             onTagSelected(if (tag.id == selectedTagId) null else tag.id)
                             tagMenuOpen = false
+                            tagQuery = ""
                         }
                     )
                 }
@@ -838,8 +882,22 @@ internal fun WhiteBearLibraryHome(
     var showLayoutMenu by remember { mutableStateOf(false) }
     var authorFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var tagFilterId by rememberSaveable { mutableStateOf<String?>(null) }
-    val authors = remember(authorSource) {
-        authorSource.mapNotNull { it.filterAuthor() }.distinct().sortedBy { it.lowercase() }
+    // The two filters compound: with a tag chosen the author menu lists only the authors of
+    // that tag's books, and with an author chosen the tag menu lists only that author's tags.
+    // A tag no book carries is not offered at all.
+    val authors = remember(authorSource, tagFilterId) {
+        authorSource
+            .filter { item -> tagFilterId == null || item.tags.any { it.id == tagFilterId } }
+            .mapNotNull { it.filterAuthor() }.distinct().sortedBy { it.lowercase() }
+    }
+    val menuTags = remember(authorSource, allTags, authorFilter, tagFilterId) {
+        val carried = HashSet<String>()
+        authorSource.forEach { item ->
+            if (authorFilter == null || item.filterAuthor() == authorFilter) {
+                item.tags.forEach { carried.add(it.id) }
+            }
+        }
+        allTags.filter { it.id in carried || it.id == tagFilterId }
     }
     // Tapping an author under a cover filters to that author, tapping it again clears the
     // filter. Off while books are being selected, so the tap toggles the selection instead.
@@ -987,7 +1045,7 @@ internal fun WhiteBearLibraryHome(
         }
         WhiteBearLibraryFilterRow(
             authors = authors,
-            allTags = allTags,
+            allTags = menuTags,
             selectedAuthor = authorFilter,
             selectedTagId = tagFilterId,
             onAuthorSelected = { authorFilter = it },
