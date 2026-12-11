@@ -2012,6 +2012,10 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
     private fun backfillEmbeddedSubjectTags() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                // Same-named tags left by earlier builds are folded into one on every start.
+                runCatching { recentFilesRepository.mergeDuplicateTags() }
+                    .onSuccess { if (it > 0) Timber.tag("WhiteBearTags").i("Merged $it duplicate tag(s)") }
+                    .onFailure { Timber.tag("WhiteBearTags").e(it, "Merging duplicate tags failed") }
                 val tagPrefs = appContext.getSharedPreferences("whitebear_tags_prefs", Context.MODE_PRIVATE)
                 val processed = (tagPrefs.getStringSet("wb_subject_tagged_books", emptySet()) ?: emptySet())
                     .toMutableSet()

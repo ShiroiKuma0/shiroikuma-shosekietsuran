@@ -737,7 +737,10 @@ data class MobileEpubManifestItem(
 // document was split used to keep the original path and find no chapter, so its tap did nothing)
 // and the first section now keeps the document opening. Books extracted by 6 keep the orphaned
 // rows and the dropped opening until they are re-extracted, so re-extract them once.
-const val MOBILE_EPUB_EXTRACTION_CACHE_VERSION = 7
+// 白い熊: + 1000 for each fork-side change to what the parser produces (chapter titles inherited
+// from the table of contents; the contents page standing in for a poor NCX), so books cached
+// by an older build are parsed again.
+const val MOBILE_EPUB_EXTRACTION_CACHE_VERSION = 7 + 2000
 
 @Serializable
 data class MobileEpubExtractionCacheManifest(

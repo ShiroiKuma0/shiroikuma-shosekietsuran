@@ -480,7 +480,7 @@
     <!-- Feedback -->
     <string name="get_in_touch">Get in Touch</string>
     <!-- Feedback screen intro sentence; invites bugs, feature requests, and general contact via GitHub or email. -->
-    <string name="feedback_desc">Found a bug, have a feature request, or just want to say hi? Let us know on GitHub or email us.</string>
+    <string name="feedback_desc">Found a bug or have a feature request? Let us know on GitHub.</string>
     <string name="github_issues">GitHub Issues</string>
     <string name="github_issues_desc">Report bugs, request features, and track development progress.</string>
     <string name="email_support">Email Support</string>
@@ -2961,6 +2961,7 @@
     <string name="wb_lib_show_all">Show all</string>
     <string name="wb_lib_author">Author</string>
     <string name="wb_lib_search_authors">Search authors…</string>
+    <string name="wb_lib_search_tags">Search tags…</string>
     <string name="wb_lib_first_name">First name</string>
     <string name="wb_lib_last_name">Last name</string>
     <string name="wb_lib_tag">Tag</string>

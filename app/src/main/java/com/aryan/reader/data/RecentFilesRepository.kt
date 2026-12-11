@@ -103,6 +103,13 @@ private const val COVER_CACHE_ORPHAN_GRACE_MILLIS = 60L * 60L * 1000L
 
 /** Bounded `IN (...)` batches: SQLite caps bound parameters, and the backlog is usually tiny. */
 private const val COVER_CACHE_PATH_QUERY_BATCH = 500
+/**
+ * 白い熊 UI: one lock for every writer of subject tags in the process. The library backfill and
+ * the metadata worker both create tags by name; unserialized, each could miss the other's
+ * fresh tag and create a second one with the same name.
+ */
+private val subjectTagMutex = kotlinx.coroutines.sync.Mutex()
+
 private val EMBEDDED_COVER_EXTENSIONS = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp")
 
 class RecentFilesRepository(
@@ -186,6 +193,8 @@ class RecentFilesRepository(
             .distinctBy { it.lowercase() }
         if (cleaned.isEmpty()) return@withContext
 
+        subjectTagMutex.lock()
+        try {
         val tagDao = database.tagDao()
         val existingByName = tagDao.getAllTagsList()
             .associateBy { it.name.lowercase() }
@@ -206,6 +215,47 @@ class RecentFilesRepository(
                 existingByName[key] = created
             }
             tagDao.insertBookTagCrossRefs(listOf(BookTagCrossRef(bookId, tag.id)))
+        }
+        } finally {
+            subjectTagMutex.unlock()
+        }
+    }
+
+    /**
+     * 白い熊 UI: merges tags that carry the same name (compared without case) into one and
+     * returns how many rows went. The tag that stays is a seeded one if there is one, else the
+     * one with the most books, else the oldest; the others hand it their books and are deleted.
+     */
+    suspend fun mergeDuplicateTags(): Int = withContext(Dispatchers.IO) {
+        subjectTagMutex.lock()
+        try {
+            val tagDao = database.tagDao()
+            database.withTransaction {
+                var removed = 0
+                tagDao.getAllTagsList()
+                    .groupBy { it.name.trim().lowercase() }
+                    .values
+                    .filter { it.size > 1 }
+                    .forEach { group ->
+                        val bookCounts = group.associate { it.id to tagDao.countBooksForTag(it.id) }
+                        val keeper = group.sortedWith(
+                            compareByDescending<TagEntity> { it.id.startsWith("default_") }
+                                .thenByDescending { bookCounts[it.id] ?: 0 }
+                                .thenBy { it.createdAt }
+                                .thenBy { it.id }
+                        ).first()
+                        group.forEach { duplicate ->
+                            if (duplicate.id != keeper.id) {
+                                tagDao.moveBooksToTag(duplicate.id, keeper.id)
+                                tagDao.deleteTag(duplicate.id)
+                                removed++
+                            }
+                        }
+                    }
+                removed
+            }
+        } finally {
+            subjectTagMutex.unlock()
         }
     }
 

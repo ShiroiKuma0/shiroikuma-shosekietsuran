@@ -212,7 +212,7 @@
     <string name="dialog_delete_font">フォントを削除しますか？</string>
     <string name="dialog_delete_font_desc">「%1$s」を削除してもよろしいですか？同期がオンの場合、すべてのデバイスから削除されます。</string>
     <string name="get_in_touch">お問い合わせ</string>
-    <string name="feedback_desc">バグを見つけた、機能をリクエストしたい、または一言伝えたい場合は、GitHubまたはメールでお知らせください。</string>
+    <string name="feedback_desc">バグの報告や機能の要望は、GitHubでお知らせください。</string>
     <string name="github_issues">GitHub Issues</string>
     <string name="github_issues_desc">バグを報告し、機能をリクエストし、開発状況を追跡します。</string>
     <string name="email_support">メールサポート</string>
@@ -2231,6 +2231,7 @@
     <string name="wb_lib_show_all">すべて表示</string>
     <string name="wb_lib_author">著者</string>
     <string name="wb_lib_search_authors">著者を検索…</string>
+    <string name="wb_lib_search_tags">タグを検索…</string>
     <string name="wb_lib_first_name">名</string>
     <string name="wb_lib_last_name">姓</string>
     <string name="wb_lib_tag">タグ</string>

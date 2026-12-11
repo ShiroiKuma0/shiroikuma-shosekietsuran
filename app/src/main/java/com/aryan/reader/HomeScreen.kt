@@ -230,13 +230,8 @@ internal fun AppDrawerContent(
                     )
                 }
             },
-            footer = {
-                SharedDrawerLegalLinks(
-                    onPrivacyPolicyClick = { uriHandler.openUri(PRIVACY_POLICY_URL) },
-                    onTermsClick = { uriHandler.openUri(TERMS_URL) },
-                    onLicensesClick = { uriHandler.openUri(LICENSES_URL) },
-                )
-            },
+            // 白い熊: no footer — its privacy, terms and licences links open upstream's pages.
+            footer = null,
         ) {
             if (!isOss) {
                 item { SharedDrawerSectionLabel(stringResource(R.string.account_title)) }
@@ -346,6 +341,14 @@ internal fun AppDrawerContent(
             // Settings, fonts, AI and theme are all app-level: "Appearance" would be a stretch for
             // Settings, and this drawer carries no reader appearance rows of its own.
             item { SharedDrawerSectionLabel(readerString("drawer_section_app", "App")) }
+            // 白い熊: our own UI page comes first, above Settings.
+            item {
+                SharedDrawerItem(
+                    icon = { Icon(Icons.Default.Palette, contentDescription = null) },
+                    label = stringResource(R.string.wb_ui_007),
+                    onClick = { navController.navigateIfReady(AppDestinations.WHITE_BEAR_UI_SCREEN_ROUTE) },
+                )
+            }
             onAppThemeClick?.let { onTheme ->
                 item {
                     SharedDrawerItem(
@@ -392,15 +395,7 @@ internal fun AppDrawerContent(
                     )
                 }
             }
-            if (isOss || showSupportProject) {
-                item {
-                    SharedDrawerItem(
-                        icon = { Icon(Icons.Outlined.FavoriteBorder, contentDescription = null) },
-                        label = stringResource(R.string.drawer_support_project),
-                        onClick = { navController.navigateIfReady(SharedMobileAppDestination.SUPPORT_PROJECT) },
-                    )
-                }
-            }
+            // 白い熊: no “Support the Project” row — it leads to upstream's sponsor pages.
             item {
                 SharedDrawerItem(
                     role = com.aryan.reader.shared.ui.whitebear.MenuRole.Mark,

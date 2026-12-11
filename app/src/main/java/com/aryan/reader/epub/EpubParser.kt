@@ -580,6 +580,36 @@ class EpubParser(private val context: Context) {
             emptyList()
         }
 
+        // 白い熊: an NCX with next to nothing in it (one “Start” entry) is replaced by the links
+        // of the book's own contents page, for chapter titles and for the contents drawer.
+        val wbContentsPageToc = if (shouldUseToc) {
+            fun wbRead(path: String): ByteArray? = filesContentMap[path]?.data?.takeIf { it.isNotEmpty() }
+                ?: File(extractionRoot, path).takeIf { it.isFile }?.readBytes()
+            runCatching {
+                whiteBearContentsPageToc(
+                    spinePaths = mobileEpubSpineItemIds(
+                        document.spine.selectChildTagsByLocalName("itemref")
+                            .map { it.getAttributeValue("idref") }
+                            .toList()
+                    ).mapNotNull { manifestItems[it]?.absPath },
+                    ncxDocumentCount = ncxMetadataMap.size,
+                    guideTocPath = whiteBearGuideTocPath(wbRead(opfRelativePath), opfRelativePath),
+                    readDocument = ::wbRead
+                )
+            }.onFailure { Timber.w(it, "Reading the contents page as a table of contents failed") }.getOrNull()
+        } else {
+            null
+        }
+        if (wbContentsPageToc != null) {
+            Timber.d("NCX names ${ncxMetadataMap.size} document(s); using ${wbContentsPageToc.size} contents-page links instead.")
+            ncxMetadataMap.clear()
+            wbContentsPageToc.forEach { entry ->
+                if (entry.absolutePath !in ncxMetadataMap) {
+                    ncxMetadataMap[entry.absolutePath] = NcxMetadata(title = entry.label, depth = 0)
+                }
+            }
+        }
+
         val chaptersFromSpine = if (parseContent) {
             parseUsingSpine(document.spine, manifestItems, filesContentMap, ncxMetadataMap, extractionRoot)
         } else {
@@ -604,7 +634,7 @@ class EpubParser(private val context: Context) {
 
         val logicalBookContent = materializeTocSections(
             spineChapters = chaptersFromSpine,
-            tableOfContents = tableOfContents,
+            tableOfContents = wbContentsPageToc ?: tableOfContents,
             extractionRoot = extractionRoot
         )
 
@@ -960,11 +990,16 @@ class EpubParser(private val context: Context) {
 
         val tempChapters = deferredChapters.toList().awaitAll().filterNotNull()
 
+        // 白い熊: a file with no table-of-contents entry and no heading of its own belongs to
+        // the entry before it, and is titled as that one — not “Chapter <file position>”.
+        var lastTocTitle: String? = null
         return@withContext tempChapters.map { tempChapter ->
+            val ownTitle = tempChapter.title?.takeIf { it.isNotBlank() }
+            if (ownTitle != null && tempChapter.isInToc && ncxMetadataMap.isNotEmpty()) lastTocTitle = ownTitle
             EpubChapter(
                 chapterId = generateId(),
                 absPath = tempChapter.url,
-                title = resolveMobileEpubSpineChapterTitle(tempChapter.title, tempChapter.chapterIndex - 1),
+                title = resolveMobileEpubSpineChapterTitle(ownTitle ?: lastTocTitle, tempChapter.chapterIndex - 1),
                 htmlFilePath = tempChapter.htmlFilePath,
                 plainTextContent = tempChapter.plainTextContent,
                 htmlContent = tempChapter.htmlContent,

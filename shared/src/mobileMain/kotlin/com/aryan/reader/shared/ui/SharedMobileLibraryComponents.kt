@@ -735,34 +735,25 @@ internal fun SharedMobileBookTagChipsRow(
     if (tags.isEmpty()) return
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         tags.forEach { tag ->
-            val tagColor = tag.color?.let(::Color) ?: SharedTagColorFallback
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = tagColor.copy(alpha = 0.14f),
-                contentColor = tagColor,
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .background(tagColor, CircleShape)
+            // 白い熊 UI: a tag here is a label, not something to press — so it is not a pill:
+            // a small square-cornered box with a thin dim frame, like the cards around it.
+            Text(
+                text = com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                modifier = Modifier
+                    .border(
+                        1.dp,
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+                        RoundedCornerShape(4.dp)
                     )
-                    Text(
-                        text = com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                    )
-                }
-            }
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+            )
         }
     }
 }
