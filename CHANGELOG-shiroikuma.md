@@ -2,6 +2,17 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
+## 1.0.61+001 — 2026-12-11
+
+### 白い熊 書籍閲覧
+
+- **The brightness swipe slides in single percents.** A vertical swipe on the left third used to jump 8 % for every 48 dp of finger travel — far too coarse at night, when one percent is already a visible difference. It now moves 1 % for every 8 dp, continuously, from 1 % to 100 %, with the live readout following each percent. The same in the companion panes of parallel reading. The right-third font-size swipe keeps its step.
+- `shiroikuma-shosekietsuran_1.0.61+001_arm64-v8a.apk`, signed; version code 660019.
+
+### Upstream Episteme v1.0.61
+
+Nothing new: the base is the same as in 1.0.61+000.
+
 ## 1.0.61+000 — 2026-12-10
 
 ### 白い熊 書籍閲覧
