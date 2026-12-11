@@ -5258,7 +5258,7 @@ fun EpubReaderHost(
             }
             fun whiteBearStepBrightness(dir: Int) {
                 val base = readerBrightnessSettings.safeCustomBrightness
-                val stepped = com.aryan.reader.stepReaderBrightness(base, dir * 8)
+                val stepped = com.aryan.reader.stepReaderBrightness(base, dir)
                 updateReaderBrightness(
                     readerBrightnessSettings.copy(useSystemBrightness = false, customBrightness = stepped)
                 )
@@ -5404,7 +5404,9 @@ fun EpubReaderHost(
                     whiteBearTapTurn, whiteBearRightSwipeFont, whiteBearLeftSwipeBrightness,
                     whiteBearParallelOn, whiteBearScreenWidthPx
                 ) {
-                    val stepPx = 48.dp.toPx()
+                    val fontStepPx = 48.dp.toPx()
+                    // Brightness moves one percent per step: at night a single percent is visible.
+                    val brightnessStepPx = 8.dp.toPx()
                     val flipThresholdPx = 56.dp.toPx()
                     val slop = viewConfiguration.touchSlop
                     awaitEachGesture {
@@ -5520,6 +5522,7 @@ fun EpubReaderHost(
                                 change.consume()
                                 accumulated += change.position.y - lastY
                                 lastY = change.position.y
+                                val stepPx = if (zone == 1) fontStepPx else brightnessStepPx
                                 while (accumulated <= -stepPx) {
                                     accumulated += stepPx
                                     if (zone == 1) whiteBearStepFont(1) else whiteBearStepBrightness(1)
