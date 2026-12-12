@@ -2,6 +2,17 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
+## 1.0.61+010 — 2026-12-12
+
+### 白い熊 書籍閲覧
+
+- **A footnote number no longer pushes its line down.** In the scrolling reader, a line that carries a raised footnote number (“<sup>12</sup>”) gained a gap above it, as if it had a top padding — the more visible the tighter the line height. The raised number, and the link inside it, carried the full line height on its shifted baseline and so stuck out of the line. Raised and lowered runs (`<sup>`, `<sub>`) now have no line height of their own: the number is drawn in the space the line already has, and every line of a paragraph keeps the same distance. In horizontal and vertical writing.
+- `shiroikuma-shosekietsuran_1.0.61+010_arm64-v8a.apk`, signed; version code 660028.
+
+### Upstream Episteme v1.0.61
+
+Nothing new: the base is the same as in 1.0.61+000.
+
 ## 1.0.61+009 — 2026-12-11
 
 ### 白い熊 書籍閲覧
