@@ -2036,6 +2036,21 @@
             `;
         }
 
+        // 白い熊 UI: a raised or lowered run (a footnote number) must not make its line
+        // taller. A <sup> — and the link inside it — otherwise carries the full line
+        // height on a shifted baseline, so its box pokes out of the line box and the
+        // line gains a gap above it, most visibly at tight line heights. With no line
+        // height of its own the run still draws in the space the line already has.
+        // Always on, and after the rule above (and with the ID-prefixed selectors, for
+        // the vertical-writing pitch rule) so that it wins.
+        lineHeightCss += `
+            sup, sub, sup *, sub *,
+            #content-container sup, #content-container sub,
+            #content-container sup *, #content-container sub * {
+                line-height: 0 !important;
+            }
+        `;
+
         var typographyDeclarations = [];
         if (newFontWeight > 0) {
             typographyDeclarations.push(`font-weight: ${newFontWeight} !important;`);
