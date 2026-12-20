@@ -2,6 +2,31 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
+## 1.0.61+011 — 2026-12-20
+
+### 白い熊 書籍閲覧
+
+The filter look of the black-yellow theme — one head for every list that is narrowed:
+
+- **Library home.** The four stacked rows (sort pill and icons, state chips, Author and Tag pull-downs, and the filter sheet with its “Apply” button) are replaced by one head, about half as tall:
+  - **The search field** is framed and shows the count, “found / all”, a small ✕ beside it that clears every filter while one is on, and a ⋮ with the screen's other actions: list or grid layout and its three sliders, “Rescan for new books”, “Annotations” and the UI page.
+  - **A share bar** of the three reading states — unread, reading, finished — each segment as wide as its share. A tap on a segment chooses that state, a tap on the chosen one goes back to all; held, it shows the state's name and count.
+  - **The filter row** shows only what is on, as tokens with a ✕ — or, when nothing is on, the pinned filters “Author” and “Tag” as thin chips — and the fold button with the number of things that are on.
+  - **The fold-under** opens in place, as the first item of the list: “State” with counts, “File type”, “Source”, “By” (Author and Tag, each opening a list with search-as-you-type inside the fold-under) and “Sort by”. “All” / “Less” switches between one line per group and every chip in view; “Clear” switches everything off. It stays open until it is folded, also after the app was closed.
+  - Filtering is live: there is no “Apply”. The Author and Tag filters still compound.
+  - A read status or tags chosen in the old filter sheet are carried over once: the status into the state, the first tag into the Tag filter.
+- **“Listen”.** The same head in place of the source switcher, the search field, the item count, the sort menu and the status chips: search field with the count, a share bar of not started / in progress / completed, tokens, and a fold-under with “State”, “Source” (All, Audiobooks, TTS) and “Sort by”.
+- **Annotation library.** The search field with the count, and “Group by” (Book, Tag, Color) as a line of the fold-under; a grouping other than by book is a token.
+- **Dragging.** A chip held and carried moves within its group; a group line moves by its heading; carried up into the row a filter is pinned, carried back down it is unpinned. Held and let go, a chip says what it does. Order and pins are kept per screen and travel in the UI page's export.
+- **UI page:** a section “Filters” with thirteen colour roles (the frames, the count, the badge, the three states, file type, source, author, tag, sort order) and eight measures as sliders (frames, glow, bar heights, dimming, badge, chip height); “Reset filter order” in Maintenance.
+- A chosen chip has a thick frame in its colour, bold text and a soft glow — never a fill.
+- English and Japanese for every new text.
+- `shiroikuma-shosekietsuran_1.0.61+011_arm64-v8a.apk`, signed; version code 660029.
+
+### Upstream Episteme v1.0.61
+
+Nothing new: the base is the same as in 1.0.61+000.
+
 ## 1.0.61+010 — 2026-12-12
 
 ### 白い熊 書籍閲覧

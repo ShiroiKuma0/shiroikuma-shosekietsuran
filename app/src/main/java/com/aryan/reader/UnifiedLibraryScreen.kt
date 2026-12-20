@@ -945,6 +945,10 @@ fun UnifiedLibraryScreen(
                     whiteBearAuthorSource = uiState.rawLibraryFiles,
                     whiteBearTags = uiState.allTags,
                     whiteBearRefreshing = uiState.isRefreshing,
+                    whiteBearFilters = uiState.libraryFilters,
+                    whiteBearFolders = uiState.syncedFolders,
+                    onWhiteBearFilters = viewModel::updateLibraryFilters,
+                    onWhiteBearSortOrder = viewModel::setSortOrder,
                 )
                 UnifiedLibrarySection.AUDIOBOOKS -> AudiobooksLibrarySection(
                     modifier = Modifier.padding(padding),

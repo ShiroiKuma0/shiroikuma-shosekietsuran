@@ -320,6 +320,12 @@ fun SharedMobileAudiobooksSection(
      * [onPlayTtsPlayer]: card taps open, play buttons start.
      */
     onPlayAudiobook: (SharedAudiobook) -> Unit = onOpenPlayer,
+    /**
+     * shiroikuma fork: draws the head (search, source, status, sort) in place of upstream's;
+     * null keeps upstream's. [whiteBearListTop] is drawn as the first item of the list.
+     */
+    whiteBearHead: (@Composable (SharedListenHeadModel) -> Unit)? = null,
+    whiteBearListTop: (@Composable (SharedListenHeadModel) -> Unit)? = null,
 ) {
     var source by remember { mutableStateOf(ListenSource.ALL) }
     var status by remember { mutableStateOf(SharedAudiobookStatus.ALL) }
@@ -392,7 +398,51 @@ fun SharedMobileAudiobooksSection(
         if (continueEntry == null) visibleEntries else visibleEntries.filterNot { it.id == continueEntry.id }
     }
 
+    // shiroikuma fork: what the fork's own head needs — the choices, their labels and counts.
+    val whiteBearCounts = remember(audiobooks, ttsItems, source, query) {
+        SharedAudiobookStatus.entries.associateWith { option ->
+            val audio = if (source == ListenSource.TTS) 0 else {
+                val ids = filterSharedAudiobooks(audiobooks.map { it.toSharedAudiobookLibraryItem() }, option)
+                    .mapTo(mutableSetOf()) { it.id }
+                audiobooks.count { it.bookId in ids && it.matchesSharedAudiobookQuery(query) }
+            }
+            val tts = if (source == ListenSource.AUDIOBOOKS) 0 else {
+                val ids = filterSharedAudiobooks(ttsItems.map { it.toSharedAudiobookLibraryItem() }, option)
+                    .mapTo(mutableSetOf()) { it.id }
+                ttsItems.count { item ->
+                    item.book.id in ids &&
+                        (item.title.contains(query, ignoreCase = true) || item.author.contains(query, ignoreCase = true))
+                }
+            }
+            audio + tts
+        }
+    }
+    val whiteBearModel = SharedListenHeadModel(
+        query = query,
+        onQuery = { query = it },
+        searchHint = readerString("listen_search", "Search audiobooks and TTS books"),
+        source = source.ordinal,
+        sourceLabels = listOf(
+            readerString("unified_library_all", "All"),
+            readerString("audiobooks_title", "Audiobooks"),
+            readerString("listen_source_tts", "TTS"),
+        ),
+        onSource = { source = ListenSource.entries[it] },
+        status = status,
+        statusLabels = SharedAudiobookStatus.entries.associateWith { readerString(it.stringKey, it.fallbackLabel) },
+        statusCounts = whiteBearCounts,
+        onStatus = { status = it },
+        sort = sort,
+        sortLabels = SharedAudiobookSort.entries.associateWith { readerString(it.stringKey, it.fallbackLabel) },
+        onSort = { sort = it },
+        found = visibleEntries.size,
+        total = audiobooks.size + ttsItems.size,
+    )
+
     Column(modifier = modifier.fillMaxSize().testTag("AudiobooksLibrary")) {
+        if (whiteBearHead != null) {
+            whiteBearHead(whiteBearModel)
+        } else {
         Column(
             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, top = 16.dp, end = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -444,12 +494,16 @@ fun SharedMobileAudiobooksSection(
                 )
             }
         }
+        }
 
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(top = 8.dp, bottom = 112.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (whiteBearListTop != null) {
+                item(key = "wb-listen-top") { whiteBearListTop(whiteBearModel) }
+            }
             continueEntry?.let { entry ->
                 item(key = "continue-${entry.id}") {
                     if (entry.isTts) {
@@ -609,6 +663,29 @@ private fun OverlayTranscriptNotice(narrator: String?, modifier: Modifier = Modi
 }
 
 private enum class ListenSource { ALL, AUDIOBOOKS, TTS }
+
+/**
+ * shiroikuma fork: the state of the Listen section's head, handed to a host that draws its own.
+ * [source] is 0 for everything, 1 for audiobooks, 2 for TTS books; [statusCounts] counts what
+ * passes the search and the source, per status.
+ */
+class SharedListenHeadModel(
+    val query: String,
+    val onQuery: (String) -> Unit,
+    val searchHint: String,
+    val source: Int,
+    val sourceLabels: List<String>,
+    val onSource: (Int) -> Unit,
+    val status: SharedAudiobookStatus,
+    val statusLabels: Map<SharedAudiobookStatus, String>,
+    val statusCounts: Map<SharedAudiobookStatus, Int>,
+    val onStatus: (SharedAudiobookStatus) -> Unit,
+    val sort: SharedAudiobookSort,
+    val sortLabels: Map<SharedAudiobookSort, String>,
+    val onSort: (SharedAudiobookSort) -> Unit,
+    val found: Int,
+    val total: Int,
+)
 
 private data class ListenEntry(
     val id: String,

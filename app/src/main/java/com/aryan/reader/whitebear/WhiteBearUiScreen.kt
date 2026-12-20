@@ -108,7 +108,9 @@ import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Feedback
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Fonts
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.ImportExport
 import androidx.compose.material.icons.filled.Menu
@@ -301,6 +303,21 @@ fun WhiteBearUiScreen(
         }
         sections += WbSection("bars", stringResource(R.string.wb_sec_bars), Icons.Default.Fullscreen, WhiteBearSlot.SECTION_FRAME) {
             roleRows(WhiteBearSlotGroup.BARS)
+        }
+        sections += WbSection("filters", stringResource(R.string.wb_sec_filters), Icons.Default.FilterList, WhiteBearSlot.SECTION_CONTROLS) {
+            roleRows(WhiteBearSlotGroup.FILTERS)
+            WhiteBearFilterMeasure.entries.forEach { m ->
+                val value = state.filterMeasure(m)
+                SliderRow(
+                    label = stringResource(m.labelRes),
+                    value = value,
+                    valueText = (if (m.step < 1f) String.format("%.2f", value) else value.roundToInt().toString()) + " " + m.unit,
+                    range = m.min..m.max,
+                    steps = ((m.max - m.min) / m.step).roundToInt() - 1,
+                    level = 1,
+                    onChange = { state.updateFilterMeasure(m, (it / m.step).roundToInt() * m.step) }
+                )
+            }
         }
         sections += WbSection("sectionicons", stringResource(R.string.wb_sec_section_icons), Icons.Default.Star, WhiteBearSlot.SECTION_BASE) {
             roleRows(WhiteBearSlotGroup.SECTION_ICONS)
@@ -521,6 +538,15 @@ fun WhiteBearUiScreen(
                 summary = stringResource(R.string.wb_ui_038),
                 onClick = { state.resetSectionOrder() }
             )
+            PillActionRow(
+                label = stringResource(R.string.wb_flt_reset_order),
+                icon = WbMenuIcons.Refresh,
+                role = MenuRole.View,
+                level = 1,
+                opens = false,
+                summary = stringResource(R.string.wb_flt_reset_order_summary),
+                onClick = { state.resetFilterLayout() }
+            )
         }
         val scrollState = rememberScrollState()
         val scope = rememberCoroutineScope()
@@ -528,7 +554,7 @@ fun WhiteBearUiScreen(
         val byId = sections.associateBy { it.id }
         val defaultOrder = listOf(
             "language", "exim", "general", "buttons", "text", "lists", "dialogs", "foundation", "switches",
-            "typography", "bars", "menus", "library", "gestures", "writing", "split", "sectionicons",
+            "typography", "bars", "menus", "filters", "library", "gestures", "writing", "split", "sectionicons",
             "shape", "maintenance"
         ).mapNotNull { byId[it] }.let { known -> known + sections.filter { it !in known } }
         // A stored order is 白い熊's and is never touched — except that a section this build

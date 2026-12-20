@@ -30,6 +30,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import com.aryan.reader.whitebear.FilterDragLayer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -379,7 +380,20 @@ internal fun AudiobooksLibrarySection(
         )
     }
 
+    // shiroikuma fork: the filter head in place of upstream's switcher, field, count and chips.
+    val filterHead = com.aryan.reader.whitebear.rememberFilterHead("listen")
+    Box(modifier) {
     com.aryan.reader.shared.ui.SharedMobileAudiobooksSection(
+        whiteBearHead = { model -> WhiteBearListenHead(filterHead, model) },
+        whiteBearListTop = { model ->
+            if (filterHead.open) {
+                val head = whiteBearListenHead(model)
+                com.aryan.reader.whitebear.FilterFoldUnder(
+                    filterHead, head.groups, onClear = head.clear,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+        },
         audiobooks = sharedAudiobooks,
         playback = playback,
         ttsItems = sharedTtsItems,
@@ -401,8 +415,10 @@ internal fun AudiobooksLibrarySection(
             adapterLibraryBooksById[item.book.id]?.let(onPlayTtsClick)
         },
         onAddAudiobook = onAddAudiobookClick,
-        modifier = modifier,
+        modifier = Modifier,
     )
+    FilterDragLayer(filterHead)
+    }
 }
 
 private val AudiobookUiStatus.labelRes: Int get() = when (this) {

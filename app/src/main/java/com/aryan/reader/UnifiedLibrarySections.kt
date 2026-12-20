@@ -232,6 +232,15 @@ internal fun UnifiedLibraryTopBar(
         searchInsideFiles = searchInsideFiles,
         onSearchInsideFilesChange = onSearchInsideFilesChange,
         searchInsideFilesLabel = stringResource(R.string.unified_library_search_inside_files),
+        // shiroikuma fork: the home head's count, clearing ✕ and ⋮ sit inside the search field.
+        searchExtras = if (section == UnifiedLibrarySection.HOME) {
+            { WhiteBearHomeSearchExtras() }
+        } else null,
+        searchFrame = androidx.compose.foundation.BorderStroke(
+            com.aryan.reader.whitebear.WhiteBearUiState.get(LocalContext.current)
+                .filterMeasure(com.aryan.reader.whitebear.WhiteBearFilterMeasure.OFF_FRAME).dp,
+            com.aryan.reader.whitebear.wbFilterRole(com.aryan.reader.whitebear.WhiteBearSlot.FILTER_OFF),
+        ),
         trailingActions = {
             if (openTabs.isNotEmpty()) {
                 val context = LocalContext.current
@@ -333,6 +342,10 @@ internal fun UnifiedLibraryHome(
     whiteBearAuthorSource: List<RecentFileItem> = emptyList(),
     whiteBearTags: List<com.aryan.reader.data.TagEntity> = emptyList(),
     whiteBearRefreshing: Boolean = false,
+    whiteBearFilters: com.aryan.reader.shared.LibraryFilters = com.aryan.reader.shared.LibraryFilters(),
+    whiteBearFolders: List<com.aryan.reader.shared.SyncedFolder> = emptyList(),
+    onWhiteBearFilters: (com.aryan.reader.shared.LibraryFilters) -> Unit = {},
+    onWhiteBearSortOrder: (SortOrder) -> Unit = {},
 ) {
     // Content search replaces the grid: one row per matching book, its matched
     // text, and an expand affordance for the rest of that book's matches.
@@ -346,9 +359,10 @@ internal fun UnifiedLibraryHome(
             authorSource = whiteBearAuthorSource,
             allTags = whiteBearTags,
             filter = filter,
-            filterLabels = UnifiedLibraryFilter.entries.associateWith { stringResource(it.labelRes) },
-            sortLabel = stringResource(sortOrder.labelRes),
-            advancedFilterCount = advancedFilterCount,
+            query = query,
+            libraryFilters = whiteBearFilters,
+            syncedFolders = whiteBearFolders,
+            sortOrder = sortOrder,
             selectedBookIds = selectedBookIds,
             pinnedBookIds = pinnedBookIds,
             downloadingBookIds = downloadingBookIds,
@@ -360,8 +374,8 @@ internal fun UnifiedLibraryHome(
             },
             onEmptyAction = onClearFilters,
             onFilterChange = onFilterChange,
-            onControls = onControlsClick,
-            onAdvancedFilters = onAdvancedFiltersClick,
+            onLibraryFilters = onWhiteBearFilters,
+            onSortOrder = onWhiteBearSortOrder,
             onBookClick = onBookClick,
             onBookLongClick = onBookLongClick,
         )

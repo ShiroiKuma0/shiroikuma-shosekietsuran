@@ -33,11 +33,13 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Tune
 import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -111,6 +113,43 @@ fun AnnotationLibraryScreen(
         buildGroups(entries.orEmpty(), query, grouping)
     }
 
+    // The filter head (black-yellow skill, “Filters”): the search field with the count, the
+    // row and the fold-under. The annotations fall into no exclusive states, so there is no
+    // share bar; “Group by” is the one group, and its default, by book, is no token.
+    val filterHead = rememberFilterHead("annotations")
+    val found = remember(entries, query) { entries.orEmpty().count { it.matches(query) } }
+    val groupColor = wbFilterRole(WhiteBearSlot.FILTER_SORT)
+    val groupNote = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_flt_note_group_by)
+    val groupItems = AnnotationGrouping.entries.map { mode ->
+        FilterItem(
+            key = "group:${mode.name}",
+            label = androidx.compose.ui.res.stringResource(mode.labelRes),
+            color = groupColor,
+            icon = when (mode) {
+                AnnotationGrouping.BOOK -> Icons.AutoMirrored.Filled.MenuBook
+                AnnotationGrouping.TAG -> Icons.Default.Tag
+                AnnotationGrouping.COLOR -> Icons.Default.Palette
+            },
+            on = grouping == mode,
+            note = groupNote,
+        ) { grouping = mode }
+    }
+    val filterGroups = listOf(
+        FilterGroup(
+            WhiteBearFilterLayout.LAST_GROUP,
+            androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_ann_group_by),
+            groupColor,
+            Icons.Default.Tune,
+            groupItems,
+        )
+    )
+    val tokens = if (grouping == AnnotationGrouping.BOOK) emptyList() else {
+        groupItems.filter { it.on }.map { it.copy(onToggle = { grouping = AnnotationGrouping.BOOK }) }
+    }
+    val clearFilters = { grouping = AnnotationGrouping.BOOK }
+    val foldUnder: @Composable () -> Unit = { FilterFoldUnder(filterHead, filterGroups, onClear = clearFilters) }
+
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         topBar = {
             CustomTopAppBar(
@@ -128,38 +167,22 @@ fun AnnotationLibraryScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                singleLine = true,
-                placeholder = { Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_ann_search)) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Default.Close, contentDescription = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_ann_clear))
-                        }
-                    }
-                }
+            FilterSearchField(
+                query = query,
+                onQueryChange = { query = it },
+                hint = androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_ann_search),
+                found = found,
+                total = entries?.size,
+                anythingOn = tokens.isNotEmpty(),
+                onClearAll = clearFilters,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
             )
-
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_ann_group_by), style = MaterialTheme.typography.labelMedium)
-                AnnotationGrouping.entries.forEach { mode ->
-                    FilterChip(
-                        selected = grouping == mode,
-                        onClick = { grouping = mode },
-                        label = { Text(androidx.compose.ui.res.stringResource(mode.labelRes)) }
-                    )
-                }
-            }
+            FilterRow(
+                head = filterHead,
+                tokens = tokens,
+                groups = filterGroups,
+                modifier = Modifier.padding(horizontal = 12.dp),
+            )
 
             when {
                 entries == null -> {
@@ -168,6 +191,7 @@ fun AnnotationLibraryScreen(
                     }
                 }
                 groups.isEmpty() -> {
+                    if (filterHead.open) Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { foldUnder() }
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
                             if (query.isBlank()) androidx.compose.ui.res.stringResource(com.aryan.reader.R.string.wb_ann_empty)
@@ -185,6 +209,7 @@ fun AnnotationLibraryScreen(
                             start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp
                         )
                     ) {
+                        if (filterHead.open) item(key = "wb-fold-under") { foldUnder() }
                         groups.forEach { group ->
                             val isCollapsed = group.key in collapsedKeys
                             item(key = "header_${grouping.name}_${group.key}") {
@@ -224,6 +249,8 @@ fun AnnotationLibraryScreen(
                 }
             }
         }
+    }
+    FilterDragLayer(filterHead)
     }
 
     entryForTagEdit?.let { entry ->

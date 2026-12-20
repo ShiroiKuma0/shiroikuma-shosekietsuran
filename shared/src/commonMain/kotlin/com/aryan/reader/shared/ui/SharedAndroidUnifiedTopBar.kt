@@ -1,5 +1,6 @@
 package com.aryan.reader.shared.ui
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -68,6 +69,13 @@ fun SharedAndroidUnifiedTopBar(
      * open-tabs button. Hosts that draw nothing keep the bar unchanged.
      */
     trailingActions: @Composable () -> Unit = {},
+    /**
+     * shiroikuma fork: drawn inside the search field at its right end, after the field's own
+     * clear button — the filter head's count, its clear-all and the screen's other actions.
+     */
+    searchExtras: (@Composable () -> Unit)? = null,
+    /** shiroikuma fork: a frame round the search field, as every filter head has. */
+    searchFrame: androidx.compose.foundation.BorderStroke? = null,
     density: SharedAndroidHomeDensity = SharedAndroidHomeDensity.Standard,
     modifier: Modifier = Modifier,
 ) {
@@ -110,17 +118,25 @@ fun SharedAndroidUnifiedTopBar(
                     placeholder = searchPlaceholder,
                     onSearch = { focusManager.clearFocus() },
                     modifier = Modifier.weight(1f).padding(horizontal = 4.dp)
+                        .then(
+                            if (searchFrame != null) {
+                                Modifier.border(searchFrame, androidx.compose.foundation.shape.RoundedCornerShape(50))
+                            } else Modifier
+                        )
                         .focusRequester(focusRequester)
                         .onFocusChanged { searchFocused = it.isFocused }
                         .testTag("UnifiedLibrarySearch"),
                     trailingIcon = {
-                        if (searchQuery.isNotEmpty() || searchFocused) {
-                            IconButton(onClick = {
-                                if (searchQuery.isNotEmpty()) onSearchQueryChange("")
-                                focusManager.clearFocus()
-                            }) {
-                                Icon(Icons.Default.Close, clearSearchDescription)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (searchQuery.isNotEmpty() || searchFocused) {
+                                IconButton(onClick = {
+                                    if (searchQuery.isNotEmpty()) onSearchQueryChange("")
+                                    focusManager.clearFocus()
+                                }) {
+                                    Icon(Icons.Default.Close, clearSearchDescription)
+                                }
                             }
+                            searchExtras?.invoke()
                         }
                     },
                 )

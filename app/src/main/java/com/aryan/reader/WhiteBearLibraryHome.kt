@@ -180,6 +180,7 @@ import com.aryan.reader.shared.ui.whitebear.FilledTonalButton
 import com.aryan.reader.shared.ui.whitebear.HorizontalDivider
 import com.aryan.reader.shared.ui.whitebear.MenuRole
 import com.aryan.reader.shared.ui.whitebear.TextButton
+import com.aryan.reader.whitebear.FilterDragLayer
 import com.aryan.reader.whitebear.WhiteBearLibraryState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -396,7 +397,7 @@ private fun WhiteBearParallelOrderDialog(
 
 /** Compact slider row inside the layout dropdown menu; the grid reflows live. */
 @Composable
-private fun WhiteBearLayoutMenuSlider(
+internal fun WhiteBearLayoutMenuSlider(
     label: String,
     value: Float,
     valueText: String,
@@ -426,174 +427,6 @@ private fun WhiteBearLayoutMenuSlider(
                 .fillMaxWidth()
                 .height(28.dp)
         )
-    }
-}
-
-/** The Author / Tag pill: thick frame and bold text while its filter is set, thin otherwise. */
-@Composable
-private fun WhiteBearFilterPill(
-    selected: Boolean,
-    onClick: () -> Unit,
-    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit
-) {
-    if (selected) {
-        Button(
-            onClick = onClick,
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = androidx.compose.material3.ButtonDefaults.TextButtonContentPadding,
-            content = content
-        )
-    } else {
-        TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth(), content = content)
-    }
-}
-
-/** Author / Tag pull-down filters with a clear-filters icon on the left. */
-@Composable
-private fun WhiteBearLibraryFilterRow(
-    authors: List<String>,
-    allTags: List<TagEntity>,
-    selectedAuthor: String?,
-    selectedTagId: String?,
-    onAuthorSelected: (String?) -> Unit,
-    onTagSelected: (String?) -> Unit,
-    onClearFilters: () -> Unit
-) {
-    var authorMenuOpen by remember { mutableStateOf(false) }
-    var tagMenuOpen by remember { mutableStateOf(false) }
-    var authorQuery by remember { mutableStateOf("") }
-    var authorSortByLastName by rememberSaveable { mutableStateOf(false) }
-    var tagQuery by remember { mutableStateOf("") }
-    val filtersActive = selectedAuthor != null || selectedTagId != null
-    val sortedTags = remember(allTags) { allTags.sortedBy { com.aryan.reader.shared.ui.whitebear.wbTagName(it.id, it.name).lowercase() } }
-    val visibleTags = remember(sortedTags, tagQuery) {
-        if (tagQuery.isBlank()) {
-            sortedTags
-        } else {
-            sortedTags.filter {
-                com.aryan.reader.shared.ui.whitebear.wbTagName(it.id, it.name)
-                    .contains(tagQuery.trim(), ignoreCase = true)
-            }
-        }
-    }
-    val visibleAuthors = remember(authors, authorQuery, authorSortByLastName) {
-        val filtered = if (authorQuery.isBlank()) {
-            authors
-        } else {
-            authors.filter { it.contains(authorQuery.trim(), ignoreCase = true) }
-        }
-        if (authorSortByLastName) {
-            filtered.sortedBy { it.trim().substringAfterLast(' ').lowercase() }
-        } else {
-            filtered.sortedBy { it.lowercase() }
-        }
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(onClick = onClearFilters, enabled = filtersActive) {
-            Icon(
-                painterResource(id = R.drawable.wb_filter_off),
-                contentDescription = stringResource(R.string.wb_lib_show_all),
-                tint = if (filtersActive) androidx.compose.ui.graphics.Color(0xFFFF0000)
-                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-            )
-        }
-        Box(modifier = Modifier.weight(1f)) {
-            WhiteBearFilterPill(selected = selectedAuthor != null, onClick = { authorMenuOpen = true }) {
-                Text(
-                    selectedAuthor ?: stringResource(R.string.wb_lib_author),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-            }
-            DropdownMenu(expanded = authorMenuOpen, onDismissRequest = { authorMenuOpen = false }) {
-                // 白い熊 UI: search-as-you-type plus first/last-name sorting.
-                androidx.compose.material3.OutlinedTextField(
-                    value = authorQuery,
-                    onValueChange = { authorQuery = it },
-                    placeholder = { Text(stringResource(R.string.wb_lib_search_authors)) },
-                    singleLine = true,
-                    modifier = Modifier
-                        .width(300.dp)
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
-                )
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    androidx.compose.material3.FilterChip(
-                        selected = !authorSortByLastName,
-                        onClick = { authorSortByLastName = false },
-                        label = { Text(stringResource(R.string.wb_lib_first_name)) }
-                    )
-                    androidx.compose.material3.FilterChip(
-                        selected = authorSortByLastName,
-                        onClick = { authorSortByLastName = true },
-                        label = { Text(stringResource(R.string.wb_lib_last_name)) }
-                    )
-                }
-                HorizontalDivider()
-                visibleAuthors.forEach { author ->
-                    DropdownMenuItem(
-                        text = { Text(author, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        trailingIcon = if (author == selectedAuthor) {
-                            { Icon(Icons.Default.Check, contentDescription = null) }
-                        } else null,
-                        onClick = {
-                            onAuthorSelected(if (author == selectedAuthor) null else author)
-                            authorMenuOpen = false
-                            authorQuery = ""
-                        }
-                    )
-                }
-            }
-        }
-        Box(modifier = Modifier.weight(1f)) {
-            WhiteBearFilterPill(selected = selectedTagId != null, onClick = { tagMenuOpen = true }) {
-                Text(
-                    sortedTags.firstOrNull { it.id == selectedTagId }
-                        ?.let { com.aryan.reader.shared.ui.whitebear.wbTagName(it.id, it.name) }
-                        ?: stringResource(R.string.wb_lib_tag),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-            }
-            DropdownMenu(expanded = tagMenuOpen, onDismissRequest = { tagMenuOpen = false }) {
-                // 白い熊 UI: search-as-you-type, as in the author menu.
-                androidx.compose.material3.OutlinedTextField(
-                    value = tagQuery,
-                    onValueChange = { tagQuery = it },
-                    placeholder = { Text(stringResource(R.string.wb_lib_search_tags)) },
-                    singleLine = true,
-                    modifier = Modifier
-                        .width(300.dp)
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
-                )
-                HorizontalDivider()
-                visibleTags.forEach { tag ->
-                    DropdownMenuItem(
-                        text = { Text(com.aryan.reader.shared.ui.whitebear.wbTagName(tag.id, tag.name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        trailingIcon = if (tag.id == selectedTagId) {
-                            { Icon(Icons.Default.Check, contentDescription = null) }
-                        } else null,
-                        onClick = {
-                            onTagSelected(if (tag.id == selectedTagId) null else tag.id)
-                            tagMenuOpen = false
-                            tagQuery = ""
-                        }
-                    )
-                }
-            }
-        }
     }
 }
 
@@ -832,24 +665,11 @@ internal fun WhiteBearLibraryDialogs(
     }
 }
 
-/** One icon action of the library's header row, its glyph coloured by what it does. */
-@Composable
-private fun WhiteBearHeaderAction(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    description: String,
-    role: MenuRole,
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-) {
-    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(40.dp)) {
-        Icon(icon, contentDescription = description, tint = role.color(), modifier = Modifier.size(22.dp))
-    }
-}
-
 /**
- * The 白い熊 book view of the unified library: one row of actions, the status chips, the author
- * and tag pull-downs, then the cover grid (or the list) with its fast scrollbar. Pulling down
- * looks for new books.
+ * The 白い熊 book view of the unified library: the filter head (share bar of the reading
+ * states, the filter row, the fold-under as the first item of the list — the search field with
+ * the count is in the top bar), then the cover grid (or the list) with its fast scrollbar.
+ * Pulling down looks for new books.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -860,9 +680,10 @@ internal fun WhiteBearLibraryHome(
     authorSource: List<RecentFileItem>,
     allTags: List<TagEntity>,
     filter: UnifiedLibraryFilter,
-    filterLabels: Map<UnifiedLibraryFilter, String>,
-    sortLabel: String,
-    advancedFilterCount: Int,
+    query: String,
+    libraryFilters: com.aryan.reader.shared.LibraryFilters,
+    syncedFolders: List<com.aryan.reader.shared.SyncedFolder>,
+    sortOrder: com.aryan.reader.shared.SortOrder,
     selectedBookIds: Set<String>,
     pinnedBookIds: Set<String>,
     downloadingBookIds: Set<String>,
@@ -872,14 +693,13 @@ internal fun WhiteBearLibraryHome(
     emptyActionLabel: String?,
     onEmptyAction: (() -> Unit)?,
     onFilterChange: (UnifiedLibraryFilter) -> Unit,
-    onControls: () -> Unit,
-    onAdvancedFilters: () -> Unit,
+    onLibraryFilters: (com.aryan.reader.shared.LibraryFilters) -> Unit,
+    onSortOrder: (com.aryan.reader.shared.SortOrder) -> Unit,
     onBookClick: (RecentFileItem) -> Unit,
     onBookLongClick: (RecentFileItem) -> Unit,
 ) {
     val context = LocalContext.current
     val state = remember { WhiteBearLibraryState.get(context) }
-    var showLayoutMenu by remember { mutableStateOf(false) }
     var authorFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var tagFilterId by rememberSaveable { mutableStateOf<String?>(null) }
     // The two filters compound: with a tag chosen the author menu lists only the authors of
@@ -922,138 +742,129 @@ internal fun WhiteBearLibraryHome(
         }
     }
 
-    Column(modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            com.aryan.reader.shared.ui.whitebear.OutlinedButton(
-                onClick = onControls,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                modifier = Modifier.testTag("UnifiedLibraryHomeSort"),
-            ) {
-                Icon(
-                    painterResource(R.drawable.sort), contentDescription = null,
-                    modifier = Modifier.size(18.dp), tint = MenuRole.View.color()
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(sortLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("  ›")
-            }
-            Spacer(Modifier.weight(1f))
-            androidx.compose.material3.BadgedBox(
-                badge = {
-                    if (advancedFilterCount > 0) {
-                        androidx.compose.material3.Badge(
-                            containerColor = MaterialTheme.colorScheme.background,
-                            contentColor = MaterialTheme.colorScheme.primary,
-                        ) { Text(advancedFilterCount.toString()) }
+    // The state filter lives in two places upstream (the chips and the sheet's “Read status”),
+    // and the sheet could choose several tags. The head has one state and one tag, so what an
+    // older build left in the stored filters is carried over once and then cleared there.
+    LaunchedEffect(libraryFilters.readStatus, libraryFilters.tagIds) {
+        if (libraryFilters.readStatus != com.aryan.reader.shared.ReadStatusFilter.ALL || libraryFilters.tagIds.isNotEmpty()) {
+            if (tagFilterId == null) tagFilterId = libraryFilters.tagIds.firstOrNull()
+            onLibraryFilters(libraryFilters.copy(readStatus = com.aryan.reader.shared.ReadStatusFilter.ALL, tagIds = emptySet()))
+        }
+    }
+    // What passes every filter but the state: the share bar's and the “State” chips' counts.
+    val beforeState = remember(authorSource, libraryFilters, query, authorFilter, tagFilterId) {
+        filterUnifiedLibraryBooks(
+            applyLibraryFilters(authorSource, libraryFilters.copy(readStatus = com.aryan.reader.shared.ReadStatusFilter.ALL)),
+            UnifiedLibraryFilter.ALL,
+            query,
+        ).filter { item ->
+            (authorFilter == null || item.filterAuthor() == authorFilter) &&
+                (tagFilterId == null || item.tags.any { it.id == tagFilterId })
+        }
+    }
+    val stateCounts = remember(beforeState) {
+        val counts = IntArray(3)
+        beforeState.forEach { item ->
+            val progress = item.progressPercentage ?: 0f
+            counts[if (progress >= 100f) 2 else if (progress >= 0.01f) 1 else 0]++
+        }
+        counts
+    }
+    val filterHead = com.aryan.reader.whitebear.rememberFilterHead("library_home", listOf(WB_HOME_PIN_AUTHOR, WB_HOME_PIN_TAG))
+    // Which panel of the fold-under is open: the authors, the tags, or none.
+    var panel by rememberSaveable { mutableStateOf<String?>(null) }
+    var authorSortByLastName by rememberSaveable { mutableStateOf(false) }
+    val openPanel: (String) -> Unit = { name ->
+        panel = if (panel == name && filterHead.open) null else name
+        filterHead.setOpenTo(true)
+    }
+    val head = whiteBearHomeHead(
+        unread = stateCounts[0],
+        reading = stateCounts[1],
+        finished = stateCounts[2],
+        filter = filter,
+        onFilterChange = onFilterChange,
+        filters = libraryFilters,
+        folders = syncedFolders,
+        onFilters = onLibraryFilters,
+        sortOrder = sortOrder,
+        onSortOrder = onSortOrder,
+        author = authorFilter,
+        tagName = allTags.firstOrNull { it.id == tagFilterId }
+            ?.let { com.aryan.reader.shared.ui.whitebear.wbTagName(it.id, it.name) },
+        onAuthorPanel = { openPanel("author") },
+        onTagPanel = { openPanel("tag") },
+        onAuthor = { authorFilter = it },
+        onTag = { tagFilterId = it },
+    )
+    // The search field is in the top bar: hand it the count, the clearing ✕ and the ⋮ menu.
+    androidx.compose.runtime.SideEffect {
+        WhiteBearHomeHeadBridge.found = visible.size
+        WhiteBearHomeHeadBridge.total = authorSource.size
+        WhiteBearHomeHeadBridge.anythingOn = head.tokens.isNotEmpty()
+        WhiteBearHomeHeadBridge.refreshing = isRefreshing
+        WhiteBearHomeHeadBridge.clearAll = head.clear
+        WhiteBearHomeHeadBridge.host = host
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        WhiteBearHomeHeadBridge.active = true
+        onDispose { WhiteBearHomeHeadBridge.active = false }
+    }
+    val foldUnder: @Composable () -> Unit = {
+        com.aryan.reader.whitebear.FilterFoldUnder(
+            head = filterHead,
+            groups = head.groups,
+            onClear = head.clear,
+            modifier = Modifier.padding(bottom = 4.dp),
+            below = {
+                when (panel) {
+                    "author" -> {
+                        val color = com.aryan.reader.whitebear.wbFilterRole(com.aryan.reader.whitebear.WhiteBearSlot.FILTER_AUTHOR)
+                        val sorted = remember(authors, authorSortByLastName) {
+                            if (authorSortByLastName) authors.sortedBy { it.trim().substringAfterLast(' ').lowercase() } else authors
+                        }
+                        WhiteBearFilterPickPanel(
+                            values = sorted,
+                            label = { it },
+                            selected = { it == authorFilter },
+                            color = color,
+                            searchHint = stringResource(R.string.wb_lib_search_authors),
+                            onPick = { authorFilter = if (authorFilter == it) null else it },
+                            modes = { WhiteBearAuthorOrderChips(authorSortByLastName, color) { authorSortByLastName = it } },
+                        )
+                    }
+                    "tag" -> {
+                        val sorted = remember(menuTags) {
+                            menuTags.sortedBy { com.aryan.reader.shared.ui.whitebear.wbTagName(it.id, it.name).lowercase() }
+                        }
+                        WhiteBearFilterPickPanel(
+                            values = sorted,
+                            label = { com.aryan.reader.shared.ui.whitebear.wbTagName(it.id, it.name) },
+                            selected = { it.id == tagFilterId },
+                            color = com.aryan.reader.whitebear.wbFilterRole(com.aryan.reader.whitebear.WhiteBearSlot.FILTER_TAG),
+                            searchHint = stringResource(R.string.wb_lib_search_tags),
+                            onPick = { tagFilterId = if (tagFilterId == it.id) null else it.id },
+                            dot = { tag -> tag.color?.let { androidx.compose.ui.graphics.Color(it) } },
+                        )
                     }
                 }
-            ) {
-                WhiteBearHeaderAction(
-                    Icons.Default.FilterList, stringResource(R.string.content_desc_filter), MenuRole.View,
-                    onClick = onAdvancedFilters
-                )
-            }
-            Box {
-                Icon(
-                    painterResource(id = R.drawable.wb_grid),
-                    contentDescription = stringResource(R.string.wb_lib_layout),
-                    tint = MenuRole.View.color(),
-                    modifier = Modifier.size(40.dp).clip(CircleShape)
-                        .clickable { showLayoutMenu = true }.padding(9.dp)
-                )
-                DropdownMenu(expanded = showLayoutMenu, onDismissRequest = { showLayoutMenu = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.wb_lib_layout_list)) },
-                        icon = Icons.AutoMirrored.Filled.List,
-                        selected = !state.gridLayout,
-                        onClick = {
-                            state.updateGridLayout(false)
-                            showLayoutMenu = false
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.wb_lib_layout_grid)) },
-                        leadingIcon = { Icon(painterResource(id = R.drawable.wb_grid), contentDescription = null) },
-                        selected = state.gridLayout,
-                        onClick = {
-                            state.updateGridLayout(true)
-                            showLayoutMenu = false
-                        }
-                    )
-                    HorizontalDivider()
-                    WhiteBearLayoutMenuSlider(
-                        label = stringResource(R.string.wb_lib_thumbnail_height),
-                        value = state.thumbnailHeight,
-                        valueText = "${state.thumbnailHeight.toInt()} dp",
-                        range = 100f..320f,
-                        steps = 21,
-                        onChange = { state.updateThumbnailHeight(it) }
-                    )
-                    WhiteBearLayoutMenuSlider(
-                        label = stringResource(R.string.wb_lib_title_size),
-                        value = state.titleFontSize,
-                        valueText = "${state.titleFontSize.toInt()} sp",
-                        range = 9f..24f,
-                        steps = 14,
-                        onChange = { state.updateTitleFontSize(it) }
-                    )
-                    WhiteBearLayoutMenuSlider(
-                        label = stringResource(R.string.wb_lib_author_size),
-                        value = state.authorFontSize,
-                        valueText = "${state.authorFontSize.toInt()} sp",
-                        range = 8f..20f,
-                        steps = 11,
-                        onChange = { state.updateAuthorFontSize(it) }
-                    )
-                }
-            }
-            if (isRefreshing) {
-                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                }
-            } else {
-                WhiteBearHeaderAction(
-                    Icons.Default.Refresh, stringResource(R.string.action_rescan_library), MenuRole.Connect,
-                    onClick = host.onRescan
-                )
-            }
-            WhiteBearHeaderAction(
-                Icons.Default.CollectionsBookmark, stringResource(R.string.wb_lib_annotations), MenuRole.Mark,
-                onClick = host.onAnnotationLibrary
-            )
-            WhiteBearHeaderAction(
-                Icons.Default.Settings, stringResource(R.string.wb_lib_ui_page), MenuRole.View,
-                onClick = host.onUiPage
-            )
-        }
-        androidx.compose.foundation.lazy.LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            contentPadding = PaddingValues(horizontal = 16.dp),
-        ) {
-            items(UnifiedLibraryFilter.entries) { option ->
-                androidx.compose.material3.FilterChip(
-                    selected = filter == option,
-                    onClick = { onFilterChange(option) },
-                    label = { Text(filterLabels[option].orEmpty()) },
-                )
-            }
-        }
-        WhiteBearLibraryFilterRow(
-            authors = authors,
-            allTags = menuTags,
-            selectedAuthor = authorFilter,
-            selectedTagId = tagFilterId,
-            onAuthorSelected = { authorFilter = it },
-            onTagSelected = { tagFilterId = it },
-            onClearFilters = {
-                authorFilter = null
-                tagFilterId = null
-            }
+            },
+        )
+    }
+
+    Box(modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
+        com.aryan.reader.whitebear.FilterShareBar(
+            states = head.states,
+            chosen = head.chosen,
+            onChoose = head.onChoose,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+        com.aryan.reader.whitebear.FilterRow(
+            head = filterHead,
+            tokens = head.tokens,
+            groups = head.groups,
+            modifier = Modifier.padding(horizontal = 12.dp),
         )
         // Pulling down forces the “find new books” rescan; re-reading sidecars alone can never
         // surface a file that is not in the library yet.
@@ -1066,21 +877,23 @@ internal fun WhiteBearLibraryHome(
                 isLoading && books.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                books.isEmpty() -> Column(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                books.isEmpty() || visible.isEmpty() -> Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(stringResource(R.string.unified_library_no_books))
-                    if (emptyActionLabel != null && onEmptyAction != null) {
-                        Spacer(Modifier.height(12.dp))
-                        com.aryan.reader.shared.ui.whitebear.OutlinedButton(onClick = onEmptyAction) {
-                            Text(emptyActionLabel)
+                    if (filterHead.open) foldUnder()
+                    Spacer(Modifier.height(48.dp))
+                    if (books.isEmpty()) {
+                        Text(stringResource(R.string.unified_library_no_books))
+                        if (emptyActionLabel != null && onEmptyAction != null) {
+                            Spacer(Modifier.height(12.dp))
+                            com.aryan.reader.shared.ui.whitebear.OutlinedButton(onClick = onEmptyAction) {
+                                Text(emptyActionLabel)
+                            }
                         }
+                    } else {
+                        Text(stringResource(R.string.wb_lib_no_match))
                     }
-                }
-                visible.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.wb_lib_no_match))
                 }
                 state.gridLayout -> {
                     val gridState = rememberLazyGridState()
@@ -1090,6 +903,12 @@ internal fun WhiteBearLibraryHome(
                         androidx.compose.runtime.snapshotFlow { authorFilter to tagFilterId }
                             .drop(1)
                             .collect { gridState.scrollToItem(0) }
+                    }
+                    // The fold-under is the grid's first item: opening it brings it into view.
+                    LaunchedEffect(gridState) {
+                        androidx.compose.runtime.snapshotFlow { filterHead.open to panel }
+                            .drop(1)
+                            .collect { if (it.first) gridState.scrollToItem(0) }
                     }
                     Box(modifier = Modifier.fillMaxSize()) {
                         LazyVerticalGrid(
@@ -1102,6 +921,12 @@ internal fun WhiteBearLibraryHome(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
+                            if (filterHead.open) {
+                                item(
+                                    key = "wb-fold-under",
+                                    span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) },
+                                ) { foldUnder() }
+                            }
                             gridItems(visible, key = { it.bookId }) { item ->
                                 WhiteBearLibraryGridItem(
                                     item = item,
@@ -1128,12 +953,18 @@ internal fun WhiteBearLibraryHome(
                             .drop(1)
                             .collect { listState.scrollToItem(0) }
                     }
+                    LaunchedEffect(listState) {
+                        androidx.compose.runtime.snapshotFlow { filterHead.open to panel }
+                            .drop(1)
+                            .collect { if (it.first) listState.scrollToItem(0) }
+                    }
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 88.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        if (filterHead.open) item(key = "wb-fold-under") { foldUnder() }
                         items(visible, key = { it.bookId }) { item ->
                             LibraryListItem(
                                 item = item,
@@ -1152,5 +983,7 @@ internal fun WhiteBearLibraryHome(
                 }
             }
         }
+    }
+    FilterDragLayer(filterHead, onOpenUiPage = host.onUiPage)
     }
 }

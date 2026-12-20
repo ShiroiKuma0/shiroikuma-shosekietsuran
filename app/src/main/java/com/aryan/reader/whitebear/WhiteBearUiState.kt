@@ -76,14 +76,48 @@ enum class WhiteBearSlot(
     SECTION_REACH("wb_color_section_reach", WhiteBearSlotGroup.SECTION_ICONS, R.string.wb_slot_section_reach, 0xFFFF8000.toInt()),
     SECTION_WARNING("wb_color_section_warning", WhiteBearSlotGroup.SECTION_ICONS, R.string.wb_slot_section_warning, 0xFFFF0000.toInt()),
     SECTION_FLASH("wb_color_section_flash", WhiteBearSlotGroup.SECTION_ICONS, R.string.wb_slot_section_flash, 0xFFFF3D7F.toInt()),
+    // Filters — the head of every list that is narrowed (WhiteBearFilterHead.kt).
+    FILTER_ON("wb_color_filter_on", WhiteBearSlotGroup.FILTERS, R.string.wb_slot_filter_on, PRIMARY_INK),
+    FILTER_OFF("wb_color_filter_off", WhiteBearSlotGroup.FILTERS, R.string.wb_slot_filter_off, PRIMARY_INK),
+    FILTER_GLOW("wb_color_filter_glow", WhiteBearSlotGroup.FILTERS, R.string.wb_slot_filter_glow, PRIMARY_INK),
+    FILTER_COUNT("wb_color_filter_count", WhiteBearSlotGroup.FILTERS, R.string.wb_slot_filter_count, PRIMARY_INK),
+    FILTER_BADGE("wb_color_filter_badge", WhiteBearSlotGroup.FILTERS, R.string.wb_slot_filter_badge, PRIMARY_INK),
+    FILTER_UNREAD("wb_color_filter_unread", WhiteBearSlotGroup.FILTERS, R.string.wb_slot_filter_unread, 0xFF0066FF.toInt()),
+    FILTER_READING("wb_color_filter_reading", WhiteBearSlotGroup.FILTERS, R.string.wb_slot_filter_reading, 0xFFFF8000.toInt()),
+    FILTER_FINISHED("wb_color_filter_finished", WhiteBearSlotGroup.FILTERS, R.string.wb_slot_filter_finished, 0xFF00A550.toInt()),
+    FILTER_TYPE("wb_color_filter_type", WhiteBearSlotGroup.FILTERS, R.string.wb_slot_filter_type, 0xFF00B0FF.toInt()),
+    FILTER_SOURCE("wb_color_filter_source", WhiteBearSlotGroup.FILTERS, R.string.wb_slot_filter_source, 0xFFFF8000.toInt()),
+    FILTER_AUTHOR("wb_color_filter_author", WhiteBearSlotGroup.FILTERS, R.string.wb_slot_filter_author, 0xFF00A550.toInt()),
+    FILTER_TAG("wb_color_filter_tag", WhiteBearSlotGroup.FILTERS, R.string.wb_slot_filter_tag, 0xFFFF3D7F.toInt()),
+    FILTER_SORT("wb_color_filter_sort", WhiteBearSlotGroup.FILTERS, R.string.wb_slot_filter_sort, PRIMARY_INK),
 }
 
 /** The two primaries, written once. */
 private const val PRIMARY_INK = 0xFFFFFF00.toInt()
 private const val PRIMARY_GROUND = 0xFF000000.toInt()
 
+/** A measure of the filter head, set by a slider in the UI page's section “Filters”. */
+enum class WhiteBearFilterMeasure(
+    val key: String,
+    val labelRes: Int,
+    val default: Float,
+    val min: Float,
+    val max: Float,
+    val step: Float,
+    val unit: String,
+) {
+    ON_FRAME("wb_filter_on_frame", R.string.wb_flt_m_on_frame, 3f, 1f, 6f, 0.25f, "dp"),
+    OFF_FRAME("wb_filter_off_frame", R.string.wb_flt_m_off_frame, 1.25f, 0.5f, 4f, 0.25f, "dp"),
+    GLOW("wb_filter_glow", R.string.wb_flt_m_glow, 100f, 0f, 200f, 10f, "%"),
+    BAR("wb_filter_bar", R.string.wb_flt_m_bar, 5f, 2f, 12f, 1f, "dp"),
+    BAR_CHOSEN("wb_filter_bar_chosen", R.string.wb_flt_m_bar_chosen, 9f, 4f, 18f, 1f, "dp"),
+    DIM("wb_filter_dim", R.string.wb_flt_m_dim, 38f, 10f, 100f, 2f, "%"),
+    BADGE("wb_filter_badge", R.string.wb_flt_m_badge, 16f, 12f, 24f, 1f, "dp"),
+    CHIP("wb_filter_chip", R.string.wb_flt_m_chip, 32f, 26f, 48f, 1f, "dp"),
+}
+
 /** The section of the UI page a role is set in. */
-enum class WhiteBearSlotGroup { FOUNDATION, TEXT, BUTTONS, SWITCHES, DIALOGS, MENUS, LISTS, BARS, SECTION_ICONS }
+enum class WhiteBearSlotGroup { FOUNDATION, TEXT, BUTTONS, SWITCHES, DIALOGS, MENUS, LISTS, BARS, SECTION_ICONS, FILTERS }
 
 class WhiteBearUiState private constructor(private val prefs: SharedPreferences) {
 
@@ -217,6 +251,39 @@ class WhiteBearUiState private constructor(private val prefs: SharedPreferences)
         }.apply()
     }
 
+    // ---- Filters: the measures of the head, its order and pins, and what is unfolded ----
+
+    private val filterMeasures = mutableStateMapOf<WhiteBearFilterMeasure, Float>().apply {
+        WhiteBearFilterMeasure.entries.forEach { put(it, prefs.getFloat(it.key, it.default)) }
+    }
+
+    fun filterMeasure(m: WhiteBearFilterMeasure): Float = filterMeasures[m] ?: m.default
+
+    fun updateFilterMeasure(m: WhiteBearFilterMeasure, value: Float) {
+        filterMeasures[m] = value
+        prefs.edit().putFloat(m.key, value).apply()
+    }
+
+    /** Order and pins of every filter head, as JSON per screen ([WhiteBearFilterLayout]). */
+    var filterLayout by mutableStateOf(prefs.getString(KEY_FILTER_LAYOUT, "").orEmpty())
+        private set
+
+    fun updateFilterLayout(value: String) {
+        filterLayout = value
+        prefs.edit().putString(KEY_FILTER_LAYOUT, value).apply()
+    }
+
+    fun resetFilterLayout() {
+        filterLayout = ""
+        prefs.edit().remove(KEY_FILTER_LAYOUT).apply()
+    }
+
+    fun filterFlag(name: String): Boolean = prefs.getBoolean("wb_filter_$name", false)
+
+    fun setFilterFlag(name: String, value: Boolean) {
+        prefs.edit().putBoolean("wb_filter_$name", value).apply()
+    }
+
     /** The app's own language as a BCP-47 tag; empty follows the phone. */
     var appLanguage by mutableStateOf(prefs.getString(KEY_APP_LANGUAGE, "").orEmpty())
         private set
@@ -237,6 +304,7 @@ class WhiteBearUiState private constructor(private val prefs: SharedPreferences)
         private const val KEY_BORDER_WIDTH = "wb_border_width"
         private const val KEY_RECENT_COLORS = "wb_recent_colors"
         private const val KEY_APP_LANGUAGE = "app_language"
+        private const val KEY_FILTER_LAYOUT = "wb_filter_layout"
         private const val MAX_RECENTS = 8
 
         private val INHERITS = mapOf(
