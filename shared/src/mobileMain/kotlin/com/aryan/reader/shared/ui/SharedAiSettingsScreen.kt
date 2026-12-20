@@ -29,11 +29,13 @@ import com.aryan.reader.shared.ui.whitebear.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import com.aryan.reader.shared.ui.whitebear.HorizontalDivider
+import com.aryan.reader.shared.ui.whitebear.MenuRole
+import com.aryan.reader.shared.ui.whitebear.OutlinedButton
+import com.aryan.reader.shared.ui.whitebear.WbMenuIcons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -100,7 +102,7 @@ data class SharedAiSettingsStrings(
     val backDescription: String,
     val savedKeys: String,
     val noKeySaved: String,
-    val savedKeyStatus: (String) -> String = { "Saved key: $it" },
+    val savedKeyStatus: (String) -> String = { com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_saved_key", "Saved key: %1\$s", it) },
     val addOrReplaceKey: String,
     val providerLabel: String,
     val apiKeyLabel: String,
@@ -154,45 +156,45 @@ data class SharedAiSettingsStrings(
     val backendStatusHasWorkerUrl: Boolean = false,
     // Universal-provider additions. Defaults are English so hosts that do not
     // localize yet still render correctly.
-    val providersSectionTitle: String = "Providers",
+    val providersSectionTitle: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_providers", "Providers"),
     val providersSectionDescription: String =
-        "Add any provider you have a key for. Models are listed from the provider when it supports it.",
-    val noProvidersYet: String = "No providers yet. Add one to connect your own API key.",
-    val addProviderAction: String = "Add provider",
-    val addProviderTitle: String = "Add provider",
-    val providerNameLabel: String = "Name",
-    val providerBaseUrlLabel: String = "Base URL",
+        com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_providers_desc", "Add any provider you have a key for. Models are listed from the provider when it supports it."),
+    val noProvidersYet: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_no_providers", "No providers yet. Add one to connect your own API key."),
+    val addProviderAction: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_add_provider", "Add provider"),
+    val addProviderTitle: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_add_provider", "Add provider"),
+    val providerNameLabel: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_provider_name", "Name"),
+    val providerBaseUrlLabel: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_base_url", "Base URL"),
     val providerBaseUrlHint: String = "https://api.example.com/v1",
-    val providerPresetLabel: String = "Provider",
-    val providerPresetCustom: String = "Custom provider",
-    val providerPresetKnownHint: String = "This provider's endpoint is known — just paste your key.",
-    val providerAlreadyAdded: String = "That provider is already added.",
-    val providerAdvancedLabel: String = "Use max_completion_tokens",
+    val providerPresetLabel: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_preset", "Provider"),
+    val providerPresetCustom: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_preset_custom", "Custom provider"),
+    val providerPresetKnownHint: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_preset_known", "This provider’s endpoint is known — just paste your key."),
+    val providerAlreadyAdded: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_already_added", "That provider is already added."),
+    val providerAdvancedLabel: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_max_completion_tokens", "Use max_completion_tokens"),
     val providerAdvancedDescription: String =
-        "Both fields only cap how long the reply can be. Newer OpenAI-style APIs renamed max_tokens to max_completion_tokens; older and self-hosted APIs reject the new name. Turn this on only if the provider complains about max_tokens.",
-    val providerNameRequired: String = "Enter a name.",
-    val providerBaseUrlInvalid: String = "Enter a valid http(s) base URL. http is only allowed for local servers.",
-    val refreshModelsAction: String = "Refresh models",
-    val modelsUnavailableHint: String = "Couldn't list models. Add a model ID instead.",
-    val modelsNeedKeyHint: String = "Save a key to load this provider's models.",
-    val addModelAction: String = "Add model ID",
-    val addModelTitle: String = "Add model",
-    val modelIdLabel: String = "Model ID",
-    val modelNameLabel: String = "Display name (optional)",
-    val modelIdRequired: String = "Enter a model ID.",
-    val removeProviderTitle: (String) -> String = { "Remove $it?" },
+        com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_max_completion_tokens_desc", "Both fields only cap how long the reply can be. Newer OpenAI-style APIs renamed max_tokens to max_completion_tokens; older and self-hosted APIs reject the new name. Turn this on only if the provider complains about max_tokens."),
+    val providerNameRequired: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_name_required", "Enter a name."),
+    val providerBaseUrlInvalid: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_base_url_invalid", "Enter a valid http(s) base URL. http is only allowed for local servers."),
+    val refreshModelsAction: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_refresh_models", "Refresh models"),
+    val modelsUnavailableHint: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_models_unavailable", "Couldn’t list models. Add a model ID instead."),
+    val modelsNeedKeyHint: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_models_need_key", "Save a key to load this provider’s models."),
+    val addModelAction: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_add_model_id", "Add model ID"),
+    val addModelTitle: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_add_model", "Add model"),
+    val modelIdLabel: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_model_id", "Model ID"),
+    val modelNameLabel: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_model_name", "Display name (optional)"),
+    val modelIdRequired: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_model_id_required", "Enter a model ID."),
+    val removeProviderTitle: (String) -> String = { com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_remove_provider_q", "Remove %1\$s?", it) },
     val removeProviderDescription: String =
-        "This removes the provider and its saved key. Models already selected for a feature are cleared.",
-    val removeModelDescription: String = "Remove model",
-    val customModelBadge: String = "Added by you",
-    val searchModelsLabel: String = "Search models",
-    val customProviderBadge: String = "Custom",
-    val readAloudOnlyBadge: String = "Read aloud only",
-    val readAloudOnlyHint: String = "Read-aloud voice provider — not used for text AI.",
-    val addTtsModelAction: String = "Add TTS model",
-    val addVoiceAction: String = "Add voice ID",
-    val voiceNameLabel: String = "Voice name (optional)",
-    val modelsCountLabel: (Int) -> String = { "$it models" },
+        com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_remove_provider_desc", "This removes the provider and its saved key. Models already selected for a feature are cleared."),
+    val removeModelDescription: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_remove_model", "Remove model"),
+    val customModelBadge: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_added_by_you", "Added by you"),
+    val searchModelsLabel: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_search_models", "Search models"),
+    val customProviderBadge: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_custom", "Custom"),
+    val readAloudOnlyBadge: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_read_aloud_only", "Read aloud only"),
+    val readAloudOnlyHint: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_read_aloud_only_hint", "Read-aloud voice provider — not used for text AI."),
+    val addTtsModelAction: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_add_tts_model", "Add TTS model"),
+    val addVoiceAction: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_add_voice_id", "Add voice ID"),
+    val voiceNameLabel: String = com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_voice_name", "Voice name (optional)"),
+    val modelsCountLabel: (Int) -> String = { com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_models_count", "Models: %1\$d", it) },
 )
 
 /** Android-parity AI/BYOK settings UI. Secure storage and persistence stay platform-owned. */
@@ -615,6 +617,7 @@ fun SharedAiSettingsScreen(
                                 updateSettings(currentSettings.copy(ttsModel = ""))
                                 ttsModelMenuExpanded = false
                             },
+                            iconColumn = true,
                         )
                         ttsOptions.forEach { option ->
                             DropdownMenuItem(
@@ -626,11 +629,12 @@ fun SharedAiSettingsScreen(
                                 trailingIcon = if (option.id == currentSettings.ttsModel) {
                                     { Icon(Icons.Default.Check, contentDescription = null) }
                                 } else null,
+                                iconColumn = true,
                             )
                         }
                         DropdownMenuItem(
                             text = { Text(strings.addTtsModelAction) },
-                            leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
+                            icon = WbMenuIcons.Add, role = MenuRole.Mark, opens = true,
                             onClick = {
                                 ttsModelMenuExpanded = false
                                 addModelSlot = SharedAddModelTarget.TTS
@@ -838,7 +842,7 @@ fun SharedAiSettingsScreen(
                             }
                             DropdownMenuItem(
                                 text = { Text(strings.addVoiceAction) },
-                                leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
+                                icon = WbMenuIcons.Add, role = MenuRole.Mark, opens = true,
                                 onClick = {
                                     fishVoiceMenuExpanded = false
                                     addModelSlot = SharedAddModelTarget.FISH_VOICE
@@ -930,6 +934,7 @@ fun SharedAiSettingsScreen(
     }
     providerToRemove?.let { provider ->
         AlertDialog(
+            destructive = true,
             onDismissRequest = { providerToRemove = null },
             title = { Text(strings.removeProviderTitle(provider.label)) },
             text = { Text(strings.removeProviderDescription) },
@@ -1129,6 +1134,7 @@ private fun SharedProviderRow(
     supportingText: String? = null,
 ) {
     ListItem(
+        leadingContent = { Icon(WbMenuIcons.Security, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(MenuRole.Contact)) },
         headlineContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(provider.label)
@@ -1138,7 +1144,9 @@ private fun SharedProviderRow(
                     .takeIf { !isKnownReaderAiProviderBaseUrl(provider.baseUrl) }
                 if (rowBadge != null) {
                     Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        // 白い熊: a badge is an outlined label, never a fill.
+                        color = androidx.compose.ui.graphics.Color.Transparent,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                         shape = MaterialTheme.shapes.small,
                         modifier = Modifier.padding(start = 8.dp),
                     ) {
@@ -1163,7 +1171,7 @@ private fun SharedProviderRow(
                     return@Column
                 }
                 when {
-                    loading -> Text("Loading models…", style = MaterialTheme.typography.bodySmall)
+                    loading -> Text(com.aryan.reader.shared.ui.whitebear.wbText("wb_up_ai_loading_models", "Loading models…"), style = MaterialTheme.typography.bodySmall)
                     maskedKey.isBlank() -> Text(
                         strings.modelsNeedKeyHint,
                         style = MaterialTheme.typography.bodySmall,
@@ -1182,7 +1190,7 @@ private fun SharedProviderRow(
         },
         trailingContent = {
             IconButton(onClick = onRemove) {
-                Icon(Icons.Default.Delete, contentDescription = null)
+                Icon(Icons.Default.Delete, contentDescription = strings.deleteAction, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(MenuRole.Delete))
             }
         },
     )
@@ -1248,6 +1256,7 @@ private fun SharedAiModelPickerDialog(
                             trailingIcon = if (selectedId.isBlank()) {
                                 { Icon(Icons.Default.Check, contentDescription = null) }
                             } else null,
+                            iconColumn = true,
                         )
                     }
                     providerOrder.forEach { providerId ->
@@ -1285,6 +1294,7 @@ private fun SharedAiModelPickerDialog(
                                 trailingIcon = if (option.id == selectedId) {
                                     { Icon(Icons.Default.Check, contentDescription = null) }
                                 } else null,
+                                iconColumn = true,
                             )
                         }
                     }
@@ -1292,7 +1302,7 @@ private fun SharedAiModelPickerDialog(
                         HorizontalDivider(modifier = Modifier.padding(vertical = SharedSpacing.Sm))
                         DropdownMenuItem(
                             text = { Text(strings.addModelAction) },
-                            leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
+                            icon = WbMenuIcons.Add, role = MenuRole.Mark, opens = true,
                             onClick = { onAddModel(providers.firstOrNull()?.id.orEmpty()) },
                         )
                     }
@@ -1373,6 +1383,7 @@ private fun SharedProviderPickerDialog(
                 LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
                     items(availablePresets, key = { it.id }) { preset ->
                         ListItem(
+                            leadingContent = { Icon(WbMenuIcons.Sync, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(MenuRole.Connect)) },
                             headlineContent = { Text(preset.label) },
                             supportingContent = { Text(preset.baseUrl, style = MaterialTheme.typography.bodySmall) },
                             modifier = Modifier.clickable { onPickPreset(preset) },
@@ -1381,6 +1392,7 @@ private fun SharedProviderPickerDialog(
                     item {
                         HorizontalDivider(modifier = Modifier.padding(vertical = SharedSpacing.Xs))
                         ListItem(
+                            leadingContent = { Icon(WbMenuIcons.Edit, contentDescription = null, tint = com.aryan.reader.shared.ui.whitebear.whiteBearRoleColor(MenuRole.Mark)) },
                             headlineContent = { Text(strings.providerPresetCustom) },
                             supportingContent = {
                                 Text(strings.providerBaseUrlHint, style = MaterialTheme.typography.bodySmall)

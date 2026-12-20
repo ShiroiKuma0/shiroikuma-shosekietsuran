@@ -871,7 +871,8 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
                 textDimFactorLight = prefs.getFloat(KEY_APP_TEXT_DIM_FACTOR_LIGHT, prefs.getFloat(KEY_APP_TEXT_DIM_FACTOR, 1.0f)),
                 textDimFactorDark = prefs.getFloat(KEY_APP_TEXT_DIM_FACTOR_DARK, prefs.getFloat(KEY_APP_TEXT_DIM_FACTOR, 1.0f)),
                 seedColor = if (prefs.contains(KEY_APP_SEED_COLOR)) androidx.compose.ui.graphics.Color(prefs.getInt(KEY_APP_SEED_COLOR, 0)) else null,
-                winterThemeEnabled = prefs.getBoolean(KEY_APP_WINTER_THEME_ENABLED, true),
+                // 白い熊: upstream turns the snow on by default; here it is off until switched on.
+                winterThemeEnabled = prefs.getBoolean(KEY_APP_WINTER_THEME_ENABLED, false),
                 fontPreference = loadAppFontPreference(prefs),
                 customThemes = loadCustomAppThemes(prefs),
             )

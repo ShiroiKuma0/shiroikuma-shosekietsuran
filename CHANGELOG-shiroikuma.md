@@ -2,6 +2,68 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
+## Unreleased
+
+### 白い熊 書籍閲覧
+
+- Rebased onto Episteme v1.0.62; the build counter starts again at +000.
+- **The Winter theme is off until switched on.** Upstream turns the snow on by default; here “Winter theme” in App Theme starts off.
+- **Table of contents.** Upstream's EPUB 3 navigation document is read first, its NCX fallback second; our contents-page table of contents still stands in when either names next to nothing. Cached books are parsed again once.
+- **AI provider settings.** Upstream's new texts for providers, models and voices, which it wrote in English in code, are shown in Japanese. The screen follows the theme: “Add provider” and the model buttons are pills; “Add model ID”, “Add TTS model” and “Add voice ID” are rows with a plus icon and a ›; a provider row has a key icon and a red bin; “Remove provider?” has the red frame of a deleting dialog; the “Custom” and “Read aloud only” badges are outlined, not filled; the preset list has icons.
+- The line-height limits of the reader format sheet (down to 0.3) are carried into upstream's new defaults file.
+- Japanese for upstream's new strings (“Winter theme” and its description).
+
+### Upstream Episteme v1.0.62
+
+**Winter theme**
+
+- Added a Winter theme (toggleable in App Theme) with falling snow, settling snow drifts, and frosted Continue Reading and book cards across the home library.
+- Respects reduced motion and e-ink display mode by rendering static settled snow without continuous animation.
+
+**BYOK AI & TTS**
+
+- Replaced the fixed Gemini/Groq setup with user-added BYOK providers supporting OpenAI-compatible and native Gemini APIs, with one-tap presets for 20 providers (Gemini, OpenAI, Claude, Groq, OpenRouter, DeepSeek, xAI, Mistral, Together, Cerebras, Fireworks, Perplexity, Moonshot, Z.AI, NVIDIA, SambaNova, DeepInfra, Nebius, Novita, and Cohere).
+- Legacy Gemini and Groq keys continue to appear as provider rows, and custom providers are stored encrypted with Android Keystore.
+- Fetches available models live per saved key in parallel (with Gemini generation-method filtering) and lets you add custom model IDs and names to any provider.
+- Saved Fish Audio keys now appear in the providers list with a read-aloud badge and key status; removing the row clears the Fish key and TTS selection.
+- Cloud TTS pickers (Gemini and Fish) now accept provider-scoped and custom models from live listings, preserve user-added models, and normalize retired or mismatched speaker IDs automatically.
+- Replaced the overflowing add-provider dropdown with a bounded picker dialog that stays clear of the system navigation bar, and improved error messages for 400, 401, 404 (missing model), and 429 responses.
+
+**PDF reader & annotations**
+
+- Replaced the wide PDF annotation side arc with a slim scrollable vertical rail and hid the annotation dock while actively drawing so it stays out of the way.
+- Improved annotation dock footprint and layout: minimized docks collapse to a compact handle on every edge, snap previews are more reliable, and floating docks use a compact 5×2 tool palette.
+- Fixed zoom flashing and snapping back to 100% in paginated PDFs with realistic page turns enabled (#582).
+- Fixed inaccurate PDF reading progress by tracking the visible spread end, refreshing saves when layout or spread settings change, mirroring Text View progress back to the source PDF, and rounding progress consistently across Home and Library cards.
+- Added a consistent pagination viewer backdrop outside PDF pages so realistic page turns no longer reveal the app theme behind the sheet.
+
+**PDF reflow (Text View)**
+
+- Added multi-column layout detection, table parsing, image downscaling, footnotes, and drop cap support.
+- Improved text grouping and element ordering, and added staleness checks so outdated cached reflow output regenerates automatically.
+
+**EPUB reader & annotations**
+
+- Added support for EPUB 3 navigation document tables of contents when valid (with NCX fallback) and fixed flattening so entries grouped under target-less headers are no longer dropped. Existing affected books re-extract automatically once.
+- Fixed selection popup dismissal taps leaking through to reader chrome, links, page turns, and other tap actions across EPUB and PDF readers.
+- Fixed mobile annotation sheets so the note field clears the keyboard (IME) instead of rendering behind it (#626).
+
+**Read-aloud (TTS)**
+
+- Added a session wake lock and decoupled page/chapter chaining from the Compose lifecycle so background playback reliably continues across page and chapter boundaries with the screen off.
+- Unified the Gemini TTS voice catalog in shared code and fixed a drifted voice description.
+
+**Library & account**
+
+- Fixed the library filter sheet clipping tags and crushing the Apply button on shorter screens by making filter sections scroll above a pinned action row (#655).
+- Fixed Pro accounts hitting out-of-credits gates on paid AI features by resolving Pro across legacy and active entitlement sources, keeping last known entitlements on transient listener errors, and centralizing paid AI rules (summaries and Smart Dictionary are included with Pro; recaps still require balance).
+
+**Performance & stability**
+
+- Optimized PDF text selection and background tasks with re-entrant PDFium locking, foreground interaction priority so background indexing yields during selection drags, and windowed text fetching.
+- Reduced unnecessary work with lifecycle-aware UI state collection, lightweight file-name-only database queries, and caching optimizations.
+- Bug fixes and performance upgrades.
+
 ## 1.0.61+011 — 2026-12-20
 
 ### 白い熊 書籍閲覧
