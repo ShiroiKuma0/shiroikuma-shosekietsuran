@@ -2,16 +2,18 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
-## Unreleased
+## 1.0.62+001 — 2026-12-20
 
 ### 白い熊 書籍閲覧
 
 - Rebased onto Episteme v1.0.62; the build counter starts again at +000.
+- **First release with the filter look** of 1.0.61+011, which was built but not released: one head for the library home, “Listen” and the annotation library — search field with the count, a share bar of the reading states, filter tokens, a fold-under with live filtering, chips that are dragged to reorder and pin, and a “Filters” section on the UI page. The full list is in the section “1.0.61+011” below.
 - **The Winter theme is off until switched on.** Upstream turns the snow on by default; here “Winter theme” in App Theme starts off.
 - **Table of contents.** Upstream's EPUB 3 navigation document is read first, its NCX fallback second; our contents-page table of contents still stands in when either names next to nothing. Cached books are parsed again once.
 - **AI provider settings.** Upstream's new texts for providers, models and voices, which it wrote in English in code, are shown in Japanese. The screen follows the theme: “Add provider” and the model buttons are pills; “Add model ID”, “Add TTS model” and “Add voice ID” are rows with a plus icon and a ›; a provider row has a key icon and a red bin; “Remove provider?” has the red frame of a deleting dialog; the “Custom” and “Read aloud only” badges are outlined, not filled; the preset list has icons.
 - The line-height limits of the reader format sheet (down to 0.3) are carried into upstream's new defaults file.
 - Japanese for upstream's new strings (“Winter theme” and its description).
+- `shiroikuma-shosekietsuran_1.0.62+001_arm64-v8a.apk`, signed; version code 660031. (`1.0.62+000`, version code 660030, was the first build on the new base and was not released.)
 
 ### Upstream Episteme v1.0.62
 
