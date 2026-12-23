@@ -2,6 +2,21 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
+## 1.0.62+004 — 2026-12-23
+
+### 白い熊 書籍閲覧
+
+- **Books with several authors.** An author tag such as “John Doe & Jane Doe” is read as two authors. The author filter of the library lists each of them once, searching it for “Doe” finds both, and choosing one shows every book they wrote, alone or with others; the tag filter then offers the tags of those books too. A tap on a name in the author line under a book filters by that name. The author field of the metadata editor suggests single names and completes the one after the last “&”.
+- **EPUBs with several author tags.** An EPUB that lists its authors in separate tags is shown with all of them, joined as “John Doe & Jane Doe”; before, only the first was read. A person marked in the file only as an illustrator, translator or the like is not counted as an author, unless nobody is marked as one. Cached books are parsed again once.
+- **Kindle and FB2 files with several authors.** All authors of a MOBI file are read, not only the first, and those of an FB2 file are joined by “&” instead of commas, so the author filter lists each of them. In an FB2 file only the authors of the book count, no longer the maker of the file or the authors of the original of a translation; opening such a book no longer runs all names together.
+- **Books already in the library** are read once more in the background on the first start and their authors corrected; an author edited by hand stays.
+- **Metadata editor.** Saving other changes to an EPUB with several author tags no longer drops the further ones.
+- `shiroikuma-shosekietsuran_1.0.62+004_arm64-v8a.apk`, signed; version code 660034. (`1.0.62+002` and `1.0.62+003` were built but not released.)
+
+### Upstream Episteme
+
+Nothing new: the base is v1.0.62, as in 1.0.62+001.
+
 ## 1.0.62+001 — 2026-12-20
 
 ### 白い熊 書籍閲覧
