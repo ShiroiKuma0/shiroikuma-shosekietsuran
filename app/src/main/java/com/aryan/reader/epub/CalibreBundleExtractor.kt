@@ -8,6 +8,9 @@ import androidx.core.net.toUri
 import com.aryan.reader.BookImporter
 import com.aryan.reader.FileType
 import com.aryan.reader.data.AndroidBookArtifactStore
+import com.aryan.reader.shared.reader.epubAuthorLine
+import com.aryan.reader.shared.reader.parseEpubCreators
+import com.aryan.reader.shared.reader.parseMobileOpfMetaElements
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.w3c.dom.Element
@@ -119,9 +122,7 @@ object CalibreBundleExtractor {
                         Timber.d("CalibreExtractor: Found ${titleNodes.length} dc:title nodes")
                         if (titleNodes.length > 0) title = titleNodes.item(0).textContent
 
-                        val authorNodes = metadata.getElementsByTagName("dc:creator")
-                        Timber.d("CalibreExtractor: Found ${authorNodes.length} dc:creator nodes")
-                        if (authorNodes.length > 0) author = authorNodes.item(0).textContent
+                        author = epubAuthorLine(parseEpubCreators(opfData!!), parseMobileOpfMetaElements(opfData!!))
 
                         val descNodes = metadata.getElementsByTagName("dc:description")
                         Timber.d("CalibreExtractor: Found ${descNodes.length} dc:description nodes")

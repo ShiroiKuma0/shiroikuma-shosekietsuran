@@ -401,7 +401,10 @@ class SharedEpubPackageLoaderTest {
                       <title>Unprefixed ignored</title>
                       <wrapper><dc:title>Nested ignored</dc:title></wrapper>
                       <dc:title>Direct Android title</dc:title>
-                      <dc:creator>Direct author</dc:creator>
+                      <dc:creator opf:role="aut">Direct author</dc:creator>
+                      <dc:creator id="c2">Second author</dc:creator>
+                      <dc:creator id="c3">Painter</dc:creator>
+                      <meta refines="#c3" property="role">ill</meta>
                       <opf:meta name="calibre:series" content="Fallback ignored"/>
                       <meta name="calibre:series" content="Primary series"/>
                     </metadata><manifest/><spine/></package>
@@ -412,7 +415,7 @@ class SharedEpubPackageLoaderTest {
         val book = SharedEpubPackageLoader.load(archive, "metadata", "fallback-name.epub")
 
         assertEquals("Direct Android title", book.title)
-        assertEquals("Direct author", book.author)
+        assertEquals("Direct author & Second author", book.author)
         assertEquals("Primary series", book.seriesName)
     }
 

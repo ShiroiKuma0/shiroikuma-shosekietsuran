@@ -281,6 +281,18 @@ class RecentFileDaoMetadataExtractionTest {
         assertNull(saved.customName)
     }
 
+    @Test
+    fun `completing the authors spares an edited author`() = runTest {
+        dao.insertOrUpdateFile(recentFileEntity())
+        assertEquals(1, dao.completeExtractedAuthor("book-1", "Author", null, "Author & Second"))
+        assertEquals("Author & Second", dao.getFileByBookId("book-1")!!.author)
+        assertEquals("Author & Second", dao.getFileByBookId("book-1")!!.originalAuthor)
+
+        dao.insertOrUpdateFile(recentFileEntity(bookId = "book-2").copy(author = "Edited", originalAuthor = "Author"))
+        assertEquals(0, dao.completeExtractedAuthor("book-2", "Edited", "Edited", "Author & Second"))
+        assertEquals("Edited", dao.getFileByBookId("book-2")!!.author)
+    }
+
     private fun recentFileEntity(
         bookId: String = "book-1",
         timestamp: Long = 1_000L,

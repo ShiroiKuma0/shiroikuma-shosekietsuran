@@ -1,6 +1,8 @@
 package com.aryan.reader
 
 import android.util.Xml
+import com.aryan.reader.shared.reader.epubAuthorLine
+import com.aryan.reader.shared.reader.parseEpubCreators
 import com.aryan.reader.shared.reader.parseMobileOpfMetaElements
 import com.aryan.reader.shared.reader.resolveMobileEpubSeries
 import org.xmlpull.v1.XmlPullParser
@@ -22,7 +24,9 @@ internal data class EmbeddedEbookMetadata(
     val language: String? = null,
     val publicationDate: String? = null,
     val rating: Double? = null,
-    val isbn: String? = null
+    val isbn: String? = null,
+    /** What earlier builds read as the author of this file, see [WhiteBearAuthorBackfill]. */
+    val earlierAuthors: List<String> = emptyList()
 )
 
 internal data class EmbeddedEbookCover(
@@ -115,7 +119,7 @@ internal object EmbeddedEbookMetadataExtractor {
         val series = resolveMobileEpubSeries(metaElements)
         return EmbeddedEbookMetadata(
             title = opf.tagText("title"),
-            author = opf.tagText("creator"),
+            author = epubAuthorLine(parseEpubCreators(opf), metaElements),
             description = opf.tagInnerContent("description"),
             seriesName = series?.name,
             seriesIndex = series?.index,
@@ -125,7 +129,8 @@ internal object EmbeddedEbookMetadataExtractor {
             language = opf.tagText("language"),
             publicationDate = opf.epubPublicationDate(),
             rating = metaElements.firstOrNull { it.name == "calibre:rating" }?.content?.toDoubleOrNull(),
-            isbn = opf.epubIsbn()
+            isbn = opf.epubIsbn(),
+            earlierAuthors = listOfNotNull(opf.tagText("creator"))
         )
     }
 
@@ -303,6 +308,8 @@ internal object EmbeddedEbookMetadataExtractor {
         var inAuthor = false
         var inBody = false
         var inCoverPage = false
+        val collector = Fb2AuthorCollector()
+        val allNames = mutableListOf<String>()
         val authorParts = mutableListOf<String>()
         var coverImageId: String? = null
         var cover: EmbeddedEbookCover? = null
@@ -311,7 +318,9 @@ internal object EmbeddedEbookMetadataExtractor {
         while (event != XmlPullParser.END_DOCUMENT) {
             when (event) {
                 XmlPullParser.START_TAG -> {
-                    when (parser.name.localXmlName()) {
+                    val tag = parser.name.localXmlName()
+                    collector.start(tag)
+                    when (tag) {
                         "body" -> inBody = true
                         "coverpage" -> {
                             if (!inBody) inCoverPage = true
@@ -333,9 +342,10 @@ internal object EmbeddedEbookMetadataExtractor {
                             }
                         }
                         "first-name", "middle-name", "last-name", "nickname" -> {
-                            if (inAuthor) {
-                                parser.nextTextOrNull()?.let(authorParts::add)
-                            }
+                            val text = parser.nextTextOrNull()
+                            collector.part(tag, text)
+                            if (inAuthor) text?.let(authorParts::add)
+                            if (tag != "nickname") text?.let(allNames::add)
                         }
                         "image" -> {
                             if (inCoverPage && coverImageId == null) {
@@ -363,6 +373,7 @@ internal object EmbeddedEbookMetadataExtractor {
                     }
                 }
                 XmlPullParser.END_TAG -> {
+                    collector.end(parser.name.localXmlName())
                     when (parser.name.localXmlName()) {
                         "body" -> inBody = false
                         "coverpage" -> inCoverPage = false
@@ -381,9 +392,10 @@ internal object EmbeddedEbookMetadataExtractor {
 
         return EmbeddedEbookMetadata(
             title = title,
-            author = authors.distinct().joinToString(", ").takeIf { it.isNotBlank() },
+            author = collector.line(),
             cover = cover,
-            subjects = genres.distinct()
+            subjects = genres.distinct(),
+            earlierAuthors = listOf(authors.distinct().joinToString(", "), allNames.joinToString(" "))
         )
     }
 
@@ -419,7 +431,8 @@ internal object EmbeddedEbookMetadataExtractor {
             seriesName = exth.seriesName,
             seriesIndex = exth.seriesIndex,
             cover = cover,
-            subjects = exth.subjects
+            subjects = exth.subjects,
+            earlierAuthors = exth.earlierAuthors
         )
     }
 
@@ -512,7 +525,7 @@ internal object EmbeddedEbookMetadataExtractor {
         val fullNameLength = header.u32(16 + 72).toInt()
         val fullName = header.safeString(fullNameOffset, fullNameLength, charset)
         var exthTitle: String? = null
-        var author: String? = null
+        val authors = mutableListOf<String>()
         var coverOffset: Int? = null
         var seriesName: String? = null
         var seriesIndexValue: String? = null
@@ -535,7 +548,7 @@ internal object EmbeddedEbookMetadataExtractor {
                 val dataSize = size - 8
                 when (type) {
                     99 -> exthTitle = exthTitle ?: header.safeString(dataOffset, dataSize, charset)
-                    100 -> author = author ?: header.safeString(dataOffset, dataSize, charset)
+                    100 -> header.safeString(dataOffset, dataSize, charset)?.takeUnlessBlank()?.let(authors::add)
                     105 -> header.safeString(dataOffset, dataSize, charset)?.let(subjects::add)
                     201 -> coverOffset = coverOffset ?: header.u32(dataOffset).toInt().takeIf { dataSize >= 4 }
                     503 -> exthTitle = exthTitle ?: header.safeString(dataOffset, dataSize, charset)
@@ -550,11 +563,13 @@ internal object EmbeddedEbookMetadataExtractor {
 
         return MobiExthMetadata(
             title = exthTitle.takeUnlessBlank() ?: fullName.takeUnlessBlank(),
-            author = author.takeUnlessBlank(),
+            author = kindleAuthorLine(authors.map { it.decodeEntities() }),
             coverOffset = coverOffset,
             seriesName = seriesName.takeUnlessBlank(),
             seriesIndex = seriesIndexValue?.trim()?.toDoubleOrNull(),
-            subjects = subjects.distinct()
+            subjects = subjects.distinct(),
+            earlierAuthors = listOfNotNull(authors.firstOrNull()) +
+                authors.joinToString("; ") + authors.joinToString("; ") { it.decodeEntities() }
         )
     }
 
@@ -820,6 +835,7 @@ internal object EmbeddedEbookMetadataExtractor {
         val coverOffset: Int? = null,
         val seriesName: String? = null,
         val seriesIndex: Double? = null,
-        val subjects: List<String> = emptyList()
+        val subjects: List<String> = emptyList(),
+        val earlierAuthors: List<String> = emptyList()
     )
 }

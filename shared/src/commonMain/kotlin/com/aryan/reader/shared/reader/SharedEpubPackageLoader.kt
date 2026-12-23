@@ -168,7 +168,17 @@ object SharedEpubPackageLoader {
         val resolvedMetadata = resolveMobileEpubMetadata(
             sourceFileName = fileName,
             title = metadata.firstChildNamed("dc:title")?.textContent()?.decodeEpubEntities(),
-            author = metadata.firstChildNamed("dc:creator")?.textContent()?.decodeEpubEntities(),
+            author = epubAuthorLine(
+                metadata.androidMetadataChildren("dc:creator").map { creator ->
+                    EpubCreator(
+                        name = creator.textContent().decodeEpubEntities(),
+                        id = creator.attribute("id"),
+                        role = creator.attribute("opf:role") ?: creator.attribute("role")
+                    )
+                },
+                metadata.androidMetadataChildren("meta", "opf:meta")
+                    .map(SharedXmlDocumentNode::toMobileEpubMetaElement)
+            ),
             language = metadata.firstChildNamed("dc:language")?.textContent()?.decodeEpubEntities(),
             description = metadata.firstChildNamed("dc:description")?.textContent()?.decodeEpubEntities(),
             metaElements = metadata.androidMetadataChildren("meta", "opf:meta")

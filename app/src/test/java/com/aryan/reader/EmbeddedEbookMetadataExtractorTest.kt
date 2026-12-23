@@ -31,6 +31,7 @@ class EmbeddedEbookMetadataExtractorTest {
                     <metadata>
                         <dc:title>Folder EPUB</dc:title>
                         <dc:creator>Octavia Butler</dc:creator>
+                        <dc:creator>Jane Doe</dc:creator>
                         <dc:description>&lt;p&gt;Folder summary&lt;/p&gt;</dc:description>
                         <meta content="Baldur's Gate" name="calibre:series"/>
                         <meta content="3" name="calibre:series_index"/>
@@ -51,7 +52,8 @@ class EmbeddedEbookMetadataExtractorTest {
         )
 
         assertEquals("Folder EPUB", metadata.title)
-        assertEquals("Octavia Butler", metadata.author)
+        assertEquals("Octavia Butler & Jane Doe", metadata.author)
+        assertEquals(listOf("Octavia Butler"), metadata.earlierAuthors)
         assertEquals("<p>Folder summary</p>", metadata.description)
         assertEquals("Baldur's Gate", metadata.seriesName)
         assertEquals(3.0, metadata.seriesIndex)
@@ -251,6 +253,47 @@ class EmbeddedEbookMetadataExtractorTest {
 
         assertEquals("The Broken Earth", metadata.seriesName)
         assertEquals(2.0, metadata.seriesIndex)
+    }
+
+    @Test
+    fun `fb2 lists the authors of the book only`() {
+        val fb2 = """
+            <FictionBook><description>
+              <title-info><book-title>T</book-title>
+                <author><first-name>John</first-name><last-name>Doe</last-name><nickname>jd</nickname></author>
+                <author><nickname>Jane</nickname></author>
+                <translator><first-name>Tom</first-name></translator>
+              </title-info>
+              <src-title-info><author><first-name>Original</first-name></author></src-title-info>
+              <document-info><author><nickname>Scanner</nickname></author></document-info>
+            </description><body><section><author><first-name>Body</first-name></author></section></body></FictionBook>
+        """.trimIndent()
+        val metadata = EmbeddedEbookMetadataExtractor.extract(
+            FileType.FB2, "a.fb2", { ByteArrayInputStream(fb2.toByteArray()) }
+        )
+        assertEquals("John Doe & Jane", metadata.author)
+        assertEquals(
+            listOf("John Doe jd, Jane, Original, Scanner", "John Doe Tom Original Body"),
+            metadata.earlierAuthors
+        )
+        val opened = kotlinx.coroutines.runBlocking {
+            com.aryan.reader.epub.Fb2Parser(org.robolectric.RuntimeEnvironment.getApplication())
+                .createFb2Book(ByteArrayInputStream(fb2.toByteArray()), "fb2-authors", "a.fb2")
+        }
+        assertEquals("John Doe & Jane", opened.author)
+    }
+
+    @Test
+    fun `mobi reads every author record`() {
+        val bytes = minimalMobiBytes(
+            title = "T", author = "John Doe", coverBytes = onePixelPngBytes(),
+            extraRecords = listOf(exthStringRecord(100, "Jane O&#39;Doe"))
+        )
+        val metadata = EmbeddedEbookMetadataExtractor.extract(
+            FileType.MOBI, "a.mobi", { ByteArrayInputStream(bytes) }
+        )
+        assertEquals("John Doe & Jane O'Doe", metadata.author)
+        assertEquals("John Doe", metadata.earlierAuthors.first())
     }
 
     private fun zipBytes(vararg entries: Pair<String, ByteArray>): ByteArray {

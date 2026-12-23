@@ -401,6 +401,15 @@ interface RecentFileDao {
         coverMetadataParsed: Boolean
     )
 
+    /** 白い熊: replaces an author read from the file by the full one, unless the row changed meanwhile. */
+    @Query("""
+        UPDATE recent_files
+        SET author = :completed, originalAuthor = :completed
+        WHERE bookId = :bookId AND author = :stored
+        AND originalAuthor IS :original
+    """)
+    suspend fun completeExtractedAuthor(bookId: String, stored: String, original: String?, completed: String): Int
+
     @Query("UPDATE recent_files SET sourceFolderUri = NULL WHERE sourceFolderUri IS NOT NULL")
     suspend fun detachAllFolderBooks()
 

@@ -131,10 +131,7 @@ internal fun HydratedFileInfoDialog(
     }
 
     val libraryAuthors = remember(uiState.rawLibraryFiles) {
-        uiState.rawLibraryFiles
-            .mapNotNull { it.author?.trim()?.takeIf { author -> author.isNotBlank() && !author.equals("Unknown", ignoreCase = true) } }
-            .distinct()
-            .sortedBy { it.lowercase() }
+        uiState.rawLibraryFiles.distinctAuthors()
     }
 
     val resolvedItem = fileInfoItem

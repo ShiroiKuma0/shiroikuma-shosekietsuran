@@ -1024,6 +1024,10 @@ class RecentFilesRepository(
         Timber.tag(ReaderPerfLog.TAG).d("Metadata extraction batch updated ${items.size} rows.")
     }
 
+    /** 白い熊: see [WhiteBearAuthorBackfill][com.aryan.reader.WhiteBearAuthorBackfill]. */
+    suspend fun completeExtractedAuthor(bookId: String, stored: String, original: String?, completed: String): Boolean =
+        withContext(Dispatchers.IO) { recentFileDao.completeExtractedAuthor(bookId, stored, original, completed) > 0 }
+
     override suspend fun detachAllFolderBooks() = withContext(Dispatchers.IO) {
         recentFileDao.detachAllFolderBooks()
         Timber.d("Detached all folder books. They are now standard local files.")

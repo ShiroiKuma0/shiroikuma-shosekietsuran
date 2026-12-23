@@ -166,7 +166,10 @@ private fun rewriteOpf(opf: String, update: SharedEpubMetadataUpdate, coverHref:
         ?: error("EPUB package metadata section is missing.")
 
     metadata.upsertDcText("title", update.title)
-    metadata.upsertDcText("creator", update.author)
+    // 白い熊 UI: untouched authors keep their separate tags, with the roles and sort names on them.
+    if (update.author.isNullOrBlank() || update.author.trim() != metadata.authorLine()) {
+        metadata.upsertDcText("creator", update.author)
+    }
     metadata.upsertDcText("description", update.description)
     metadata.upsertMetaContent("calibre:series", update.seriesName)
     metadata.upsertMetaContent("calibre:series_index", update.seriesIndex?.formatSeriesIndex())
@@ -195,12 +198,24 @@ private fun Element.toSnapshot(): SharedEpubMetadataSnapshot {
     )
     return SharedEpubMetadataSnapshot(
         title = firstChildText("title"),
-        author = firstChildText("creator"),
+        author = authorLine(),
         description = firstChildText("description"),
         seriesName = series?.name,
         seriesIndex = series?.index
     )
 }
+
+private fun Element.authorLine(): String? = epubAuthorLine(
+    children().filter { it.localNameEquals("creator") }.map { creator ->
+        EpubCreator(
+            name = creator.text(),
+            id = creator.attr("id").takeIf { it.isNotBlank() },
+            role = creator.attributes().asList()
+                .firstOrNull { it.key.substringAfter(':').equals("role", ignoreCase = true) }?.value
+        )
+    },
+    children().filter { it.localNameEquals("meta") }.map { it.toMobileMetaElement() }
+)
 
 private fun Element.toMobileMetaElement(): MobileEpubMetaElement {
     return MobileEpubMetaElement(

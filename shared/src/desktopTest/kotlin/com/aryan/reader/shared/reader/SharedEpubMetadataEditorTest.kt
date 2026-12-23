@@ -45,6 +45,25 @@ class SharedEpubMetadataEditorTest {
     }
 
     @Test
+    fun `rewrite keeps the separate tags of unchanged authors`() = withTempDir { dir ->
+        val source = File(dir, "source.epub")
+        val output = File(dir, "output.epub")
+        val creators = """<dc:creator opf:role="aut">John Doe</dc:creator><dc:creator>Jane Doe</dc:creator>"""
+        writeEpub(source, metadata = "<metadata><dc:title>Old</dc:title>$creators</metadata>")
+        fun opf(file: File) = ZipFile(file).use { zip ->
+            zip.getInputStream(zip.entries().asSequence().first { it.name.endsWith(".opf") }).reader().readText()
+        }
+
+        val kept = SharedEpubMetadataEditor.rewrite(source, output, update().copy(author = "John Doe & Jane Doe"))
+        assertEquals("John Doe & Jane Doe", kept.author)
+        assertTrue(creators in opf(output))
+
+        val changed = SharedEpubMetadataEditor.rewrite(source, output, update().copy(author = "Jane Doe"))
+        assertEquals("Jane Doe", changed.author)
+        assertFalse("John Doe" in opf(output))
+    }
+
+    @Test
     fun `rewrite creates missing metadata elements`() = withTempDir { dir ->
         val source = File(dir, "source.epub")
         val output = File(dir, "output.epub")

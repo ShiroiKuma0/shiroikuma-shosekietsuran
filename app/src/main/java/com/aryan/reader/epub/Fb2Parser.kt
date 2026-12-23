@@ -54,7 +54,7 @@ class Fb2Parser(private val context: Context) {
             parser.setInput(streamToParse, null)
 
             var title = originalBookNameHint.substringBeforeLast(".")
-            var author = "Unknown"
+            val authors = com.aryan.reader.Fb2AuthorCollector()
             var coverImageId: String? = null
             var coverBytes: ByteArray? = null
 
@@ -125,15 +125,13 @@ class Fb2Parser(private val context: Context) {
                 when (eventType) {
                     XmlPullParser.START_TAG -> {
                         val name = parser.name.lowercase()
+                        authors.start(name)
                         when (name) {
                             "book-title" -> {
                                 title = parser.nextText().trim()
                             }
-                            "first-name", "last-name", "middle-name" -> {
-                                val namePart = parser.nextText().trim()
-                                if (namePart.isNotBlank()) {
-                                    if (author == "Unknown") author = namePart else author += " $namePart"
-                                }
+                            "first-name", "last-name", "middle-name", "nickname" -> {
+                                if (authors.inAuthor) authors.part(name, parser.nextText())
                             }
                             "body" -> {
                                 inBody = true
@@ -268,6 +266,7 @@ class Fb2Parser(private val context: Context) {
                     }
                     XmlPullParser.END_TAG -> {
                         val name = parser.name.lowercase()
+                        authors.end(name)
                         when (name) {
                             "body" -> {
                                 inBody = false
@@ -324,7 +323,7 @@ class Fb2Parser(private val context: Context) {
             return@withContext EpubBook(
                 fileName = originalBookNameHint,
                 title = title,
-                author = author,
+                author = authors.line() ?: "Unknown",
                 language = "en",
                 coverImage = coverBitmap,
                 chapters = chapters,

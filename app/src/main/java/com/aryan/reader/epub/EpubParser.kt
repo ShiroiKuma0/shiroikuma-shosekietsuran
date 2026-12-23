@@ -72,7 +72,9 @@ import com.aryan.reader.shared.reader.mobileEpubExtractionAction
 import com.aryan.reader.shared.reader.MOBILE_EPUB_MAX_METADATA_ENTRY_BYTES
 import com.aryan.reader.shared.reader.MOBILE_EPUB_MAX_CACHED_BOOK_METADATA_BYTES
 import com.aryan.reader.shared.reader.MobileEpubExtractionCacheManifest
+import com.aryan.reader.shared.reader.EpubCreator
 import com.aryan.reader.shared.reader.MOBILE_EPUB_EXTRACTION_CACHE_VERSION
+import com.aryan.reader.shared.reader.epubAuthorLine
 import com.aryan.reader.shared.reader.matchesMobileEpubExtractionCache
 import com.aryan.reader.shared.reader.sharedMediaOverlayIndex
 import com.aryan.reader.shared.reader.toMobileEpubExtractionCacheChapter
@@ -501,7 +503,16 @@ class EpubParser(private val context: Context) {
         val metadata = resolveMobileEpubMetadata(
             sourceFileName = originalFilePathOrKey,
             title = document.metadata.selectFirstChildTag("dc:title")?.textContent,
-            author = document.metadata.selectFirstChildTag("dc:creator")?.textContent,
+            author = epubAuthorLine(
+                document.metadata.selectChildTag("dc:creator").map { creator ->
+                    EpubCreator(
+                        name = creator.textContent,
+                        id = creator.getAttributeValue("id"),
+                        role = creator.getAttributeValue("opf:role") ?: creator.getAttributeValue("role")
+                    )
+                }.toList(),
+                metaElements
+            ),
             language = document.metadata.selectFirstChildTag("dc:language")?.textContent,
             description = document.metadata.selectFirstChildTag("dc:description")?.textContent,
             metaElements = metaElements

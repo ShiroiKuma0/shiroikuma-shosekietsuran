@@ -175,7 +175,7 @@ class MobiParser(private val context: Context) {
         Timber.d("Received ${parsedData.resources.size} resources from JNI.")
 
         val bookTitle = parsedData.title ?: originalBookNameHint
-        val bookAuthor = parsedData.author ?: "Unknown Author"
+        val bookAuthor = parsedData.author?.let { com.aryan.reader.kindleAuthorLine(listOf(it)) } ?: "Unknown Author"
 
         val extractionDir = extractionDirOverride?.let(ImportedFileCache::prepareDirectory)
             ?: if (parseContent) {

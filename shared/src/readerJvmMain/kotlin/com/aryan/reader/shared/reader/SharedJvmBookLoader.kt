@@ -263,7 +263,7 @@ object SharedJvmBookLoader {
                 .let { if (it.isBlank()) "" else "$it/" }
 
             val title = opf.tagText("title").ifBlank { file.nameWithoutExtension }
-            val author = opf.tagText("creator").ifBlank { null }
+            val author = epubAuthorLine(parseEpubCreators(opf), parseMobileOpfMetaElements(opf))
             val manifest = parseEpubManifest(opf)
             logJvmBookOpenTrace {
                 "event=epub_opf_ready file=\"${file.name.jvmBookOpenTracePreview(120)}\" " +

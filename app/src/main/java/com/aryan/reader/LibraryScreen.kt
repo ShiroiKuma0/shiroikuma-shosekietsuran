@@ -294,7 +294,8 @@ internal fun LibraryListItem(
     // Only a real author name can be filtered on; "No author listed" stays inert and lets
     // the tap through to the card. Null on the shelf and add-books screens, where the
     // library author filter does not apply.
-    val filterableAuthor = item.filterAuthor()?.takeIf { onAuthorClick != null }
+    val filterableAuthors = remember(item.author) { item.filterAuthors() }
+    val authorTap = rememberAuthorLineTap()
     SharedMobileLibraryBookListCardFrame(
         isAvailable = item.isAvailable,
         isSelected = isSelected,
@@ -353,17 +354,15 @@ internal fun LibraryListItem(
                     maxLines = 1,
                     minLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = if (filterableAuthor != null && isAuthorFilterActive) {
+                    color = if (onAuthorClick != null && filterableAuthors.isNotEmpty() && isAuthorFilterActive) {
                         MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
-                    modifier = if (filterableAuthor != null && onAuthorClick != null) {
-                        // Long press keeps selecting the book, so the author line does not
-                        // become a hole in the list's selection gesture.
-                        Modifier.combinedClickable(
-                            onClick = { onAuthorClick(filterableAuthor) },
-                            onLongClick = onItemLongClick
+                    onTextLayout = { authorTap.layout = it },
+                    modifier = if (filterableAuthors.isNotEmpty() && onAuthorClick != null) {
+                        Modifier.authorLineClickable(
+                            authorTap, item.cardAuthor(), filterableAuthors, onAuthorClick, onItemLongClick
                         )
                     } else {
                         Modifier

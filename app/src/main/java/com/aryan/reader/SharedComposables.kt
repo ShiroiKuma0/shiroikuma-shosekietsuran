@@ -613,8 +613,10 @@ private fun AuthorAutocompleteField(
     suggestions: List<String>
 ) {
     var expanded by remember { mutableStateOf(false) }
+    // Several authors are joined by “&”: the name being typed, after the last one, is completed.
+    val head = authorFieldHead(value)
     val matches = remember(value, suggestions) {
-        val query = value.trim()
+        val query = value.removePrefix(head).trim()
         if (query.isBlank()) {
             emptyList()
         } else {
@@ -648,7 +650,7 @@ private fun AuthorAutocompleteField(
                 DropdownMenuItem(
                     text = { Text(suggestion) },
                     onClick = {
-                        onValueChange(suggestion)
+                        onValueChange(head + suggestion)
                         expanded = false
                     }
                 )
@@ -1005,15 +1007,6 @@ fun RecentFileItem.cardAuthor(): String {
     return author
         ?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
         ?: UNKNOWN_AUTHOR_LABEL
-}
-
-/**
- * 白い熊 UI: the author exactly as the library author filter keys it — trimmed, and null
- * when the book has nothing worth filtering by. The filter row, the tap-the-author-name
- * shortcut and the visible-books predicate all go through this so they cannot drift apart.
- */
-fun RecentFileItem.filterAuthor(): String? {
-    return author?.trim()?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
 }
 
 fun RecentFileItem.progressPercentValue(): Int {
