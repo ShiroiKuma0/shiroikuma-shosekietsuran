@@ -2,6 +2,19 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
+## 1.0.62+006 — 2026-12-25
+
+### 白い熊 書籍閲覧
+
+- **New books keep their author and cover.** When a second rescan followed right behind the one that found a new book, it cancelled the reading of that book's author and cover, and nothing started it again until another book arrived or a full sync ran. A rescan now starts it whenever books are still waiting for it.
+- **An interrupted reading keeps its results.** Books already read when a rescan interrupts are saved; the one being read at that moment is read again next time, not recorded as having no author and no cover. With several synced directories, one no longer cancels the reading of another.
+- **EPUB metadata is read directly from its place in the file.** Title, author, tags, series and cover are looked up in the zip's own table of contents; before, everything stored ahead of them was unpacked first, more than once per book. This spares processor time when many books are added. A file whose table of contents is damaged is read the old way.
+- `shiroikuma-shosekietsuran_1.0.62+006_arm64-v8a.apk`, signed; version code 660036. (`1.0.62+005` was built but not released.)
+
+### Upstream Episteme
+
+Nothing new: the base is v1.0.62, as in 1.0.62+001.
+
 ## 1.0.62+004 — 2026-12-23
 
 ### 白い熊 書籍閲覧
