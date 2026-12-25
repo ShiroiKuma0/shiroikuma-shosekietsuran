@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import android.widget.Toast
+import com.aryan.reader.pdf.whiteBearTextMagnifier
 import com.aryan.reader.copyPlainTextToClipboard
 import androidx.compose.ui.unit.isSpecified
 import androidx.annotation.RequiresApi
@@ -36,7 +37,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.magnifier
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import com.aryan.reader.shared.ui.whitebear.AlertDialog
@@ -112,7 +112,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -2017,15 +2016,11 @@ internal fun PaginatedReaderContent(
             var rootCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
             var magnifierCenter by remember { mutableStateOf(Offset.Unspecified) }
 
-            val magnifierModifier = if (magnifierCenter.isSpecified) {
-                Modifier.magnifier(
-                    sourceCenter = { magnifierCenter },
-                    zoom = 1.5f,
-                    size = DpSize(140.dp, 48.dp),
-                    cornerRadius = 24.dp,
-                    elevation = 4.dp
-                )
-            } else Modifier
+            // shiroikuma fork: the wide lens clear of the finger, as in a PDF.
+            val magnifierModifier = whiteBearTextMagnifier(
+                line = { magnifierCenter },
+                root = { rootCoords?.takeIf { it.isAttached }?.size }
+            )
 
             Box(modifier = Modifier.fillMaxSize().onGloballyPositioned { rootCoords = it }.then(magnifierModifier)) {
                 run {

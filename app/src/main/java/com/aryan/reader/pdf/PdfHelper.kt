@@ -710,7 +710,11 @@ fun PdfAnnotationBottomSheet(
     onCopy: () -> Unit,
     onDictionary: () -> Unit,
     onTranslate: () -> Unit,
-    onSearch: () -> Unit
+    onSearch: () -> Unit,
+    /** shiroikuma fork: puts the selection handles on the highlight. */
+    onMoveBorders: () -> Unit = {},
+    /** shiroikuma fork: what to leave out where it runs over the end of a page. */
+    pageEnds: @Composable () -> Unit = {}
 ) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -836,6 +840,25 @@ fun PdfAnnotationBottomSheet(
                     PdfBottomSheetToolButton(icon = R.drawable.translate, label = stringResource(R.string.action_translate), effectiveText = effectiveText, onClick = onTranslate)
                     PdfBottomSheetToolButton(icon = R.drawable.search, label = stringResource(R.string.action_search), effectiveText = effectiveText, onClick = onSearch)
                 }
+
+                Spacer(Modifier.height(12.dp))
+
+                androidx.compose.material3.OutlinedButton(
+                    onClick = {
+                        dismissWithFlush()
+                        onMoveBorders()
+                    },
+                    shape = RoundedCornerShape(percent = 50),
+                    border = BorderStroke(1.25.dp, effectiveText),
+                    colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = effectiveText),
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                ) {
+                    Icon(painterResource(R.drawable.swap_horiz), contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.wb_move_borders))
+                }
+
+                pageEnds()
 
                 Spacer(Modifier.height(16.dp))
 

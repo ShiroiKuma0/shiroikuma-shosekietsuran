@@ -4,6 +4,7 @@
 package com.aryan.reader.paginatedreader
 
 import android.annotation.SuppressLint
+import com.aryan.reader.pdf.whiteBearTextMagnifier
 import com.aryan.reader.shared.reader.readerParagraphTypographyLayer
 import com.aryan.reader.shared.toSharedReaderTextAlign
 import android.content.ActivityNotFoundException
@@ -45,7 +46,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.magnifier
 import com.aryan.reader.shared.ui.whitebear.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -125,7 +125,6 @@ import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -938,17 +937,12 @@ fun NativeVerticalReaderScreen(
         var selectionEdgeDragHandle by remember { mutableStateOf<SelectionHandle?>(null) }
         val activeDragHandleForDisplay = selectionEdgeDragHandle
         var magnifierCenter by remember { mutableStateOf(Offset.Unspecified) }
-        val magnifierModifier = if (magnifierCenter.isSpecified) {
-            Modifier.magnifier(
-                sourceCenter = { magnifierCenter },
-                zoom = 1.5f,
-                size = DpSize(140.dp, 48.dp),
-                cornerRadius = 24.dp,
-                elevation = 4.dp
-            )
-        } else {
-            Modifier
-        }
+        // shiroikuma fork: the wide lens clear of the finger, as in a PDF.
+        val magnifierModifier = whiteBearTextMagnifier(
+            line = { magnifierCenter },
+            root = { rootCoords?.takeIf { it.isAttached }?.size },
+            sourceAbove = 10.dp
+        )
         var showPaletteManager by remember { mutableStateOf(false) }
         var showExternalLinkDialog by remember { mutableStateOf<String?>(null) }
         val imageLoader = context.imageLoader

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -1424,7 +1425,9 @@ internal fun PdfPageRenderer(
 
             // Layer 4: Page Number Indicator
             if (showPageNumberOverlay && totalPages > 0) {
-                val pageNumColor = if (staticData.isDarkMode) {
+                val pageNumColor = if (staticData.nightInk != null) {
+                    staticData.nightInk
+                } else if (staticData.isDarkMode) {
                     Color.White
                 } else {
                     Color.Black
@@ -1444,7 +1447,7 @@ internal fun PdfPageRenderer(
                     })) {
                     Text(
                         text = "${selectionData.pageIndex + 1}/$totalPages",
-                        color = pageNumColor.copy(alpha = 0.5f),
+                        color = pageNumColor.copy(alpha = if (staticData.nightInk != null) 0.75f else 0.5f),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 12.sp, fontWeight = FontWeight.Bold
                         ),
@@ -1528,19 +1531,20 @@ internal fun PdfPageRenderer(
             handleContentPos?.let { contentPos ->
                 val pos = contentToScreenCoordinates(contentPos)
 
-                val magnifierWidth = 120.dp
-                val magnifierHeight = 60.dp
-                val magnifierOffsetAboveHandle = 24.dp
-                val effectiveScale = staticData.effectiveScale
+                // shiroikuma fork: a wide lens clear of the finger, see WhiteBearMagnifier.kt.
+                val rootView = androidx.compose.ui.platform.LocalView.current.rootView
+                val attached = layoutCoordinates?.takeIf { it.isAttached }
+                val windowPos = attached?.localToWindow(pos) ?: pos
+                val lensBounds = density.whiteBearLensBounds(
+                    line = windowPos,
+                    window = androidx.compose.ui.unit.IntSize(rootView.width, rootView.height),
+                    strip = WhiteBearSelectionStripHeight + WhiteBearSelectionStripGap
+                )
+                val lensZoom = whiteBearContentScale(attached, contentPos, contentToScreenCoordinates)
+                    ?.times(WHITE_BEAR_MAGNIFIER_ZOOM) ?: magnifierZoomFactor
 
-                val effectiveZoomFactor = if (isVerticalScroll && effectiveScale > 1f) {
-                    effectiveScale * 1.25f
-                } else {
-                    magnifierZoomFactor
-                }
-
-                val latestPopupPos = rememberUpdatedState(pos)
-                val popupPositionProvider = remember(layoutCoordinates, density) {
+                val latestLensBounds = rememberUpdatedState(lensBounds)
+                val popupPositionProvider = remember {
                     object : androidx.compose.ui.window.PopupPositionProvider {
                         override fun calculatePosition(
                             anchorBounds: androidx.compose.ui.unit.IntRect,
@@ -1548,15 +1552,7 @@ internal fun PdfPageRenderer(
                             layoutDirection: androidx.compose.ui.unit.LayoutDirection,
                             popupContentSize: androidx.compose.ui.unit.IntSize
                         ): androidx.compose.ui.unit.IntOffset {
-                            val coords = layoutCoordinates ?: return androidx.compose.ui.unit.IntOffset.Zero
-
-                            val windowPos = coords.localToWindow(latestPopupPos.value)
-                            val offsetPx = with(density) { magnifierOffsetAboveHandle.toPx() }
-
-                            val x = (windowPos.x - popupContentSize.width / 2).toInt()
-                            val y = (windowPos.y - popupContentSize.height - offsetPx).toInt()
-
-                            return androidx.compose.ui.unit.IntOffset(x, y)
+                            return latestLensBounds.value.topLeft
                         }
                     }
                 }
@@ -1570,27 +1566,38 @@ internal fun PdfPageRenderer(
                         usePlatformDefaultWidth = false
                     )
                 ) {
-                    MagnifierComposable(
+                    androidx.compose.foundation.layout.Column(
+                        modifier = Modifier.width(with(density) { lensBounds.width.toDp() }),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(WhiteBearSelectionStripGap)
+                    ) {
+                    WhiteBearSelectionStrip(
+                        edge = selectionData.edgeText.value,
+                        height = WhiteBearSelectionStripHeight,
+                        highlightColor = Color(0x6633B5E5)
+                    )
+                    WhiteBearMagnifierLens(
                         sourceBitmap = (popupBitmap ?: requireNotNull(staticData.bitmap.item)).asImageBitmap(),
                         tiles = if (staticData.shouldDrawHighResTiles) {
                             if (staticData.reverseColorMode == PdfReverseColorMode.RGB) staticData.tiles.item else popupTiles
                         } else emptyList(),
-                        currentScale = effectiveScale,
-                        magnifierCenterOnBitmap = magnifierCenterTarget,
-                        contentWidthPx = staticData.targetWidth,
-                        contentHeightPx = staticData.targetHeight,
-                        magnifierWidth = magnifierWidth,
-                        magnifierHeight = magnifierHeight,
-                        zoomFactor = effectiveZoomFactor,
-                        selectionRectsInContentCoords = selectionData.mergedSelectionRects.item,
+                        center = magnifierCenterTarget,
+                        content = Size(staticData.targetWidth.toFloat(), staticData.targetHeight.toFloat()),
+                        lens = androidx.compose.ui.unit.IntSize(
+                            lensBounds.width,
+                            lensBounds.height - with(density) {
+                                (WhiteBearSelectionStripHeight + WhiteBearSelectionStripGap).roundToPx()
+                            }
+                        ),
+                        zoom = lensZoom,
+                        selection = selectionData.mergedSelectionRects.item,
                         highlightColor = Color(0x6633B5E5),
                         colorFilter = if (popupNeedsBakedRgb || staticData.reverseColorMode != PdfReverseColorMode.RGB) {
                             null
                         } else {
                             staticData.colorFilter.item
-                        },
-                        modifier = Modifier
+                        }
                     )
+                    }
                 }
             }
         }

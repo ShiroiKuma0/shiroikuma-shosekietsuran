@@ -63,6 +63,27 @@ class PdfReaderPreferencesTest {
     }
 
     @Test
+    fun `persisted orders gain night mode beside the theme tool`() {
+        val legacyOrder = listOf(PdfReaderTool.SEARCH, PdfReaderTool.THEME, PdfReaderTool.LOCK_PANNING)
+            .joinToString(",") { it.name }
+        val context = contextWithPrefs(InMemorySharedPreferences(PDF_TOOL_ORDER_KEY to legacyOrder))
+
+        assertEquals(
+            listOf(PdfReaderTool.SEARCH, PdfReaderTool.THEME, PdfReaderTool.NIGHT_MODE, PdfReaderTool.LOCK_PANNING),
+            loadPdfToolOrder(context).take(4)
+        )
+        assertFalse(PdfReaderTool.NIGHT_MODE.name in loadPdfHiddenTools(context))
+        assertFalse(PdfReaderTool.NIGHT_MODE.name in loadPdfBottomTools(context))
+    }
+
+    @Test
+    fun `a page covered by images counts as a scan`() {
+        assertTrue(isWhiteBearScannedPage(1000L * 1400, 1000, 1400))
+        assertFalse(isWhiteBearScannedPage(1000L * 600, 1000, 1400))
+        assertFalse(isWhiteBearScannedPage(100, 0, 0))
+    }
+
+    @Test
     fun `tool preferences save hidden bottom and explicit order`() {
         val prefs = InMemorySharedPreferences()
         val context = contextWithPrefs(prefs)

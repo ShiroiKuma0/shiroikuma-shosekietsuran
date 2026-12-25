@@ -68,6 +68,9 @@ enum class WhiteBearSlot(
     FIELD_GROUND("wb_color_field_ground", WhiteBearSlotGroup.LISTS, R.string.wb_slot_field_ground, PRIMARY_GROUND),
     // Bars
     BAR_GROUND("wb_color_bar_ground", WhiteBearSlotGroup.BARS, R.string.wb_slot_bar_ground, PRIMARY_GROUND),
+    // PDF pages in night mode (pdf/WhiteBearPdfNight.kt).
+    PDF_NIGHT_GROUND("wb_color_pdf_night_ground", WhiteBearSlotGroup.PDF, R.string.wb_slot_pdf_night_ground, PRIMARY_GROUND),
+    PDF_NIGHT_TEXT("wb_color_pdf_night_text", WhiteBearSlotGroup.PDF, R.string.wb_slot_pdf_night_text, PRIMARY_INK),
     // Section icons of this page — seven colours, each with one meaning.
     SECTION_BASE("wb_color_section_base", WhiteBearSlotGroup.SECTION_ICONS, R.string.wb_slot_section_base, PRIMARY_INK),
     SECTION_CONTROLS("wb_color_section_controls", WhiteBearSlotGroup.SECTION_ICONS, R.string.wb_slot_section_controls, 0xFF00A550.toInt()),
@@ -117,7 +120,7 @@ enum class WhiteBearFilterMeasure(
 }
 
 /** The section of the UI page a role is set in. */
-enum class WhiteBearSlotGroup { FOUNDATION, TEXT, BUTTONS, SWITCHES, DIALOGS, MENUS, LISTS, BARS, SECTION_ICONS, FILTERS }
+enum class WhiteBearSlotGroup { FOUNDATION, TEXT, BUTTONS, SWITCHES, DIALOGS, MENUS, LISTS, BARS, PDF, SECTION_ICONS, FILTERS }
 
 class WhiteBearUiState private constructor(private val prefs: SharedPreferences) {
 
@@ -293,6 +296,16 @@ class WhiteBearUiState private constructor(private val prefs: SharedPreferences)
         prefs.edit().putString(KEY_APP_LANGUAGE, tag).apply()
     }
 
+    /** Night mode of the PDF reader: one switch for every PDF, laid over the chosen theme. */
+    var pdfNightMode by mutableStateOf(prefs.getBoolean(KEY_PDF_NIGHT_MODE, false))
+        private set
+
+    fun updatePdfNightMode(value: Boolean) {
+        if (pdfNightMode == value) return
+        pdfNightMode = value
+        prefs.edit().putBoolean(KEY_PDF_NIGHT_MODE, value).apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "whitebear_ui_prefs"
         private const val KEY_ENABLED = "wb_enabled"
@@ -305,6 +318,7 @@ class WhiteBearUiState private constructor(private val prefs: SharedPreferences)
         private const val KEY_RECENT_COLORS = "wb_recent_colors"
         private const val KEY_APP_LANGUAGE = "app_language"
         private const val KEY_FILTER_LAYOUT = "wb_filter_layout"
+        private const val KEY_PDF_NIGHT_MODE = "wb_pdf_night_mode"
         private const val MAX_RECENTS = 8
 
         private val INHERITS = mapOf(

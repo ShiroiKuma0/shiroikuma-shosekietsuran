@@ -308,6 +308,7 @@ import com.aryan.reader.saveCustomThemes
 import com.aryan.reader.saveGlobalTextureTransparency
 import com.aryan.reader.savePdfRightToLeftPagination
 import com.aryan.reader.saveReaderBrightnessSettings
+import com.aryan.reader.whitebear.whiteBearBrightnessSwipe
 import com.aryan.reader.saveReaderScreenOrientationMode
 import com.aryan.reader.saveReaderSliderToggled
 import com.aryan.reader.saveTtsReplacementPreferences
@@ -508,7 +509,7 @@ fun PdfViewerScreen(
     var poppedUpPanelBitmap by remember { mutableStateOf<Bitmap?>(null) }
     val debugMarketingThemeEnabled by DebugMarketingThemeState.enabled.collectAsStateWithLifecycle()
 
-    val activeTheme = remember(currentThemeId, customThemes, debugMarketingThemeEnabled) {
+    val chosenTheme = remember(currentThemeId, customThemes, debugMarketingThemeEnabled) {
         if (debugMarketingThemeEnabled) {
             DebugMarketingTheme.readerTheme
         } else {
@@ -517,6 +518,8 @@ fun PdfViewerScreen(
                 ?: PdfBuiltInThemes[0]
         }
     }
+    // shiroikuma fork: night mode lies over the chosen theme, which stays as it is.
+    val activeTheme = whiteBearPdfTheme(chosenTheme)
     val isPdfDarkMode = activeTheme.isDark || activeTheme.id == "reverse"
     var pageAspectRatios by remember { mutableStateOf<List<Float>>(emptyList()) }
     // Reader chrome starts hidden for every document; a reader tap reveals it.
@@ -1598,7 +1601,9 @@ private fun PdfViewerScreenContent(
                 }
 
                 val existingOnPage = userHighlights.filter {
-                    it.pageIndex == pageIndex && it.color == color
+                    it.pageIndex == pageIndex && it.color == color &&
+                        // shiroikuma fork: one over several pages is not taken into another.
+                        userHighlights.whiteBearParts(it.id).size == 1
                 }
 
                 var newStart = range.first
@@ -1619,7 +1624,7 @@ private fun PdfViewerScreenContent(
                     try {
                         doc.openPage(pageIndex)?.use { page ->
                             page.openTextPage().use { textPage ->
-                                val fullText = textPage.textPageGetText(newStart, newEnd - newStart) ?: text
+                                val fullText = whiteBearSelectedText(textPage.textPageGetText(newStart, newEnd - newStart) ?: text)
                                 val rects = textPage.textPageGetRectsForRanges(intArrayOf(newStart, newEnd - newStart))
 
                                 val rawPdfRects = rects?.map { r -> r.rect } ?: emptyList()
@@ -1657,14 +1662,15 @@ private fun PdfViewerScreenContent(
     val onHighlightUpdate = remember(customHighlightColors) {
         { id: String, newColor: PdfHighlightColor, newStyle: HighlightStyle? ->
             Timber.tag("PdfHighlightDebug").d("onHighlightUpdate triggered: id=$id, newColor=$newColor")
-            val index = userHighlights.indexOfFirst { it.id == id }
-            if (index != -1) {
-                val old = userHighlights[index]
-                userHighlights[index] = old.copy(
-                    color = newColor,
-                    colorArgb = customHighlightColors[newColor]?.toArgb() ?: newColor.color.toArgb(),
-                    style = newStyle ?: old.style
-                )
+            val parts = userHighlights.whiteBearParts(id)
+            if (parts.isNotEmpty()) {
+                parts.forEach { old ->
+                    userHighlights[userHighlights.indexOf(old)] = old.copy(
+                        color = newColor,
+                        colorArgb = customHighlightColors[newColor]?.toArgb() ?: newColor.color.toArgb(),
+                        style = newStyle ?: old.style
+                    )
+                }
                 Timber.tag("PdfHighlightDebug").d("Highlight successfully updated")
             } else {
                 Timber.tag("PdfHighlightDebug").w("Highlight update failed: ID $id not found")
@@ -1672,9 +1678,21 @@ private fun PdfViewerScreenContent(
         }
     }
 
+    WhiteBearHighlightSpans(
+        document = pdfDocument,
+        highlights = userHighlights,
+        colorArgb = { customHighlightColors[it]?.toArgb() ?: it.color.toArgb() },
+        onCreated = { id ->
+            if (pendingNoteForNewHighlight) {
+                pendingNoteForNewHighlight = false
+                highlightToNoteId = id
+            }
+        }
+    )
+
     val onHighlightDelete = remember {
         { id: String ->
-            userHighlights.removeAll { it.id == id }
+            userHighlights.removeAll { whiteBearHighlightKey(it.id) == whiteBearHighlightKey(id) }
             Unit
         }
     }
@@ -4945,7 +4963,7 @@ private fun PdfViewerScreenOverlays(surfaceState: PdfViewerSurfaceState) {
                     documentKey = activeDocumentRenderKey,
                     flatTableOfContents = flatTableOfContents,
                     bookmarks = bookmarks,
-                    userHighlights = visibleUserHighlights,
+                    userHighlights = remember(visibleUserHighlights) { visibleUserHighlights.whiteBearWhole() },
                     currentPage = currentPage,
                     totalPages = totalDisplayPages,
                     displayMode = displayMode,
@@ -5540,7 +5558,8 @@ private fun PdfViewerScreenOverlays(surfaceState: PdfViewerSurfaceState) {
     }
 
     if (highlightToNoteId != null) {
-        val targetHighlight = userHighlights.find { it.id == highlightToNoteId }
+        val targetParts = userHighlights.whiteBearParts(highlightToNoteId.orEmpty())
+        val targetHighlight = targetParts.whiteBearWhole().firstOrNull()
         if (targetHighlight != null) {
             val effectiveBg = if (activeTheme.backgroundColor == Color.Unspecified) MaterialTheme.colorScheme.surface else activeTheme.backgroundColor
             val effectiveText = if (activeTheme.textColor == Color.Unspecified) MaterialTheme.colorScheme.onSurface else activeTheme.textColor
@@ -5621,6 +5640,12 @@ private fun PdfViewerScreenOverlays(surfaceState: PdfViewerSurfaceState) {
                 onSearch = {
                     onSearchTextStable(targetHighlight.text)
                     highlightToNoteId = null
+                },
+                onMoveBorders = {
+                    pdfDocument?.let { WhiteBearPageSpans.of(it).movingId = whiteBearHighlightKey(targetHighlight.id) }
+                },
+                pageEnds = {
+                    pdfDocument?.let { WhiteBearHeaderFooterRows(it, targetParts, effectiveText) }
                 }
             )
         } else {
@@ -5676,6 +5701,8 @@ private fun PdfViewerScreenOverlays(surfaceState: PdfViewerSurfaceState) {
                 }
             },
             onThemeSelected = {
+                // A theme picked by hand is meant to be seen, so night mode gives way to it.
+                com.aryan.reader.whitebear.WhiteBearUiState.get(context).updatePdfNightMode(false)
                 currentThemeId = it
                 if (isPdfThemeLocal) {
                     savePdfLocalThemeId(context, bookId, it)
@@ -7713,12 +7740,40 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.PdfViewer
     stylusButtonHovering: Boolean,
     onSelectionPaletteChanged: (palette: List<Color>, isHighlighter: Boolean) -> Unit = { _, _ -> },
 ) {
+    val brightnessReadout = remember { com.aryan.reader.whitebear.WhiteBearReadout() }
     PdfViewerDocumentViewport(
         surfaceState = surfaceState,
         stylusButtonHovering = stylusButtonHovering,
         onSelectionPaletteChanged = onSelectionPaletteChanged,
+        contentModifier = whiteBearPdfBrightnessSwipe(surfaceState, brightnessReadout),
     )
+    com.aryan.reader.whitebear.WhiteBearReadoutOverlay(brightnessReadout)
     PdfViewerChromeSurface(surfaceState = surfaceState)
+}
+
+/** shiroikuma fork: brightness by a swipe on the left third, as in the books and with their switch. */
+@Composable
+private fun whiteBearPdfBrightnessSwipe(
+    surfaceState: PdfViewerSurfaceState,
+    readout: com.aryan.reader.whitebear.WhiteBearReadout,
+): Modifier {
+    val context = LocalContext.current
+    val gestures = remember(context) { com.aryan.reader.whitebear.WhiteBearGestureState.get(context) }
+    val isEditMode by surfaceState.isEditMode
+    val selectedTextBoxId by surfaceState.selectedTextBoxId
+    val document by surfaceState.pdfDocument
+    val settings by surfaceState.readerBrightnessSettings
+    return Modifier.whiteBearBrightnessSwipe(
+        enabled = gestures.enabled && gestures.leftSwipeBrightness && surfaceState.ownsPaneGlobals &&
+            !isEditMode && selectedTextBoxId == null,
+        key = surfaceState,
+        busy = { document?.let { WhiteBearPageSpans.of(it).selecting.isNotEmpty() } == true },
+        onStep = { percent ->
+            val stepped = com.aryan.reader.stepReaderBrightness(settings.safeCustomBrightness, percent)
+            surfaceState.updateReaderBrightness(settings.copy(useSystemBrightness = false, customBrightness = stepped))
+            readout.show(com.aryan.reader.wbString(R.string.wb_overlay_brightness, (stepped * 100f).roundToInt()))
+        }
+    )
 }
 
 @Composable
@@ -7726,6 +7781,7 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.PdfViewer
     surfaceState: PdfViewerSurfaceState,
     stylusButtonHovering: Boolean,
     onSelectionPaletteChanged: (palette: List<Color>, isHighlighter: Boolean) -> Unit = { _, _ -> },
+    contentModifier: Modifier = Modifier,
 ) {
     val richTextController = surfaceState.richTextController
     val selectedTool = surfaceState.selectedTool.value
@@ -7876,6 +7932,7 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.PdfViewer
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .then(contentModifier)
     ) {
         val documentPresentation = selectMobilePdfDocumentPresentation(
             loading = isLoadingDocument,

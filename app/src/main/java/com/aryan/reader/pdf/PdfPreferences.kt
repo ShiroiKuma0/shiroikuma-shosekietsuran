@@ -69,6 +69,7 @@ val PdfReaderTool.titleRes: Int
         PdfReaderTool.DICTIONARY -> R.string.tool_external_apps
         PdfReaderTool.SPLIT_VIEW -> R.string.tool_split_view
         PdfReaderTool.THEME -> R.string.tooltip_theme_desc
+        PdfReaderTool.NIGHT_MODE -> R.string.wb_pdf_night_mode
         PdfReaderTool.BRIGHTNESS -> R.string.tool_brightness
         PdfReaderTool.LOCK_PANNING -> R.string.tooltip_lock_pan
         PdfReaderTool.FILE_INFO -> R.string.file_information
@@ -156,7 +157,10 @@ internal fun restorePdfToolOrderNames(toolNames: Collection<String>): List<PdfRe
 }
 
 private fun pdfToolsIntroducedAfterOrderPersistence(): List<Pair<PdfReaderTool, PdfReaderTool>> {
-    return listOf(PdfReaderTool.SPLIT_VIEW to PdfReaderTool.DICTIONARY)
+    return listOf(
+        PdfReaderTool.SPLIT_VIEW to PdfReaderTool.DICTIONARY,
+        PdfReaderTool.NIGHT_MODE to PdfReaderTool.THEME,
+    )
 }
 
 private fun List<PdfReaderTool>.insertedAfter(anchor: PdfReaderTool, tool: PdfReaderTool): List<PdfReaderTool> {

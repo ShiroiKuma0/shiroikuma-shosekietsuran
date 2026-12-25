@@ -3738,4 +3738,20 @@
     <string name="wb_up_ai_providers_desc">Add any provider you have a key for. Models are listed from the provider when it supports it.</string>
     <string name="wb_up_ai_max_completion_tokens_desc">Both fields only cap how long the reply can be. Newer OpenAI-style APIs renamed max_tokens to max_completion_tokens; older and self-hosted APIs reject the new name. Turn this on only if the provider complains about max_tokens.</string>
     <string name="wb_up_ai_remove_provider_desc">This removes the provider and its saved key. Models already selected for a feature are cleared.</string>
+    <string name="wb_sec_pdf">PDF pages</string>
+    <string name="wb_pdf_night_mode">Night Mode</string>
+    <string name="wb_pdf_night_mode_desc">Dark pages with light text, for every PDF</string>
+    <string name="wb_pdf_night_mode_off">Night Mode off</string>
+    <string name="wb_pdf_night_mode_off_desc">Back to the page colors as before</string>
+    <string name="wb_slot_pdf_night_ground">Night mode: page</string>
+    <string name="wb_slot_pdf_night_text">Night mode: text</string>
+    <string name="wb_lbl_night_mode">Night Mode</string>
+    <string name="wb_search_hint">Search this page</string>
+    <string name="wb_search_none">Nothing on this page matches.</string>
+    <string name="wb_move_borders">Move borders</string>
+    <string name="wb_move_borders_none">The borders cannot be moved: the page does not carry this text.</string>
+    <string name="wb_header_footer">Header and footer</string>
+    <string name="wb_header_footer_desc">Where the highlight runs on to the next page. A line switched off is left out of its text, together with the lines between it and the edge of the page.</string>
+    <string name="wb_header_of_page">Top of page %1$d</string>
+    <string name="wb_footer_of_page">Bottom of page %1$d</string>
 </resources>

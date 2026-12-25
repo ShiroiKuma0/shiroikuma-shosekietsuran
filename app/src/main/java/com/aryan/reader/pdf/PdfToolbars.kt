@@ -246,6 +246,7 @@ internal fun PdfTopBar(
                                             ) {
                                                 Icon(painterResource(id = R.drawable.palette), contentDescription = stringResource(R.string.tooltip_theme_desc), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
+                                            PdfReaderTool.NIGHT_MODE -> WhiteBearPdfNightButton()
                                             PdfReaderTool.BRIGHTNESS -> TooltipIconButton(
                                                 text = stringResource(R.string.reader_brightness_title),
                                                 description = stringResource(R.string.reader_brightness_system_desc),
@@ -730,6 +731,7 @@ private fun HiddenPdfToolMenuItem(
     onToggleTts: () -> Unit,
     onShowScreenOrientation: () -> Unit
 ) {
+    val night = rememberWhiteBearUiState()
     val enabled = when (tool) {
         PdfReaderTool.SLIDER,
         PdfReaderTool.TOC,
@@ -744,6 +746,7 @@ private fun HiddenPdfToolMenuItem(
             closeMenu()
             when (tool) {
                 PdfReaderTool.THEME -> onShowThemePanel()
+                PdfReaderTool.NIGHT_MODE -> night.updatePdfNightMode(!night.pdfNightMode)
                 PdfReaderTool.BRIGHTNESS -> onShowBrightnessControl()
                 PdfReaderTool.LOCK_PANNING -> onToggleScrollLock()
                 PdfReaderTool.DICTIONARY -> onShowDictionarySettings()
@@ -764,6 +767,7 @@ private fun HiddenPdfToolMenuItem(
                 PdfReaderTool.DICTIONARY -> Icon(com.aryan.reader.shared.ui.SharedReaderIcons.ExternalApps, contentDescription = null, modifier = Modifier.size(20.dp))
                 PdfReaderTool.SPLIT_VIEW -> Icon(painterResource(id = R.drawable.splitscreen_portrait), contentDescription = null, modifier = Modifier.size(20.dp))
                 PdfReaderTool.THEME -> Icon(painterResource(id = R.drawable.palette), contentDescription = null, modifier = Modifier.size(20.dp))
+                PdfReaderTool.NIGHT_MODE -> Icon(painterResource(id = whiteBearPdfNightIcon(night.pdfNightMode)), contentDescription = null, modifier = Modifier.size(20.dp))
                 PdfReaderTool.BRIGHTNESS -> Icon(painterResource(id = R.drawable.contrast), contentDescription = null, modifier = Modifier.size(20.dp))
                 PdfReaderTool.LOCK_PANNING -> Icon(
                     imageVector = if (isScrollLocked) Icons.Default.Lock else Icons.Default.LockOpen,
@@ -913,6 +917,7 @@ fun PdfBottomBar(
                             ) {
                                 Icon(painterResource(id = R.drawable.palette), contentDescription = stringResource(R.string.tooltip_theme_desc), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
+                            PdfReaderTool.NIGHT_MODE -> WhiteBearPdfNightButton()
                             PdfReaderTool.BRIGHTNESS -> TooltipIconButton(
                                 text = stringResource(R.string.reader_brightness_title),
                                 description = stringResource(R.string.reader_brightness_system_desc),

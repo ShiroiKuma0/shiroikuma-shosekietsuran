@@ -124,6 +124,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.sync.Mutex
@@ -336,7 +337,9 @@ data class PageStaticData(
     val imageRects: StableHolder<List<android.graphics.Rect>>,
     val textureBitmap: StableHolder<ImageBitmap?>,
     val textureAlpha: Float,
-    val textureBlendMode: BlendMode
+    val textureBlendMode: BlendMode,
+    /** shiroikuma fork: ink of the page number in night mode; null keeps black or white. */
+    val nightInk: Color? = null
 )
 
 @Stable
@@ -361,7 +364,9 @@ data class PageSelectionData(
     val selectionHighlightColor: Color,
     val pageIndex: Int,
     val userHighlightScreenRects: StableHolder<List<Pair<PdfUserHighlight, List<Rect>>>>,
-    val customHighlightColors: StableHolder<Map<PdfHighlightColor, Color>>
+    val customHighlightColors: StableHolder<Map<PdfHighlightColor, Color>>,
+    /** shiroikuma fork: the text at the dragged end of the selection, shown over the lens. */
+    val edgeText: androidx.compose.runtime.State<WhiteBearEdgeText?>
 )
 
 /**
@@ -643,6 +648,8 @@ internal fun PdfPageComposable(
         }
     }
 
+    val spans = remember(pdfDocumentItem) { WhiteBearPageSpans.of(pdfDocumentItem) }
+    val selectionEdgeText = remember(targetPageId) { mutableStateOf<WhiteBearEdgeText?>(null) }
     val selectionCharRange = remember(targetPageId) { mutableStateOf<Pair<Int, Int>?>(null) }
     var activeDraggingHandle by remember(targetPageId) { mutableStateOf<Handle?>(null) }
     var selectedWordScreenRects by remember(targetPageId) { mutableStateOf<List<Rect>>(emptyList()) }
@@ -967,6 +974,12 @@ internal fun PdfPageComposable(
     }
     DisposableEffect(Unit) {
         onDispose { latestOnSelectionStateChanged(false) }
+    }
+    // shiroikuma fork: the brightness swipe leaves the handles of a selection alone.
+    DisposableEffect(spans, hasActiveSelectionUi) {
+        val token = Any()
+        if (hasActiveSelectionUi) spans.selecting += token
+        onDispose { spans.selecting -= token }
     }
 
     var highlightedTextScreenRects by remember(targetPageId) { mutableStateOf<List<Rect>>(emptyList()) }
@@ -2018,9 +2031,119 @@ internal fun PdfPageComposable(
         }
     }
 
+    // shiroikuma fork: the selection over several pages, see WhiteBearPageSpans.kt.
+    val latestSpanToContent by rememberUpdatedState(screenToContentCoordinates)
+    DisposableEffect(spans, pageIndex, pdfPageIndex, isPdfPage, actualBitmapWidthPx, actualBitmapHeightPx, currentPageRotation) {
+        val here = WhiteBearSpanPage(
+            index = pageIndex, pdfIndex = pdfPageIndex, coordinates = { layoutCoordinates },
+            toContent = { latestSpanToContent(it) },
+            width = actualBitmapWidthPx, height = actualBitmapHeightPx, rotation = currentPageRotation
+        )
+        if (isPdfPage) spans.pages[pageIndex] = here
+        onDispose { spans.pages.remove(pageIndex, here) }
+    }
+    var showsSpan by remember(targetPageId) { mutableStateOf(false) }
+    val spanRange = spans.ranges[pageIndex]
+    LaunchedEffect(spans, spanRange, spans.ends, targetPageId, actualBitmapWidthPx, actualBitmapHeightPx, currentPageRotation) {
+        val range = spanRange
+        if (range == null) {
+            if (showsSpan) {
+                showsSpan = false
+                customMenuState = null
+                selectionCharRange.value = null
+                updateSelectionVisuals(
+                    pdfDocumentItem, pdfPageIndex, null, actualBitmapWidthPx, actualBitmapHeightPx, currentPageRotation
+                )
+            }
+            return@LaunchedEffect
+        }
+        if (!isPdfPage || actualBitmapWidthPx == 0 || actualBitmapHeightPx == 0) return@LaunchedEffect
+        selectionMethodUsed = PdfSelectionMethod.PDFIUM
+        ocrSelectionSymbolIndices = null
+        selectionCharRange.value = range
+        showsSpan = true
+        updateSelectionVisuals(
+            pdfDocumentItem, pdfPageIndex, range, actualBitmapWidthPx, actualBitmapHeightPx, currentPageRotation
+        )
+        // Only the pages of its two ends show a handle, one each.
+        if (spans.ends?.startPage != pageIndex) startHandleContentPosition.value = null
+        if (spans.ends?.endPage != pageIndex) endHandleContentPosition.value = null
+    }
+    // Let go of on this page, by a tap or through its menu: the other pages let go too.
+    LaunchedEffect(selectionCharRange.value == null) {
+        if (showsSpan && selectionCharRange.value == null) {
+            showsSpan = false
+            spans.clear()
+        }
+    }
+    LaunchedEffect(spans.edge, spans.drag) {
+        if (spans.drag?.page == pageIndex) selectionEdgeText.value = spans.edge
+    }
+    LaunchedEffect(spans.menu) {
+        val menu = spans.menu
+        if (menu == null) {
+            if (showsSpan) customMenuState = null
+        } else if (menu.page == pageIndex && menu.text.isNotBlank()) {
+            val rects = snapshotFlow { selectedWordScreenRects }.first { it.isNotEmpty() }
+            val range = selectionCharRange.value ?: return@LaunchedEffect
+            val around = Rect(rects.first())
+            rects.forEach { around.union(it) }
+            customMenuState = CustomPdfMenuState(selectedText = menu.text, anchorRect = around, charRange = range)
+        }
+    }
+
+    // The borders of a saved highlight being moved; one of several parts is taken in hand by the viewer.
+    val latestUserHighlights by rememberUpdatedState(userHighlights)
+    val movingHighlightId = spans.movingId?.takeIf { key -> userHighlights.any { whiteBearHighlightKey(it.id) == key } }
+    var holdsHighlight by remember(targetPageId) { mutableStateOf(false) }
+    LaunchedEffect(movingHighlightId, targetPageId, actualBitmapWidthPx, actualBitmapHeightPx, currentPageRotation) {
+        if (spans.active || (movingHighlightId != null && movingHighlightId in spans.grouped)) {
+            holdsHighlight = false
+            return@LaunchedEffect
+        }
+        val highlight = latestUserHighlights.firstOrNull { it.id == movingHighlightId }
+        if (highlight == null) {
+            // Ended from elsewhere, as by taking a highlight on another page: let go here too.
+            if (holdsHighlight) {
+                holdsHighlight = false
+                selectionCharRange.value = null
+                updateSelectionVisuals(
+                    pdfDocumentItem, pdfPageIndex, null, actualBitmapWidthPx, actualBitmapHeightPx, currentPageRotation
+                )
+            }
+            return@LaunchedEffect
+        }
+        if (!isPdfPage || actualBitmapWidthPx == 0 || actualBitmapHeightPx == 0) return@LaunchedEffect
+        val range = withContext(Dispatchers.IO) {
+            try {
+                pdfDocumentItem.openPage(pdfPageIndex)?.use { page ->
+                    page.openTextPage().use { whiteBearHighlightRange(highlight, it) }
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Timber.e(e, "Failed to find the letters of a highlight")
+                null
+            }
+        }
+        if (range == null) {
+            spans.movingId = null
+            android.widget.Toast.makeText(context, R.string.wb_move_borders_none, android.widget.Toast.LENGTH_LONG).show()
+            return@LaunchedEffect
+        }
+        customMenuState = null
+        ocrSelectionSymbolIndices = null
+        holdsHighlight = true
+        selectionMethodUsed = PdfSelectionMethod.PDFIUM
+        selectionCharRange.value = range
+        updateSelectionVisuals(
+            pdfDocumentItem, pdfPageIndex, range, actualBitmapWidthPx, actualBitmapHeightPx, currentPageRotation
+        )
+    }
+
     LaunchedEffect(clearSelectionTrigger) {
         if (clearSelectionTrigger != 0L) {
             if (customMenuState != null || selectionCharRange.value != null || ocrSelectionSymbolIndices != null) {
+                spans.movingId = null
                 customMenuState = null
                 selectionCharRange.value = null
                 ocrSelectionSymbolIndices = null
@@ -2139,6 +2262,8 @@ internal fun PdfPageComposable(
                         Timber.d(
                             "PointerInput: Drag started on handle $activeDraggingHandle"
                         )
+                        selectionEdgeText.value = null
+                        spans.menu = null
                         showMagnifier = true
                         customMenuState = null
 
@@ -2187,11 +2312,28 @@ internal fun PdfPageComposable(
                                         textPageForDrag = pageForDrag?.openTextPage()
                                         pageCharCountForDrag =
                                             textPageForDrag?.textPageCountChars() ?: 0
+                                        val range = selectionCharRange.value
+                                        val textPage = textPageForDrag
+                                        if (range != null && textPage != null) {
+                                            selectionEdgeText.value = whiteBearEdgeText(
+                                                range, pageCharCountForDrag, activeDraggingHandle == Handle.START
+                                            ) { from, length -> textPage.textPageGetText(from, length) }
+                                        }
+                                    }
+                                } else {
+                                    ocrSelectionSymbolIndices?.let {
+                                        selectionEdgeText.value = whiteBearEdgeText(
+                                            allOcrSymbolsForSelection, it, activeDraggingHandle == Handle.START
+                                        )
                                     }
                                 }
 
                                 for (dragPosition in dragEventChannel) {
-                                    if (activeDraggingHandle != null) {
+                                    val handleInHand = activeDraggingHandle
+                                    if (handleInHand != null) {
+                                        if (selectionMethodUsed == PdfSelectionMethod.PDFIUM && isPdfPage &&
+                                            spans.dragged(pageIndex, handleInHand, selectionCharRange.value, dragPosition)
+                                        ) continue
                                         if (selectionMethodUsed == PdfSelectionMethod.OCR) {
                                             if (allOcrSymbolsForSelection.isNotEmpty()) {
                                                 val touchInContentCoords =
@@ -2237,6 +2379,12 @@ internal fun PdfPageComposable(
                                                             updateOcrSymbolSelectionRectsAndHandles(
                                                                 ocrSelectionSymbolIndices
                                                             )
+                                                            ocrSelectionSymbolIndices?.let {
+                                                                selectionEdgeText.value = whiteBearEdgeText(
+                                                                    allOcrSymbolsForSelection, it,
+                                                                    activeDraggingHandle == Handle.START
+                                                                )
+                                                            }
                                                         }
                                                     }
                                                 }
@@ -2276,6 +2424,7 @@ internal fun PdfPageComposable(
                                             ) {
                                                 val touchInContentCoords =
                                                     screenToContentCoordinates(dragPosition)
+                                                var edgeText: WhiteBearEdgeText? = null
                                                 val update = PdfiumEngineProvider.withPdfium {
                                                     resolvePdfiumDragSelectionUpdate(
                                                         page = pDrag,
@@ -2287,10 +2436,15 @@ internal fun PdfPageComposable(
                                                         bitmapWidth = actualBitmapWidthPx,
                                                         bitmapHeight = actualBitmapHeightPx,
                                                         rotation = currentPageRotation
-                                                    )
+                                                    )?.also { next ->
+                                                        edgeText = whiteBearEdgeText(
+                                                            next.range, pageCharCountForDrag, next.activeHandle == Handle.START
+                                                        ) { from, length -> tDrag.textPageGetText(from, length) }
+                                                    }
                                                 }
                                                 if (update != null) {
                                                     withContext(Dispatchers.Main) {
+                                                        selectionEdgeText.value = edgeText
                                                         activeDraggingHandle = update.activeHandle
                                                         selectionCharRange.value = update.range
                                                         selectedWordScreenRects = update.screenRects
@@ -2350,6 +2504,7 @@ internal fun PdfPageComposable(
                                             pageForDrag?.close()
                                         } catch (_: Exception) {
                                         }
+                                        spans.closePage()
                                     }
                                 }
                             }
@@ -2365,17 +2520,33 @@ internal fun PdfPageComposable(
                         }
                         dragWorker.invokeOnCompletion {
                             coroutineScope.launch {
+                                if (spans.active) {
+                                    activeDraggingHandle = null
+                                    showMagnifier = false
+                                    spans.finish(pageIndex)
+                                    return@launch
+                                }
                                 if (selectionMethodUsed == PdfSelectionMethod.PDFIUM) {
                                     if (selectionCharRange.value != null && selectedWordScreenRects.isNotEmpty()) {
                                         val currentRange = selectionCharRange.value!!
                                         var pageForMenu: ReaderPage? = null
                                         var textPageForMenu: ReaderTextPage? = null
+                                        val movingId = spans.movingId
+                                            ?.takeIf { id -> latestUserHighlights.any { it.id == id } }
+                                        var movedBounds = emptyList<RectF>()
                                         try {
                                             val text = withContext(Dispatchers.IO) {
                                                 PdfiumEngineProvider.withPdfiumForegroundInteraction {
                                                     PdfiumEngineProvider.withPdfium {
                                                         pageForMenu = pdfDocumentItem.openPage(pdfPageIndex)
                                                         textPageForMenu = pageForMenu?.openTextPage()
+                                                        if (movingId != null) {
+                                                            movedBounds = mergePdfRectsIntoLines(
+                                                                textPageForMenu?.textPageGetRectsForRanges(
+                                                                    intArrayOf(currentRange.first, currentRange.second - currentRange.first)
+                                                                )?.map { it.rect }.orEmpty()
+                                                            )
+                                                        }
                                                         textPageForMenu?.textPageGetText(
                                                             currentRange.first,
                                                             currentRange.second - currentRange.first
@@ -2383,7 +2554,22 @@ internal fun PdfPageComposable(
                                                     }
                                                 }
                                             }
-                                            if (!text.isNullOrBlank()) {
+                                            if (movingId != null) {
+                                                // The highlight takes the new range at once; no menu.
+                                                if (!text.isNullOrBlank() && movedBounds.isNotEmpty()) {
+                                                    spans.saved.tryEmit(
+                                                        WhiteBearSavedSpan(
+                                                            movingId,
+                                                            listOf(
+                                                                WhiteBearSpanPart(
+                                                                    pageIndex, currentRange, whiteBearSelectedText(text), movedBounds
+                                                                )
+                                                            )
+                                                        )
+                                                    )
+                                                }
+                                                customMenuState = null
+                                            } else if (!text.isNullOrBlank()) {
                                                 val combinedRect = Rect(selectedWordScreenRects.first())
                                                 selectedWordScreenRects.forEach { combinedRect.union(it) }
 
@@ -2483,6 +2669,20 @@ internal fun PdfPageComposable(
                             Timber.d(
                                 "PointerInput: Long press detected at screen position ${down.position}"
                             )
+                            // shiroikuma fork: on a saved highlight it takes hold of that highlight.
+                            val pressed = screenToContentCoordinates(down.position)
+                            val pressedHighlight = userHighlightScreenRects.lastOrNull { (_, rects) ->
+                                rects.any { it.contains(pressed.x.toInt(), pressed.y.toInt()) }
+                            }?.first
+                            if (pressedHighlight != null) {
+                                spans.movingId = whiteBearHighlightKey(pressedHighlight.id)
+                                waitForUpOrCancellation()?.consume()
+                                return@awaitEachGesture
+                            }
+                            spans.movingId = null
+                            spans.clear()
+                            showsSpan = false
+                            holdsHighlight = false
                             selectionCharRange.value = null
                             ocrSelectionSymbolIndices = null
                             customMenuState = null
@@ -2851,6 +3051,7 @@ internal fun PdfPageComposable(
                         Timber.tag(PDF_ONE_HAND_ZOOM_TRACE_TAG).d(
                             "page.onTap.clearSelectionOrMenu page=$pageIndex vertical=$isVerticalScroll"
                         )
+                        spans.movingId = null
                         customMenuState = null
                         selectionCharRange.value = null
                         ocrSelectionSymbolIndices = null
@@ -4434,7 +4635,9 @@ internal fun PdfPageComposable(
                     val stableBitmapState = remember(bitmapState) { StableHolder(bitmapState) }
                     val stableTiles = remember(tiles) { StableHolder(tiles) }
                     val stableColorFilter = remember(colorFilter) { StableHolder(colorFilter) }
-                    val stableImageRects = remember(imageScreenRects) { StableHolder(imageScreenRects) }
+                    val stableImageRects = remember(imageScreenRects, activeTheme.id, actualBitmapWidthPx, actualBitmapHeightPx) {
+                        StableHolder(whiteBearPreservedImageRects(activeTheme.id, imageScreenRects, actualBitmapWidthPx, actualBitmapHeightPx))
+                    }
                     // Keep already-rendered tiles drawn during motion (pan/zoom/fling):
                     // only new renders pause. Hiding tiles on touch made the sharp
                     // region drop to low-res, unlike other readers.
@@ -4458,6 +4661,7 @@ internal fun PdfPageComposable(
                         }
                     }
 
+                    val nightInk = activeTheme.textColor.takeIf { activeTheme.id == WHITE_BEAR_PDF_NIGHT_THEME_ID }
                     val staticData = remember(
                         stableBitmapState,
                         stableTiles,
@@ -4476,7 +4680,8 @@ internal fun PdfPageComposable(
                         stableImageRects,
                         textureBitmap,
                         effectiveTextureAlpha,
-                        textureBlendMode
+                        textureBlendMode,
+                        nightInk
                     ) {
                         Timber.tag("PdfDrawPerf").v(
                             "STATIC DATA GENERATED: Scale=$effectiveScale, Tiles=${stableTiles.item.size}"
@@ -4499,10 +4704,18 @@ internal fun PdfPageComposable(
                             imageRects = stableImageRects,
                             textureBitmap = StableHolder(textureBitmap),
                             textureAlpha = effectiveTextureAlpha,
-                            textureBlendMode = textureBlendMode
+                            textureBlendMode = textureBlendMode,
+                            nightInk = nightInk
                         )
                     }
 
+                    // The one in hand is drawn as the selection, not in its old extent beneath it.
+                    val spanDrag = spans.drag
+                    val shownHighlightRects = if (movingHighlightId == null || selectionCharRange.value == null) {
+                        userHighlightScreenRects
+                    } else {
+                        userHighlightScreenRects.filter { whiteBearHighlightKey(it.first.id) != movingHighlightId }
+                    }
                     val selectionData = remember(
                         pageLinks,
                         showAllTextHighlights,
@@ -4527,10 +4740,12 @@ internal fun PdfPageComposable(
                         searchHighlightMode,
                         searchFocusedColor,
                         searchAllColor,
-                        userHighlightScreenRects,
-                        customHighlightColors
+                        shownHighlightRects,
+                        customHighlightColors,
+                        selectionEdgeText
                     ) {
                         PageSelectionData(
+                            edgeText = selectionEdgeText,
                             pageLinks = StableHolder(pageLinks),
                             showAllTextHighlights = showAllTextHighlights,
                             actualBitmapWidthPx = actualBitmapWidthPx,
@@ -4552,7 +4767,7 @@ internal fun PdfPageComposable(
                             mergedSearchFocusedRects = StableHolder(mergedSearchFocusedRects),
                             mergedSearchAllRects = StableHolder(mergedSearchAllRects),
                             searchHighlightMode = searchHighlightMode,
-                            userHighlightScreenRects = StableHolder(userHighlightScreenRects),
+                            userHighlightScreenRects = StableHolder(shownHighlightRects),
                             customHighlightColors = StableHolder(customHighlightColors)
                         )
                     }
@@ -4580,15 +4795,31 @@ internal fun PdfPageComposable(
                         startHandlePos = startHandleContentPosition.value,
                         endHandlePos = endHandleContentPosition.value,
                         teardropWidthPx = teardropWidthPxState.value,
-                        onHighlightAdd = onHighlightAdd,
+                        onHighlightAdd = { page, range, text, color, style ->
+                            if (showsSpan && spans.parts.isNotEmpty()) {
+                                spans.saved.tryEmit(
+                                    WhiteBearSavedSpan(java.util.UUID.randomUUID().toString(), spans.parts, color, style)
+                                )
+                            } else {
+                                onHighlightAdd(page, range, text, color, style)
+                            }
+                        },
                         onHighlightUpdate = onHighlightUpdate,
                         onHighlightDelete = onHighlightDelete,
-                        onTts = onTts,
+                        onTts = { page, letter ->
+                            val ends = spans.ends.takeIf { showsSpan }
+                            onTts(ends?.startPage ?: page, ends?.start ?: letter)
+                        },
                         onNote = onNoteRequested,
                         teardropHeightPx = teardropHeightPxState.value,
-                        activeDraggingHandle = activeDraggingHandle,
-                        showMagnifier = showMagnifier,
-                        magnifierCenterTarget = magnifierBitmapCenterTarget,
+                        // Dragged over pages, the lens is on the page under the finger.
+                        activeDraggingHandle = if (spanDrag == null) activeDraggingHandle
+                        else spanDrag.handle.takeIf { spanDrag.page == pageIndex },
+                        showMagnifier = if (spanDrag == null) showMagnifier else spanDrag.page == pageIndex,
+                        magnifierCenterTarget = if (spanDrag?.page != pageIndex) magnifierBitmapCenterTarget
+                        else whiteBearEdgeCenter(
+                            spanDrag.handle, startHandleContentPosition.value, endHandleContentPosition.value, selectedWordScreenRects
+                        ),
                         magnifierZoomFactor = magnifierZoomFactor,
                         menuState = customMenuState,
                         onMenuDismiss = {
@@ -4667,6 +4898,10 @@ internal fun PdfPageComposable(
                         },
                         onSelectAll = {
                             customMenuState = null
+                            if (showsSpan) {
+                                showsSpan = false
+                                spans.clear()
+                            }
                             coroutineScope.launch {
                                 if (!isPdfPage) return@launch
 
