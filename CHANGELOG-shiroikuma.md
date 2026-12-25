@@ -2,6 +2,26 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
+## 1.0.62+013 — 2026-12-25
+
+### 白い熊 書籍閲覧
+
+- **Night mode for PDFs, one tap in the bar.** A moon beside the palette turns every PDF page black with yellow text; the sun that takes its place brings the pages back as they were. The theme chosen under the palette is not touched, and picking a theme there ends night mode. The state is remembered and holds for every PDF, in both reading modes and in the page thumbnails; the page number in the corner of a page takes the night text colour. Scanned pages turn too, also when images are set to keep their colours; pictures inside a page then still keep theirs. The button can be moved, put in the bottom bar or hidden under Customize Toolbar.
+- **A highlight in a PDF can run on to the next page.** Drag a handle over the end of the page onto the other; the magnifier and the strip of text follow. It is one highlight: one entry in the list, one sheet with the whole text, one colour, note and deletion. A word divided at the end of the page is put together in the text. In the file it is kept as one ordinary highlight per page, so syncing and saving into the PDF work as before; other versions of the app show its parts singly. It needs pages that carry their own text.
+- **Running heads, page numbers and running feet between the pages are left out** of such a highlight, where they are recognised: a page number alone, a line the pages around have too, or a number beside capitals. **Header and footer** in its sheet lists the lines at each page end it runs over, each with a switch, to leave out or take in what was not recognised rightly. The choice stays when the borders are moved.
+- **The borders of a saved highlight can be moved**, over pages too. A long press on it, or “Move borders” in the sheet a tap opens, puts the handles at its ends. Each time a handle is let go the highlight takes the new range and keeps its colour, style, note and comments; a tap on the page ends it. A long press on a highlight therefore no longer starts a new selection there.
+- **Selecting text in a PDF: the letters taken are shown as text**, in a strip over the magnifier. In a scan the letters of the text layer stand a little beside the printed ones, so the coloured ground on the page could leave out a word's first letters unseen. The end being dragged stands in the middle of the strip as an upright line; the taken text is bold on the colour of the selection, the text left out dim beside it.
+- **A much larger magnifier, clear of the finger**, in PDFs and in the app's own text readers, paged and scrolling. It is up to 600 × 160 dp, as wide as the window allows, shows the lines above and below the selected one, and is 1.6 times as large as the text on the screen at any zoom of the page. It stands well above the finger; near the top of the screen it becomes lower, then moves beside the finger.
+- **The brightness swipe works in PDFs too.** Swiping up or down on the left third of the page slides the brightness in single percents, as in the books, with the same readout and the same switch on the 白い熊 UI page. Pages are scrolled from the middle or the right. While text is selected, while drawing, with two fingers and in the one-hand zoom the swipe stays out of the way.
+- **UI page: a search field** above the chip index finds any item of the page — headings, labels, descriptions and options — in every language of the app at once. A tap on a hit unfolds the section, scrolls to the item and flashes it.
+- **UI page:** a new section “PDF pages” with the night-mode switch and the two night colours, page and text.
+- The text of a highlight no longer shows a box where a word is divided at the end of a line.
+- `shiroikuma-shosekietsuran_1.0.62+013_arm64-v8a.apk`, signed; version code 660043. (`1.0.62+007` to `1.0.62+012` were built but not released.)
+
+### Upstream Episteme
+
+Nothing new: the base is v1.0.62, as in 1.0.62+001.
+
 ## 1.0.62+006 — 2026-12-25
 
 ### 白い熊 書籍閲覧
