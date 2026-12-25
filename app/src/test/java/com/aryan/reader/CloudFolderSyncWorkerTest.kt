@@ -481,16 +481,16 @@ class CloudFolderSyncWorkerTest {
         )
 
         val epubMetadata = com.aryan.reader.shared.cloudFolderPathKey(
-            "EpistemeSyncData/${com.aryan.reader.shared.localFolderSyncMetadataFileName("epub-book")}",
+            "ShiroikumaSyncData/${com.aryan.reader.shared.localFolderSyncMetadataFileName("epub-book")}",
         )
         val pdfMetadata = com.aryan.reader.shared.cloudFolderPathKey(
-            "EpistemeSyncData/${com.aryan.reader.shared.localFolderSyncMetadataFileName("pdf-book")}",
+            "ShiroikumaSyncData/${com.aryan.reader.shared.localFolderSyncMetadataFileName("pdf-book")}",
         )
         val pdfAnnotations = com.aryan.reader.shared.cloudFolderPathKey(
-            "EpistemeSyncData/${com.aryan.reader.shared.localFolderSyncAnnotationFileName("pdf-book")}",
+            "ShiroikumaSyncData/${com.aryan.reader.shared.localFolderSyncAnnotationFileName("pdf-book")}",
         )
         val epubAnnotations = com.aryan.reader.shared.cloudFolderPathKey(
-            "EpistemeSyncData/${com.aryan.reader.shared.localFolderSyncAnnotationFileName("epub-book")}",
+            "ShiroikumaSyncData/${com.aryan.reader.shared.localFolderSyncAnnotationFileName("epub-book")}",
         )
         assertTrue(epubMetadata in targetPaths)
         assertTrue(pdfMetadata in targetPaths)
@@ -520,7 +520,7 @@ class CloudFolderSyncWorkerTest {
     fun sidecarRewriteIsNotALocalChangeWhenHashAndSizeMatch() {
         val baseNode = fileNode(
             nodeId = "sidecar",
-            path = "EpistemeSyncData/.book_abc123def456.json",
+            path = "ShiroikumaSyncData/.book_abc123def456.json",
             hash = "sha256:${"a".repeat(64)}",
             revision = 3L,
             objectId = "drive-object",
@@ -532,7 +532,7 @@ class CloudFolderSyncWorkerTest {
         val scan = scan(
             fileNode(
                 nodeId = "sidecar",
-                path = "EpistemeSyncData/.book_abc123def456.json",
+                path = "ShiroikumaSyncData/.book_abc123def456.json",
                 hash = requireNotNull(baseNode.contentHash),
                 revision = 0L,
                 modifiedAt = 99L,
@@ -550,7 +550,7 @@ class CloudFolderSyncWorkerTest {
     fun sidecarByteChangeIsStillALocalChange() {
         val baseNode = fileNode(
             nodeId = "sidecar",
-            path = "EpistemeSyncData/.book_abc123def456.json",
+            path = "ShiroikumaSyncData/.book_abc123def456.json",
             hash = "sha256:${"a".repeat(64)}",
             revision = 3L,
             objectId = "drive-object",
@@ -560,7 +560,7 @@ class CloudFolderSyncWorkerTest {
         val scan = scan(
             fileNode(
                 nodeId = "sidecar",
-                path = "EpistemeSyncData/.book_abc123def456.json",
+                path = "ShiroikumaSyncData/.book_abc123def456.json",
                 hash = "sha256:${"f".repeat(64)}",
                 revision = 0L,
                 modifiedAt = 10L,

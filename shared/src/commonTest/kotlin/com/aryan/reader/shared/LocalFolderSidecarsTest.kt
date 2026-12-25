@@ -8,9 +8,9 @@ import kotlin.test.assertTrue
 class LocalFolderSidecarsTest {
     @Test
     fun `sync dir sits beside the books`() {
-        assertEquals("EpistemeSyncData", LocalFolderSidecars.syncDirName())
-        assertEquals("/books/EpistemeSyncData", LocalFolderSidecars.syncDirPath("/books"))
-        assertEquals("/books/EpistemeSyncData", LocalFolderSidecars.syncDirPath("/books/"))
+        assertEquals("ShiroikumaSyncData", LocalFolderSidecars.syncDirName())
+        assertEquals("/books/ShiroikumaSyncData", LocalFolderSidecars.syncDirPath("/books"))
+        assertEquals("/books/ShiroikumaSyncData", LocalFolderSidecars.syncDirPath("/books/"))
     }
 
     @Test
@@ -35,7 +35,7 @@ class LocalFolderSidecarsTest {
         assertTrue(
             LocalFolderSidecars.isSidecarName(LocalFolderSidecars.annotationFileName(bookId))
         )
-        assertTrue(LocalFolderSidecars.isSidecarName("EpistemeSyncData"))
+        assertTrue(LocalFolderSidecars.isSidecarName("ShiroikumaSyncData"))
     }
 
     @Test
@@ -47,8 +47,8 @@ class LocalFolderSidecarsTest {
             "book_1234.json",
             "My book.epub",
             "notes.json",
-            "EpistemeSyncData.epub",
-            "EpistemeSyncDatas",
+            "ShiroikumaSyncData.epub",
+            "ShiroikumaSyncDatas",
         ).forEach { name ->
             assertFalse(
                 LocalFolderSidecars.isSidecarName(name),
@@ -59,11 +59,11 @@ class LocalFolderSidecarsTest {
 
     @Test
     fun `anything under the sync dir is excluded at any depth`() {
-        assertTrue(LocalFolderSidecars.isInsideSyncDir("EpistemeSyncData"))
-        assertTrue(LocalFolderSidecars.isInsideSyncDir("EpistemeSyncData/.book_abc.json"))
-        assertTrue(LocalFolderSidecars.isInsideSyncDir("Series/EpistemeSyncData/.book_abc.json"))
+        assertTrue(LocalFolderSidecars.isInsideSyncDir("ShiroikumaSyncData"))
+        assertTrue(LocalFolderSidecars.isInsideSyncDir("ShiroikumaSyncData/.book_abc.json"))
+        assertTrue(LocalFolderSidecars.isInsideSyncDir("Series/ShiroikumaSyncData/.book_abc.json"))
         assertFalse(LocalFolderSidecars.isInsideSyncDir("Series/Book.epub"))
         // A file merely named like the directory, in a different place.
-        assertFalse(LocalFolderSidecars.isInsideSyncDir("Series/EpistemeSyncData.epub"))
+        assertFalse(LocalFolderSidecars.isInsideSyncDir("Series/ShiroikumaSyncData.epub"))
     }
 }
