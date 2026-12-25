@@ -3,6 +3,7 @@ package com.aryan.reader
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -294,6 +295,68 @@ class EmbeddedEbookMetadataExtractorTest {
         )
         assertEquals("John Doe & Jane O'Doe", metadata.author)
         assertEquals("John Doe", metadata.earlierAuthors.first())
+    }
+
+    private val lateOpfEntries = arrayOf(
+        "META-INF/container.xml" to
+            """<container><rootfiles><rootfile full-path="OEBPS/content.opf"/></rootfiles></container>"""
+                .toByteArray(),
+        "OEBPS/chapter.xhtml" to ByteArray(200_000) { (it * 31 % 251).toByte() },
+        "OEBPS/content.opf" to """
+            <package><metadata><dc:title>Late</dc:title><dc:creator>Jane Doe</dc:creator>
+            <meta name="cover" content="c"/></metadata>
+            <manifest><item id="c" href="cover.png" media-type="image/png"/></manifest></package>
+        """.trimIndent().toByteArray(),
+        "OEBPS/cover.png" to onePixelPngBytes()
+    )
+
+    private fun extractFromFile(bytes: ByteArray): EmbeddedEbookMetadata {
+        val file = java.io.File.createTempFile("book", ".epub").apply { writeBytes(bytes) }
+        return try {
+            EmbeddedEbookMetadataExtractor.extract(FileType.EPUB, "book.epub", { file.inputStream() })
+        } finally {
+            file.delete()
+        }
+    }
+
+    private fun assertLateBook(metadata: EmbeddedEbookMetadata) {
+        assertEquals("Late", metadata.title)
+        assertEquals("Jane Doe", metadata.author)
+        assertArrayEquals(onePixelPngBytes(), metadata.cover!!.bytes)
+    }
+
+    @Test
+    fun `epub file is read without unpacking the entries before the wanted ones`() {
+        val bytes = zipBytes(*lateOpfEntries)
+        // Broken chapter data: only a reader that unpacks the chapter can stumble over it.
+        val name = "OEBPS/chapter.xhtml".toByteArray()
+        val dataStart = String(bytes, Charsets.ISO_8859_1).indexOf(String(name, Charsets.ISO_8859_1)) + name.size
+        for (at in dataStart until dataStart + 200) bytes[at] = 0xFF.toByte()
+
+        assertLateBook(extractFromFile(bytes))
+        assertThrows(java.util.zip.ZipException::class.java) {
+            EmbeddedEbookMetadataExtractor.extract(FileType.EPUB, "book.epub", { ByteArrayInputStream(bytes) })
+        }
+    }
+
+    @Test
+    fun `epub file with a zip comment is read`() {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            zip.setComment("A comment")
+            lateOpfEntries.forEach { (name, data) ->
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(data)
+                zip.closeEntry()
+            }
+        }
+        assertLateBook(extractFromFile(out.toByteArray()))
+    }
+
+    @Test
+    fun `epub file without a usable zip directory is read from the start`() {
+        val bytes = zipBytes(*lateOpfEntries)
+        assertLateBook(extractFromFile(bytes.copyOf(bytes.size - 10)))
     }
 
     private fun zipBytes(vararg entries: Pair<String, ByteArray>): ByteArray {

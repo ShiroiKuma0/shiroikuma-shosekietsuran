@@ -67,31 +67,49 @@ internal object EmbeddedEbookMetadataExtractor {
         }
     }
 
+    /**
+     * 白い熊, 2026-12-25: a book that is a real file is read through the directory of its zip, with
+     * one opening of the file and nothing unpacked but the entries wanted. Anything that route
+     * cannot read goes through the stream from the start.
+     */
     private fun extractEpub(openStream: () -> InputStream?, extractCover: Boolean): EmbeddedEbookMetadata {
-        val containerXml = openStream()?.use { input ->
-            readFirstZipTextEntry(input, MAX_XML_ENTRY_BYTES) { name ->
-                name.equals("META-INF/container.xml", ignoreCase = true)
-            }?.text
+        val direct = openStream()?.use { input ->
+            WhiteBearZipIndex.open(input)?.let { index ->
+                try {
+                    extractEpub(extractCover) { maxBytes, matches ->
+                        index.readFirst(maxBytes) { matches(normalizeZipPath(it)) }
+                            ?.let { found -> found.bytes?.let { ZipEntryBytes(normalizeZipPath(found.name), it) } }
+                    }
+                } catch (_: Exception) {
+                    null
+                }
+            }
         }
+        return direct
+            ?: extractEpub(extractCover) { maxBytes, matches ->
+                openStream()?.use { input -> readFirstZipEntry(input, maxBytes, matches) }
+            }
+            ?: EmbeddedEbookMetadata()
+    }
+
+    /** Null when the archive holds no package document. */
+    private fun extractEpub(
+        extractCover: Boolean,
+        readFirst: (maxBytes: Int, matches: (String) -> Boolean) -> ZipEntryBytes?
+    ): EmbeddedEbookMetadata? {
+        fun readText(matches: (String) -> Boolean): ZipTextEntry? =
+            readFirst(MAX_XML_ENTRY_BYTES, matches)?.let { ZipTextEntry(it.path, it.bytes.toString(Charsets.UTF_8)) }
+
+        val containerXml = readText { it.equals("META-INF/container.xml", ignoreCase = true) }?.text
         val declaredOpfPath = containerXml
             ?.let(::parseEpubRootfilePath)
             ?.let(::normalizeZipPath)
             ?.takeIf { it.isNotBlank() }
 
         val opfEntry = declaredOpfPath
-            ?.let { path ->
-                openStream()?.use { input ->
-                    readFirstZipTextEntry(input, MAX_XML_ENTRY_BYTES) { name ->
-                        name.equals(path, ignoreCase = true)
-                    }
-                }
-            }
-            ?: openStream()?.use { input ->
-                readFirstZipTextEntry(input, MAX_XML_ENTRY_BYTES) { name ->
-                    name.endsWith(".opf", ignoreCase = true)
-                }
-            }
-            ?: return EmbeddedEbookMetadata()
+            ?.let { path -> readText { it.equals(path, ignoreCase = true) } }
+            ?: readText { it.endsWith(".opf", ignoreCase = true) }
+            ?: return null
         val opfPath = opfEntry.path
         val opf = opfEntry.text
 
@@ -106,7 +124,7 @@ internal object EmbeddedEbookMetadataExtractor {
                     val rawPath = resolveEpubZipPath(basePath, item.href)
                     val decodedPath = resolveEpubZipPath(basePath, item.href.percentDecodedOrSelf())
                     listOf(decodedPath, rawPath).distinct().firstNotNullOfOrNull { path ->
-                        readZipEntryBytes(openStream, path, MAX_COVER_BYTES)?.let { bytes ->
+                        readFirst(MAX_COVER_BYTES) { it.equals(path, ignoreCase = true) }?.bytes?.let { bytes ->
                             EmbeddedEbookCover(bytes = bytes, extension = item.rasterExtension ?: "png")
                         }
                     }
@@ -177,53 +195,22 @@ internal object EmbeddedEbookMetadataExtractor {
         return raw.replace(Regex("(?i)urn:isbn:"), "").trim().takeIf { it.isNotBlank() }
     }
 
-    private fun readFirstZipTextEntry(
+    private fun readFirstZipEntry(
         input: InputStream,
         maxBytes: Int,
         matches: (String) -> Boolean
-    ): ZipTextEntry? {
-        var result: ZipTextEntry? = null
+    ): ZipEntryBytes? {
         ZipInputStream(input.buffered()).use { zip ->
             while (true) {
-                val entry = zip.nextEntry ?: break
-                try {
-                    if (entry.isDirectory) continue
+                val entry = zip.nextEntry ?: return null
+                if (!entry.isDirectory) {
                     val name = normalizeZipPath(entry.name)
                     if (matches(name)) {
-                        result = zip.readBytesLimited(maxBytes)
-                            ?.toString(Charsets.UTF_8)
-                            ?.let { ZipTextEntry(path = name, text = it) }
-                        break
-                    }
-                } finally {
-                    zip.closeEntry()
-                }
-            }
-        }
-        return result
-    }
-
-    private fun readZipEntryBytes(
-        openStream: () -> InputStream?,
-        targetPath: String,
-        maxBytes: Int
-    ): ByteArray? {
-        return openStream()?.use { input ->
-            var result: ByteArray? = null
-            ZipInputStream(input.buffered()).use { zip ->
-                while (true) {
-                    val entry = zip.nextEntry ?: break
-                    try {
-                        if (!entry.isDirectory && normalizeZipPath(entry.name).equals(targetPath, ignoreCase = true)) {
-                            result = zip.readBytesLimited(maxBytes)
-                            break
-                        }
-                    } finally {
-                        zip.closeEntry()
+                        return zip.readBytesLimited(maxBytes)?.let { ZipEntryBytes(path = name, bytes = it) }
                     }
                 }
+                zip.closeEntry()
             }
-            result
         }
     }
 
@@ -806,6 +793,8 @@ internal object EmbeddedEbookMetadataExtractor {
             href.rasterExtension()?.let { return it }
             return extensionFromMimeType(mediaType)
         }
+
+    private class ZipEntryBytes(val path: String, val bytes: ByteArray)
 
     private data class ZipTextEntry(
         val path: String,
