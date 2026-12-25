@@ -515,7 +515,12 @@ class FolderSyncWorker(
 
         filesSeenTotal += walkStats.filesSeen
 
-        if (newBooks > 0 && !isStopped && !walkStats.stoppedForUnlinkedFolder) {
+        // 白い熊, 2026-12-25: ask for the books still waiting, not only for new ones. Every rescan
+        // cancels the extraction that is running, so a second rescan right behind the first found
+        // nothing new and left the books of the first without author and cover.
+        if (!isStopped && !walkStats.stoppedForUnlinkedFolder &&
+            recentFilesRepository.hasFolderBooksNeedingTextMetadata(folderUriString)
+        ) {
             enqueueMetadataExtraction(folderUriString)
         }
 
@@ -544,11 +549,18 @@ class FolderSyncWorker(
                     .putString(MetadataExtractionWorker.KEY_SOURCE_FOLDER_URI, folderUriString)
                     .build()
             )
+            .setBackoffCriteria(
+                BackoffPolicy.EXPONENTIAL,
+                METADATA_EXTRACTION_RETRY_BACKOFF_SECONDS,
+                TimeUnit.SECONDS
+            )
             .build()
+        // Appended, not replaced: with several folders the pass over the next one must not cancel
+        // the extraction just queued for this one.
         SafeWorkManager.enqueueUniqueWork(
             appContext,
             MetadataExtractionWorker.WORK_NAME,
-            ExistingWorkPolicy.REPLACE,
+            ExistingWorkPolicy.APPEND_OR_REPLACE,
             metaRequest
         )
     }

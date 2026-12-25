@@ -24,7 +24,12 @@ import com.aryan.reader.shared.SharedFileCapabilities
 import com.aryan.reader.shared.parseSharedDocumentXmlMetadata
 import com.aryan.reader.shared.sharedDocumentMetadataArchivePath
 import com.aryan.reader.whitebear.WhiteBearPathAccess
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
@@ -187,7 +192,11 @@ class MetadataExtractionWorker(
             suspend fun flushUpdates() {
                 if (pendingUpdates.isEmpty()) return
                 val flushStart = ReaderPerfLog.nowNanos()
-                recentFilesRepository.updateExtractedMetadata(pendingUpdates)
+                // 白い熊, 2026-12-25: a rescan cancels this worker, and the books it has already
+                // read must reach the library all the same.
+                withContext(NonCancellable) {
+                    recentFilesRepository.updateExtractedMetadata(pendingUpdates)
+                }
                 ReaderPerfLog.d(
                     "MetadataWorker DB flush rows=${pendingUpdates.size} elapsed=${ReaderPerfLog.elapsedMs(flushStart)}ms"
                 )
@@ -336,6 +345,10 @@ class MetadataExtractionWorker(
                     } else {
                         null
                     }
+                    // The PDF readers turn a cancellation into “no author, no cover”. Stop here
+                    // rather than record this book as read with nothing found.
+                    currentCoroutineContext().ensureActive()
+
                     val coverChanged = coverPath != null && coverPath != item.coverImagePath
                     val coverMetadataParsed = item.folderCoverMetadataParsed || needsEmbeddedCover || needsContentThumbnail
                     val textMetadataParsed = item.folderTextMetadataParsed || needsTextMetadata
@@ -385,6 +398,11 @@ class MetadataExtractionWorker(
                             "roomUpdate=${needsTextMetadata || needsEmbeddedCover || needsContentThumbnail || sizeChanged || titleChanged || authorChanged || descriptionChanged || seriesChanged || seriesIndexChanged || coverChanged}",
                     )
                 } catch (e: Exception) {
+                    if (e is CancellationException && !currentCoroutineContext().isActive) {
+                        // Cancelled, not failed: keep what was read so far, leave the rest pending.
+                        budgetReached = true
+                        break
+                    }
                     failed++
                     cloudFolderLogW(
                         "event=metadata_extract_item_end $traceFields result=failure " +
