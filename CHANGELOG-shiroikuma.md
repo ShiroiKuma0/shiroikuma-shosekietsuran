@@ -2,6 +2,25 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
+## 1.0.62+022 — 2026-12-28
+
+### 白い熊 書籍閲覧
+
+- **A link that opens a book at a sentence.** `shiroikuma-shosekietsuran://open?book=…` names a book of the library, a place in it (chapter, CFI, block and offset, or page) and a quoted sentence. The book opens at that place in its ordinary reading view, and the sentence is marked there. 白い熊 自由作業盤 writes such a link into a screenshot it takes of this app, so a ringed sentence in a picture leads back to the sentence in the book.
+- **The sentence is marked by a mark of its own, not by the search.** No search bar, no result list, no keyboard, and nothing is written into the annotations. The mark goes at the first touch, or after twelve seconds. Back leaves the book as after an ordinary opening; the place the reader had stored stays in the jump history as the way back.
+- **The sentence is found whole** over the end of a line, over a word divided there, and over the end of a page — the part on each page is marked. Capitals, spaces and hyphens do not have to match. This holds in the scrolling EPUB reader, the paged one, vertical Japanese text and in PDFs, where the page scrolls to bring the mark to the middle. A sentence that is not found leaves the book open at the place the link names.
+- **The link is not trusted.** It comes out of a picture, so it can open a book that is in the library and nothing else: no path is taken from it, nothing is imported and nothing is changed. A link that names no book, or a book that is not in the library, gives a short message. It is not offered to web pages.
+- **The automation door answers what is on the screen** (`screen_state`): the book in front, the place of the first word on the screen, and the visible words with their places in whole screen pixels — zoom, scrolling, a spread of two pages and the window’s own place counted in — with each paragraph’s own place in the book. 自由作業盤 uses the words in the place of text recognition.
+- **A book’s file can be renamed without losing what was read and marked in it** (`rename_book` of the automation door, asked by 白い熊 製本). A book is known by its file name, so a file renamed by another app used to become a new book with nothing in it. Here the rename and the move of everything stored under the book — reading place, bookmarks, highlights, notes, drawings, the settings of that book — are one step, taken while no scan runs.
+- **A rename that is cut short is finished at the next scan.** It is written to “`ShiroikumaSyncData/renames.jsonl`” before the file is touched; a scan that finds a rename begun completes it before it lists the directory. A failure while moving the data puts the old file name back. A book that is open, a name that is taken and a name that is not a plain file name are refused with a reason.
+- **製本 is let in for the rename only**: the export and the import of the app’s data are not open to it. A caller asking for a method it may not use is told so.
+- Japanese texts for the two messages of the link.
+- `shiroikuma-shosekietsuran_1.0.62+022_arm64-v8a.apk`, signed; version code 660052. (`1.0.62+018` to `1.0.62+021` were built but not released.)
+
+### Upstream Episteme
+
+Nothing new: the base is v1.0.62, as in 1.0.62+001.
+
 ## 1.0.62+017 — 2026-12-27
 
 ### 白い熊 書籍閲覧
