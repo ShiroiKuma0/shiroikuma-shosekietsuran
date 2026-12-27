@@ -320,6 +320,8 @@ internal fun PaginatedReaderContent(
     val blockLayoutMap = remember {
         ReactiveBlockMap()
     }
+    // shiroikuma fork: a key of this map ends in a page of the book (WhiteBearScreenState.kt).
+    blockLayoutMap.whiteBearChapterOf = onGetChapterIndex
 
     var showPaletteManager by remember { mutableStateOf(false) }
     var pagerWindowBounds by remember { mutableStateOf(Rect.Zero) }

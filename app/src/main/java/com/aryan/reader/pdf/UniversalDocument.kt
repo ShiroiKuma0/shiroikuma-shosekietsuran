@@ -591,6 +591,13 @@ class PdfTextPageWrapper(
         if (isUnavailable()) null else textPage.textPageGetCharBox(index)
     }
 
+    // shiroikuma fork: the boxes of all letters in one call — left, bottom, right, top for each —
+    // for the words on the screen (WhiteBearScreenWords.kt). Null where the bridge is not there.
+    internal suspend fun whiteBearCharBoxes(count: Int): FloatArray? = PdfiumEngineProvider.withPdfium {
+        if (isUnavailable() || count <= 0 || !NativePdfiumBridge.ensureLoaded()) null
+        else whiteBearNativePointer(textPage).takeIf { it != 0L }?.let { NativePdfiumBridge.getPageCharBoxes(it, count) }
+    }
+
     override suspend fun textPageGetUnicode(index: Int): Int {
         return PdfiumEngineProvider.withPdfium {
             if (isUnavailable()) 0 else textPage.textPageGetUnicode(index).code

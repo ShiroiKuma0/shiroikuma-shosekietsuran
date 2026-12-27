@@ -3294,6 +3294,8 @@
     <string name="wb_up_batch_done">Batch test complete! Check logs for page-by-page timings.</string>
     <string name="wb_up_bubble_test_done">Bubble test complete! %1$s</string>
     <string name="wb_up_max_tabs">At most %1$d tabs are allowed. Close a tab first.</string>
+    <string name="wb_link_no_book">This link names no book.</string>
+    <string name="wb_link_book_not_found">Not in the library: %1$s</string>
     <string name="wb_up_deleted_path">Deleted: %1$s</string>
     <string name="wb_up_original_pdf_missing">Original PDF not found.</string>
     <string name="wb_up_not_paginated">Book is not paginated yet.</string>

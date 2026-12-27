@@ -306,6 +306,25 @@
                 color: #E0E0E0;
             }
 
+            /* shiroikuma fork: the passage a link asks to be marked (whiteBearMarkQuote). */
+            mark.wb-quote-mark {
+                background-color: rgba(160, 207, 241, 0.8);
+                color: black;
+                border-radius: 3px;
+                display: inline !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: 0 !important;
+                vertical-align: baseline !important;
+                -webkit-box-decoration-break: clone;
+                box-decoration-break: clone;
+            }
+
+            html.dark-theme mark.wb-quote-mark {
+                background-color: rgba(0, 90, 156, 0.8);
+                color: #E0E0E0;
+            }
+
             `;
 
         window.setTextSelectionEnabled = function (enabled) {
@@ -2945,6 +2964,99 @@
 
         chunkDiv.scrollIntoView({ behavior: "auto", block: "center" });
         return "JS: No highlights in chunk (" + painted + " painted), scrolled to chunk center.";
+    };
+
+    // shiroikuma fork: the passage a link asks to be marked (WhiteBearQuoteMark.kt). It is not a
+    // search: nothing but the mark comes with it, the search's own marks and query are left as
+    // they are, and the app takes it off again at the first touch or after a while.
+    // The quote and the text are compared letter by letter without their gaps and hyphens, the
+    // way whiteBearQuoteRanges compares them for the other readers.
+    function whiteBearQuoteKey(ch) {
+        if (/\s/.test(ch) || ch < " ") return "";
+        if (ch === "-" || ch === "\u00AD" || ch === "\u2010" || ch === "\u2011") return "";
+        if (ch === "\u200B" || ch === "\u200C" || ch === "\u200D" || ch === "\u2060" || ch === "\uFEFF") return "";
+        if (ch === "\uFFFE" || ch === "\uFFFF") return "";
+        var lower = ch.toLowerCase();
+        return lower.length === 1 ? lower : ch;
+    }
+
+    window.whiteBearClearQuoteMark = function () {
+        var marks = document.querySelectorAll("mark.wb-quote-mark");
+        for (var m = 0; m < marks.length; m++) {
+            var el = marks[m], parent = el.parentNode;
+            if (!parent) continue;
+            while (el.firstChild) parent.insertBefore(el.firstChild, el);
+            parent.removeChild(el);
+            parent.normalize();
+        }
+        return "cleared";
+    };
+
+    window.whiteBearMarkQuote = function (quote) {
+        if (document.querySelector("mark.wb-quote-mark")) return "marked";
+        var needle = "";
+        var asked = String(quote || "");
+        for (var q = 0; q < asked.length; q++) needle += whiteBearQuoteKey(asked.charAt(q));
+        if (needle.length < 2) return "none";
+
+        // The whole chapter as it is loaded, not chunk by chunk: a passage may go over two chunks.
+        var index = readerSearchTextIndex(document.body);
+        var keys = [];
+        var at = [];
+        for (var i = 0; i < index.text.length; i++) {
+            if (!index.nodes[i]) continue;
+            var key = whiteBearQuoteKey(index.text.charAt(i));
+            if (!key) continue;
+            keys.push(key);
+            at.push(i);
+        }
+        var found = keys.join("").indexOf(needle);
+        if (found < 0) return "none";
+
+        var groups = [];
+        for (var c = at[found]; c <= at[found + needle.length - 1]; c++) {
+            var node = index.nodes[c];
+            if (!node) continue;
+            var group = groups[groups.length - 1];
+            if (group && group.node === node) {
+                group.end = index.offsets[c] + 1;
+            } else {
+                groups.push({ node: node, start: index.offsets[c], end: index.offsets[c] + 1 });
+            }
+        }
+        var painted = 0;
+        for (var g = 0; g < groups.length; g++) {
+            var piece = groups[g];
+            if (!piece.node.parentNode) continue;
+            var value = piece.node.nodeValue || "";
+            var start = Math.max(0, Math.min(piece.start, value.length));
+            var end = Math.max(start, Math.min(piece.end, value.length));
+            if (end <= start) continue;
+            var after = piece.node.splitText(start);
+            after.splitText(end - start);
+            var mark = document.createElement("mark");
+            mark.className = "wb-quote-mark";
+            after.parentNode.replaceChild(mark, after);
+            mark.appendChild(after);
+            painted++;
+        }
+        if (!painted) return "none";
+
+        // The book was opened at the paragraph; the passage itself is brought to the screen where
+        // it stands below it — once the reader has gone to its own place.
+        function bring() {
+            var first = document.querySelector("mark.wb-quote-mark");
+            if (!first) return;
+            var box = first.getBoundingClientRect();
+            var high = window.innerHeight || document.documentElement.clientHeight;
+            var wide = window.innerWidth || document.documentElement.clientWidth;
+            if (box.bottom < 0 || box.top > high * 0.85 || box.right < 0 || box.left > wide) {
+                first.scrollIntoView({ behavior: "auto", block: "center", inline: "nearest" });
+            }
+        }
+        window.setTimeout(bring, 300);
+        window.setTimeout(bring, 1200);
+        return "marked";
     };
 
     /**

@@ -258,6 +258,54 @@ class LocatorConverter(
         }
     }
 
+    // shiroikuma fork: several places of one chapter made whole at once, for the words on the
+    // screen (WhiteBearScreenState.kt). The chapter is read once and kept for the next call; each
+    // place is then resolved as getLocatorFromCfi, getCfiFromLocator and getTextOffset resolve one.
+    /** What is known of a place goes in, what the chapter's index adds comes out; null where it finds no block. */
+    class WhiteBearPlace(val cfi: String?, val locator: Locator?, val textOffset: Int? = null)
+
+    private var whiteBearKept: Triple<String, Int, java.lang.ref.SoftReference<List<SemanticBlock>>>? = null
+
+    private suspend fun whiteBearBlocks(book: EpubBook, chapterIndex: Int, bookId: String?): List<SemanticBlock>? {
+        val id = cacheBookId(book, bookId)
+        whiteBearKept?.takeIf { it.first == id && it.second == chapterIndex }?.third?.get()?.let { return it }
+        val processedChapter = getProcessedChapterSafely(bookId = id, chapterIndex = chapterIndex)
+        var allBlocks = decodeCachedBlocks(processedChapter, chapterIndex)
+        if (allBlocks.isNullOrEmpty()) {
+            allBlocks = processAndCacheChapter(book, chapterIndex, bookId)
+        }
+        return allBlocks?.takeIf { it.isNotEmpty() }
+            ?.also { whiteBearKept = Triple(id, chapterIndex, java.lang.ref.SoftReference(it)) }
+    }
+
+    /**
+     * For each of [asked]: the locator of its CFI where it has none, the CFI of its locator where
+     * it has none, and the place's offset in the chapter's text, by which progress is measured.
+     */
+    suspend fun whiteBearPlaces(
+        book: EpubBook,
+        chapterIndex: Int,
+        asked: List<WhiteBearPlace>,
+        bookId: String? = null,
+    ): List<WhiteBearPlace?> = withContext(Dispatchers.IO) {
+        val blocks = whiteBearBlocks(book, chapterIndex, bookId) ?: return@withContext asked.map { null }
+        asked.map { place ->
+            val locator = place.locator ?: place.cfi?.let { cfi ->
+                val parsed = parseSemanticCfi(cfi)
+                findBestMatchingSemanticBlock(blocks, parsed.basePath)?.let { match ->
+                    val offset = when (match) {
+                        is SemanticTextBlock -> match.startCharOffsetInSource + parsed.charOffset.coerceIn(0, match.text.length)
+                        else -> parsed.charOffset.coerceAtLeast(0)
+                    }
+                    Locator(chapterIndex = chapterIndex, blockIndex = match.blockIndex, charOffset = offset)
+                }
+            } ?: return@map null
+            val cfi = place.cfi
+                ?: findSemanticBlockByIndex(blocks, locator.blockIndex)?.let { semanticCfiForBlock(it, locator.charOffset) }
+            WhiteBearPlace(cfi, locator, semanticTextOffset(blocks, locator.blockIndex, locator.charOffset))
+        }
+    }
+
     suspend fun getTtsChunksForChapter(book: EpubBook, chapterIndex: Int, bookId: String? = null): List<TtsChunk>? = withContext(Dispatchers.IO) {
         val processedChapter = getProcessedChapterSafely(bookId = cacheBookId(book, bookId), chapterIndex = chapterIndex)
 

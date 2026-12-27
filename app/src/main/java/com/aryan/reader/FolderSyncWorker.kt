@@ -172,6 +172,12 @@ class FolderSyncWorker(
         private const val KEY_LAST_FULL_SYNC_TIME = "last_full_folder_sync_time"
         private val syncMutex = Mutex()
 
+        /**
+         * The lock a full pass holds, for [com.aryan.reader.whitebear.WhiteBearBookRename]: a
+         * book's file is renamed, and its data moved, only while no pass lists the directory.
+         */
+        internal val whiteBearScanLock: Mutex get() = syncMutex
+
         /** Index a completed app-private cloud materialization after download. */
         fun enqueueCloudFolderIndex(
             context: Context,
@@ -732,6 +738,12 @@ class FolderSyncWorker(
                     "appManaged=${folderConfig.isAppManaged}"
             )
 
+            // 白い熊: renames asked through the automation door are settled before anything is
+            // listed — a file that has its new name while its data is still under the old one
+            // would otherwise be one book deleted and one book new.
+            if (appStorageRoot == null) {
+                com.aryan.reader.whitebear.WhiteBearBookRename.repair(appContext, folderConfig)
+            }
             // Rows load before the sidecars so the sidecar read can skip books whose metadata the
             // DB already holds (see LocalSyncUtils.getAllFolderMetadata).
             val existingFolderBooks = ReaderPerfLog.measureSuspend(

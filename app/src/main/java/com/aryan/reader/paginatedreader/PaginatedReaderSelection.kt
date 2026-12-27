@@ -870,6 +870,15 @@ class ReactiveBlockMap(
 ) : MutableMap<String, Triple<TextLayoutResult, LayoutCoordinates, TextContentBlock>> by delegate {
     var tick by mutableIntStateOf(0)
 
+    // shiroikuma fork: the words on the screen are read out of this map (WhiteBearScreenState.kt).
+    // The number that ends a key is a page of the book in the page-turning reader and the chapter
+    // itself in the scrolling one; the reader that owns the map says how it becomes a chapter.
+    var whiteBearChapterOf: ((Int) -> Int?)? = null
+
+    init {
+        com.aryan.reader.whitebear.WhiteBearScreenState.shows(this)
+    }
+
     override fun put(key: String, value: Triple<TextLayoutResult, LayoutCoordinates, TextContentBlock>): Triple<TextLayoutResult, LayoutCoordinates, TextContentBlock>? {
         // `onGloballyPositioned` fires on every layout pass, with the same `TextLayoutResult` /
         // `LayoutCoordinates` / `TextContentBlock` instances when nothing actually changed, and the
@@ -1331,6 +1340,18 @@ internal fun highlightQueryInText(
     text: AnnotatedString, query: String, highlightColor: Color
 ): AnnotatedString {
     if (query.length < 3) return text
+
+    // shiroikuma fork: not a search's query but the passage a link asks to be marked — the whole
+    // of it, or the part of it this piece of text holds (whitebear/WhiteBearQuoteMark.kt).
+    com.aryan.reader.whitebear.whiteBearMarkedQuote(query)?.let { quote ->
+        val marked = com.aryan.reader.whitebear.whiteBearQuoteRanges(text.text, quote)
+        if (marked.isEmpty()) return text
+        com.aryan.reader.whitebear.WhiteBearQuoteMark.seen()
+        return buildAnnotatedString {
+            append(text)
+            for (range in marked) addStyle(SpanStyle(background = highlightColor), range.first, range.last + 1)
+        }
+    }
 
     return buildAnnotatedString {
         append(text)

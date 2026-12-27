@@ -350,6 +350,12 @@ private fun verticalOverlayRects(
 
 private fun findVerticalQueryRanges(text: String, query: String): List<IntRange> {
     if (query.isEmpty() || text.isEmpty()) return emptyList()
+    // shiroikuma fork: the passage a link asks to be marked, see highlightQueryInText.
+    com.aryan.reader.whitebear.whiteBearMarkedQuote(query)?.let { quote ->
+        val marked = com.aryan.reader.whitebear.whiteBearQuoteRanges(text, quote)
+        if (marked.isNotEmpty()) com.aryan.reader.whitebear.WhiteBearQuoteMark.seen()
+        return marked
+    }
     val ranges = mutableListOf<IntRange>()
     var startIndex = 0
     while (startIndex < text.length) {

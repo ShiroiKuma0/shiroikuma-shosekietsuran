@@ -1805,6 +1805,26 @@ internal fun PdfPageComposable(
         }
 
         val isTargetOnPage = searchResultToHighlight?.locationInSource == pageIndex
+        // shiroikuma fork: not a search's query but the passage a link asks to be marked — the
+        // whole of it, and the page of the link is brought to it once (WhiteBearQuoteMark.kt).
+        com.aryan.reader.whitebear.whiteBearMarkedQuote(searchQuery)?.let { quote ->
+            val marked = withContext(Dispatchers.IO) {
+                whiteBearQuoteRects(
+                    pdfDocumentItem, pdfPageIndex, quote, actualBitmapWidthPx, actualBitmapHeightPx, currentPageRotation
+                )
+            }
+            searchAllRects = emptyList()
+            searchFocusedRects = marked
+            if (marked.isNotEmpty()) {
+                com.aryan.reader.whitebear.WhiteBearQuoteMark.seen()
+                if (isTargetOnPage && onSearchHighlightCenterCalculated != null &&
+                    com.aryan.reader.whitebear.WhiteBearQuoteMark.takeScroll()
+                ) {
+                    onSearchHighlightCenterCalculated((marked.minOf { it.top } + marked.maxOf { it.bottom }) / 2f)
+                }
+            }
+            return@LaunchedEffect
+        }
         var foundAll: List<Rect> = emptyList()
         var foundFocused: List<Rect> = emptyList()
 
@@ -2039,7 +2059,10 @@ internal fun PdfPageComposable(
             toContent = { latestSpanToContent(it) },
             width = actualBitmapWidthPx, height = actualBitmapHeightPx, rotation = currentPageRotation
         )
-        if (isPdfPage) spans.pages[pageIndex] = here
+        if (isPdfPage) {
+            spans.pages[pageIndex] = here
+            WhiteBearScreenWords.pageCame()
+        }
         onDispose { spans.pages.remove(pageIndex, here) }
     }
     var showsSpan by remember(targetPageId) { mutableStateOf(false) }

@@ -1174,6 +1174,7 @@ fun ChapterWebView(
                         }
                     }).apply {
                     localWebViewRef = this
+                    whiteBearChapterKey = key.toString() // shiroikuma fork: see InteractiveWebView
                     onWebViewInstanceCreated(this)
                     val debugWebViewId = System.identityHashCode(this).toString(16)
                     addJavascriptInterface(

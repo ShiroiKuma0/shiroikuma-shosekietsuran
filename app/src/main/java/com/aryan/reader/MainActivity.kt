@@ -315,6 +315,14 @@ open class MainActivity : AppCompatActivity() {
         }
     }
 
+    // shiroikuma fork: the passage a link marked goes at the first touch (WhiteBearQuoteMark.kt).
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+            com.aryan.reader.whitebear.WhiteBearQuoteMark.touched()
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -338,6 +346,14 @@ open class MainActivity : AppCompatActivity() {
                 chapterIndex = target.chapterIndex,
                 pageIndex = target.pageIndex,
             )
+            return
+        }
+
+        // shiroikuma fork: a link out of a screenshot names a book of the library and a place in
+        // it; it is never taken for a file to open or to import (whitebear/WhiteBearOpenLink.kt).
+        if (com.aryan.reader.whitebear.WhiteBearOpenLink.takes(intent)) {
+            val link = intent?.data
+            lifecycleScope.launch { com.aryan.reader.whitebear.WhiteBearOpenLink.open(viewModel, link) }
             return
         }
 

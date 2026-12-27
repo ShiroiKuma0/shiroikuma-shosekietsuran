@@ -624,7 +624,18 @@ class InteractiveWebView(
         scrollStopRunnable?.let { scrollStopHandler.postDelayed(it, 250) }
     }
 
+    // shiroikuma fork: the words on the screen are asked of this view (WhiteBearScreenState.kt).
+    // shiroikuma fork: which chapter this view shows — the key its composable was made with —
+    // so that the words on the screen can be told their chapter (WhiteBearScreenState.kt).
+    var whiteBearChapterKey: String? = null
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        com.aryan.reader.whitebear.WhiteBearScreenState.shows(this)
+    }
+
     override fun onDetachedFromWindow() {
+        com.aryan.reader.whitebear.WhiteBearScreenState.left(this)
         clearPendingSelectionWork()
         finishLocalSelectionActionMode()
         super.onDetachedFromWindow()

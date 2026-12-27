@@ -239,6 +239,7 @@ import com.aryan.reader.ReaderScreenOrientationEffect
 import com.aryan.reader.ReaderScreenOrientationSheet
 import com.aryan.reader.ReaderThemePanel
 import com.aryan.reader.shared.SearchResult
+import com.aryan.reader.whitebear.whiteBearIsLink
 import com.aryan.reader.shared.ReaderSearchState
 import com.aryan.reader.shared.ReaderTabKind
 import com.aryan.reader.shared.ReaderTheme
@@ -406,6 +407,7 @@ import com.aryan.reader.tts.rememberTtsController
 import com.aryan.reader.tts.saveReaderTtsOverlaySize
 import com.aryan.reader.tts.splitTextIntoChunks
 import com.aryan.reader.withTtsReplacements
+import com.aryan.reader.whitebear.whiteBearOverText
 import io.legere.pdfiumandroid.suspend.PdfDocumentKt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -4536,10 +4538,36 @@ private fun PdfViewerScreenContent(
         if (originDisplay != null && targetDisplay != null && originDisplay != targetDisplay) {
             jumpHistory = jumpHistory.record(originDisplay, targetDisplay, totalDisplayPages)
         }
-        searchState.onQueryChange(deepLink.query)
-        searchState.isSearchActive = true
-        searchState.showSearchResultsPanel = false
+        // shiroikuma fork: a link out of a picture brings no search with it. The book stands at
+        // the link's page in its ordinary view, and the page marks the quoted passage for a
+        // while, the way it would mark a hit (whitebear/WhiteBearQuoteMark.kt).
+        if (deepLink.whiteBearIsLink()) {
+            val quote = com.aryan.reader.whitebear.WhiteBearQuoteMark.quote
+            val page = deepLink.hit.pageIndex ?: deepLink.hit.chapterIndex
+            if (quote != null && page != null) {
+                searchHighlightTarget = SearchResult(
+                    locationInSource = page,
+                    locationTitle = "",
+                    snippet = AnnotatedString(""),
+                    query = com.aryan.reader.whitebear.WhiteBearQuoteMark.SIGN + quote,
+                    occurrenceIndexInLocation = 0,
+                    chunkIndex = 0,
+                )
+            }
+        } else if (deepLink.query.isNotBlank()) {
+            searchState.onQueryChange(deepLink.query)
+            searchState.isSearchActive = true
+            searchState.showSearchResultsPanel = false
+        }
         viewModel.consumeLibrarySearchDeepLink()
+    }
+
+    // shiroikuma fork: when the passage a link marked is gone, the page it stood on is no longer
+    // the place of a hit, so that a search made later is not brought to it.
+    val whiteBearMarkedQuoteNow = com.aryan.reader.whitebear.WhiteBearQuoteMark.quote
+    LaunchedEffect(whiteBearMarkedQuoteNow) {
+        val stale = searchHighlightTarget?.query?.let { com.aryan.reader.whitebear.whiteBearMarkedQuote(it) }
+        if (stale != null && stale != whiteBearMarkedQuoteNow) searchHighlightTarget = null
     }
 
     // A split workspace delegates back to the focused pane first so its
@@ -8518,7 +8546,7 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.PdfViewer
                                 onZoomChange = onZoomChangeStable,
                                 showAllTextHighlights = showAllTextHighlights,
                                 onHighlightLoading = onHighlightLoadingStable,
-                                searchQuery = searchState.searchQuery,
+                                searchQuery = com.aryan.reader.whitebear.WhiteBearQuoteMark.over(searchState.searchQuery),
                                 searchHighlightMode = searchHighlightMode,
                                 searchResultToHighlight = searchHighlightTarget,
                                 isProUser = isProUser,
@@ -9436,7 +9464,7 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.PdfViewer
 
     // Custom Top Bar
     PdfTopBar(
-        modifier = Modifier.align(Alignment.TopCenter),
+        modifier = Modifier.align(Alignment.TopCenter).whiteBearOverText(), // shiroikuma fork: words under it are not on the screen
         showStandardBars = showTopBar,
         systemUiMode = systemUiMode,
         // The workspace toolbar already pads the status bar in split view;
@@ -10076,7 +10104,7 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.PdfViewer
 
     // Bottom Bar
     PdfBottomBar(
-        modifier = Modifier.align(Alignment.BottomCenter),
+        modifier = Modifier.align(Alignment.BottomCenter).whiteBearOverText(), // shiroikuma fork
         showStandardBars = showBottomBar,
         searchStateActive = searchState.isSearchActive,
         systemUiMode = systemUiMode,
@@ -12637,7 +12665,10 @@ private fun PdfViewerPaginationPage(
         val target = searchHighlightTarget
         ocrHighlightRects = emptyList()
 
-        if (target != null && target.locationInSource == pageIndex) {
+        // shiroikuma fork: a passage marked for a link is not looked for by text recognition.
+        if (target != null && target.locationInSource == pageIndex &&
+            com.aryan.reader.whitebear.whiteBearMarkedQuote(target.query) == null
+        ) {
             Timber.d(
                 "LaunchedEffect triggered for Page $pageIndex. Checking Native..."
             )
@@ -12922,7 +12953,7 @@ private fun PdfViewerPaginationPage(
             }
         },
         ttsHighlightData = if (ttsDisplayPageIndex == pageIndex) ttsHighlightData else null,
-        searchQuery = searchState.searchQuery,
+        searchQuery = com.aryan.reader.whitebear.WhiteBearQuoteMark.over(searchState.searchQuery),
         searchHighlightMode = searchHighlightMode,
         searchResultToHighlight = if (isActivePagerPage) searchHighlightTarget else null,
         ocrHoverHighlights = stableOcrRects,

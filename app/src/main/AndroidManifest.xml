@@ -47,6 +47,7 @@
     <queries>
         <package android:name="shiroikuma.oyokanri" />
         <package android:name="shiroikuma.jiyusagyoban" />
+        <package android:name="shiroikuma.sehon" />
     </queries>
 
     <queries>
@@ -92,6 +93,14 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- shiroikuma fork: the link that opens a book of the library at a place
+                 (whitebear/WhiteBearOpenLink.kt). Not BROWSABLE: it is opened by our own apps
+                 with this package named, never from a web page. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="shiroikuma-shosekietsuran" android:host="open" />
             </intent-filter>
         </activity>
 

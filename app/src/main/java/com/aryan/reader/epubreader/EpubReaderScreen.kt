@@ -317,6 +317,8 @@ import com.aryan.reader.shared.reader.MobileEpubTocChapterRef
 import com.aryan.reader.shared.reader.mobileEpubTocFallbackRows
 import com.aryan.reader.shared.reader.resolveMobileEpubTocChapterIndex
 import com.aryan.reader.shared.reader.selectMobileEpubReaderBackAction
+import com.aryan.reader.whitebear.whiteBearIsLink
+import com.aryan.reader.whitebear.whiteBearOverText
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
@@ -4165,6 +4167,13 @@ fun EpubReaderHost(
                 recordEpubJump(chapterStartJumpLocator(chapter), currentLocator = origin)
             }
         }
+        // shiroikuma fork: a link out of a picture brings no search with it. The book stands at
+        // the link's place in its ordinary view, and the quoted passage is marked there for a
+        // while by the reader itself (whitebear/WhiteBearQuoteMark.kt).
+        if (deepLink.whiteBearIsLink()) {
+            viewModel.consumeLibrarySearchDeepLink()
+            return@LaunchedEffect
+        }
         pendingLibraryQuote = deepLink.hit.navigationQuote()
         pendingLibraryQuery = deepLink.query
         pendingLibraryChapter = deepLink.hit.chapterIndex
@@ -6129,6 +6138,7 @@ fun EpubReaderHost(
                 ) {
                     Box(
                         modifier = Modifier
+                            .whiteBearOverText() // shiroikuma fork: words under it are not on the screen
                             .fillMaxWidth()
                             .height(wb.pageInfoBarHeight)
                             .background(pageInfoBarBackground(prefs, effectiveBg, isDarkTheme))
@@ -6207,6 +6217,7 @@ fun EpubReaderHost(
                 ) {
                     Box(
                         modifier = Modifier
+                            .whiteBearOverText() // shiroikuma fork: words under it are not on the screen
                             .fillMaxWidth()
                             .height(wb.pageInfoBarHeight)
                             .background(pageInfoBarBackground(prefs, effectiveBg, isDarkTheme))
@@ -7046,7 +7057,7 @@ fun EpubReaderHost(
                     // the bar's colour reaches the screen edge; the nav-bar scrims
                     // below remain for the chrome-hidden state.
                     bottomInset = bottomPadding,
-                    modifier = Modifier.align(Alignment.BottomCenter),
+                    modifier = Modifier.align(Alignment.BottomCenter).whiteBearOverText(), // shiroikuma fork
                     readerMotionPolicy = motionPolicy
                 )
 

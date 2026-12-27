@@ -160,6 +160,7 @@ import com.aryan.reader.tts.loadTtsSpeakerName
 import com.aryan.reader.tts.normalizeTtsSpeakerId
 import com.aryan.reader.tts.ReaderTtsOverlaySize
 import com.aryan.reader.tts.TtsPlaybackManager.TtsState
+import com.aryan.reader.whitebear.whiteBearOverText
 import kotlin.math.roundToInt
 
 typealias ReaderTool = com.aryan.reader.shared.ReaderTool
@@ -387,7 +388,9 @@ fun EpubReaderTopBar(
         // The host layer insets the chrome so its controls clear the status bar; undoing that
         // inset here lets the bar's own surface start at the screen edge (topInset then paints
         // the strip behind the status bar).
-        modifier = modifier.offset(y = -hostTopInset)
+        // shiroikuma fork: the mark stands after the shift, where the bar really is; words under it
+        // are not on the screen (WhiteBearScreenState.kt).
+        modifier = modifier.offset(y = -hostTopInset).whiteBearOverText()
     ) {
         Column {
         CompositionLocalProvider(

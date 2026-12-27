@@ -2567,6 +2567,8 @@
     <string name="wb_up_batch_done">一括テストが終わりました。ページごとの時間は記録を見てください。</string>
     <string name="wb_up_bubble_test_done">吹き出しテストが終わりました。%1$s</string>
     <string name="wb_up_max_tabs">タブは %1$d 個までです。先にタブを閉じてください。</string>
+    <string name="wb_link_no_book">このリンクには本の指定がありません。</string>
+    <string name="wb_link_book_not_found">ライブラリにありません：%1$s</string>
     <string name="wb_up_deleted_path">削除しました: %1$s</string>
     <string name="wb_up_original_pdf_missing">元の PDF が見つかりません。</string>
     <string name="wb_up_not_paginated">本のページ割りがまだ終わっていません。</string>

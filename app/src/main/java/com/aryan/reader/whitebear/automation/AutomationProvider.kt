@@ -10,6 +10,8 @@ import android.os.ParcelFileDescriptor
 import com.aryan.reader.whitebear.AutomationWire
 import com.aryan.reader.whitebear.WhiteBearAutomation
 import com.aryan.reader.whitebear.WhiteBearExport
+import com.aryan.reader.whitebear.WhiteBearBookRename
+import com.aryan.reader.whitebear.WhiteBearScreenState
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -72,9 +74,19 @@ class AutomationProvider : ContentProvider() {
         // Then this app's own switches — a token is ignored unless this app asks for one.
         WhiteBearAutomation.refuse(ctx, extras?.getString(KEY_TOKEN))?.let { return fail(it) }
 
+        // And what this caller may ask: 製本 renames books and does nothing else here.
+        if (!AutomationCallers.may(callingPackage, method)) {
+            return fail("ERROR:method not permitted: $method")
+        }
+
         return when (method) {
             METHOD_DESCRIBE -> runCatching { ok(describe(ctx)) }
                 .getOrElse { fail("ERROR:${it.message ?: it.javaClass.simpleName}") }
+            // What is on the screen now: the book, the place in it and its visible words with
+            // their places. Answered here, not by the service: it is small and wanted at once.
+            METHOD_SCREEN_STATE -> WhiteBearScreenState.answer(ctx)
+            // A book's file renamed, with everything read and marked in it carried along.
+            METHOD_RENAME_BOOK -> WhiteBearBookRename.answer(ctx, extras, callingPackage)
             METHOD_EXPORT -> start(ctx, extras, importing = false)
             METHOD_IMPORT -> start(ctx, extras, importing = true)
             METHOD_CANCEL -> {
@@ -180,6 +192,8 @@ class AutomationProvider : ContentProvider() {
 
     companion object {
         const val METHOD_DESCRIBE = "describe"
+        const val METHOD_SCREEN_STATE = "screen_state"
+        const val METHOD_RENAME_BOOK = "rename_book"
         const val METHOD_EXPORT = "export"
         const val METHOD_IMPORT = "import"
         const val METHOD_CANCEL = "cancel"

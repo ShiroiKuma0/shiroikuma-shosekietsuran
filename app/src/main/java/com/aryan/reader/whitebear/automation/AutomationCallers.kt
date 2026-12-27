@@ -48,7 +48,20 @@ object AutomationCallers {
     private val CALLERS = mapOf(
         "shiroikuma.oyokanri" to "9c585f4d118cb97ff653f949a8872875548403b9083ce6b9baa2e8f0c55ac6cc",
         "shiroikuma.jiyusagyoban" to "efd0d352192651593a92288ecdc64fc87262ec8648c24ed8f51a5587d46ac602",
+        "shiroikuma.sehon" to "164289d5b1f2206fbc660667704fd70bb358a52f3c76f20a4bb26e858f437447",
     )
+
+    /**
+     * Callers that are let in for some methods only. 製本 saves books into the library directory
+     * and asks for one thing, a book's file renamed; the export and the import of this app's
+     * whole data are not its business, so they are not open to it (白い熊, 2026-12-27).
+     */
+    private val ONLY = mapOf(
+        "shiroikuma.sehon" to setOf("rename_book"),
+    )
+
+    /** Whether [declared], already verified, may ask for [method]. */
+    fun may(declared: String?, method: String): Boolean = ONLY[declared]?.contains(method) ?: true
 
     /**
      * Where those hashes come from, so the next person can re-derive them rather than trust them.

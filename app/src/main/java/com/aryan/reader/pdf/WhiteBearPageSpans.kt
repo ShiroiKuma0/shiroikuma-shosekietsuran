@@ -251,6 +251,11 @@ internal class WhiteBearPageSpans private constructor(private val document: Read
             all[document] ?: WhiteBearPageSpans(document).also { all[document] = it }
         }
 
+        /** Every page on the screen with its document, for [WhiteBearScreenWords]. */
+        fun shown(): List<Pair<ReaderDocument, WhiteBearSpanPage>> = synchronized(all) {
+            all.values.flatMap { spans -> spans.pages.values.map { spans.document to it } }
+        }
+
         /** Once its viewer is gone, so that the document is not held. */
         fun release(document: ReaderDocument) {
             synchronized(all) { all.remove(document) }

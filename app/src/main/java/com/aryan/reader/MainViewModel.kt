@@ -2093,6 +2093,8 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
 
         // The agent endpoint reports the reader this screen is showing.
         AndroidAgentHost.attach(this)
+        // shiroikuma fork: "screen_state" of the automation door reads the reader of this screen.
+        com.aryan.reader.whitebear.WhiteBearScreenState.shows(this)
 
         // Library readiness drives the splash gate and defers heavy startup
         // work. Timeout guarantees the gate passes even on a slow DB.
@@ -9511,6 +9513,24 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    // shiroikuma fork: a link out of a screenshot opens a book of the library at a place, the way a
+    // hit of the library search is opened (whitebear/WhiteBearOpenLink.kt). Unlike a tap in the
+    // library it never touches a selection, and it downloads nothing.
+    fun whiteBearOpenAtPlace(item: RecentFileItem, hit: SharedGlobalSearchHit, query: String) {
+        viewModelScope.launch {
+            val uri = if (item.sourceFolderUri != null && item.uriString != null) {
+                withContext(Dispatchers.IO) { resolveFolderBookLocation(item) }.uri
+            } else {
+                item.getUri()
+            }
+            if (uri == null || !item.isAvailable) {
+                _internalState.update { it.copy(errorMessage = appContext.getString(R.string.error_file_location_not_found)) }
+                return@launch
+            }
+            openLibrarySearchHitAtUri(uri, item, hit, query)
+        }
+    }
+
     /** One-shot consume after the reader seeds history + starts its search. */
     fun consumeLibrarySearchDeepLink() {
         _internalState.update { it.copy(librarySearchDeepLink = null) }
@@ -10494,6 +10514,7 @@ open class MainViewModel(application: Application) : AndroidViewModel(applicatio
         super.onCleared()
         // The endpoint keeps running without a screen; it just has no reader to report.
         AndroidAgentHost.attach(null)
+        com.aryan.reader.whitebear.WhiteBearScreenState.left(this)
         CloudFolderHeadListenerCoordinator.clearEligibility(appContext)
         prefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
         firestoreRepository.removeListener(feedbackListener)

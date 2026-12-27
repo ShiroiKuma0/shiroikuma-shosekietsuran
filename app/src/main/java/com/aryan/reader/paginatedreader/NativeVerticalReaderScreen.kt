@@ -500,7 +500,8 @@ fun NativeVerticalReaderScreen(
         }
 
         val listState = rememberLazyListState()
-        val blockLayoutMap = remember(paginator) { ReactiveBlockMap() }
+        // shiroikuma fork: a key of this map ends in the chapter itself (WhiteBearScreenState.kt).
+        val blockLayoutMap = remember(paginator) { ReactiveBlockMap().also { it.whiteBearChapterOf = { chapter -> chapter } } }
         val chapterLayoutMap = remember(paginator) { mutableStateMapOf<Int, LayoutCoordinates>() }
         val flowItemLayoutMap = remember(paginator) { mutableStateMapOf<String, LayoutCoordinates>() }
         var flowChapters by remember(paginator) { mutableStateOf<List<NativeVerticalFlowChapter>?>(null) }
