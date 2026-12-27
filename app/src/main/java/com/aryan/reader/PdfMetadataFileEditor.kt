@@ -24,7 +24,8 @@ data class AndroidPdfMetadataEditResult(
 
 /**
  * 白い熊 UI: writes user-edited metadata into the PDF file itself (document information
- * dictionary): Title, Author, Subject (= description) and Keywords (= library tags).
+ * dictionary): Title, Author, Subject (= description) and Keywords (= library tags) - and the
+ * same into the file's XMP block where it has one.
  * Mirrors EpubMetadataFileEditor: copy the source beside the app, back the original up once,
  * rewrite, then write the bytes back to the original URI.
  */
@@ -49,22 +50,7 @@ class PdfMetadataFileEditor(private val context: Context) {
                 copyUriToFile(sourceUri, sourceCopy)
                 backupOriginalIfNeeded(item, sourceCopy)
 
-                PDDocument.load(sourceCopy).use { document ->
-                    require(!document.isEncrypted) { "Encrypted PDFs cannot be edited." }
-                    val info = document.documentInformation
-                    info.title = metadata.title?.trim()?.takeIf { it.isNotEmpty() }
-                    info.author = metadata.author?.trim()?.takeIf { it.isNotEmpty() }
-                    info.subject = metadata.description?.trim()?.takeIf { it.isNotEmpty() }
-                    metadata.tags?.let { tags ->
-                        info.keywords = tags
-                            .map { it.trim() }
-                            .filter { it.isNotEmpty() }
-                            .distinct()
-                            .joinToString(", ")
-                            .takeIf { it.isNotEmpty() }
-                    }
-                    document.save(editedCopy)
-                }
+                whiteBearRewritePdfMetadata(sourceCopy, editedCopy, metadata)
                 replaceUriBytes(sourceUri, editedCopy)
 
                 AndroidPdfMetadataEditResult(
@@ -128,6 +114,50 @@ class PdfMetadataFileEditor(private val context: Context) {
         } else {
             DocumentFile.fromSingleUri(context, uri)?.lastModified() ?: 0L
         }
+    }
+}
+
+/**
+ * Writes [source] to [edited] with the metadata of [metadata]: the Info dictionary, and the XMP
+ * block of the catalog where the file has one (WhiteBearPdfXmp.kt). Everything else of the file
+ * is carried over - in particular the page sides ("/SKSides") and the reading direction that
+ * 白い熊 走査 writes, which the two-page view reads (pdf/WhiteBearPageRows.kt).
+ *
+ * Apart from the class so that plain unit tests can run it on a file.
+ */
+internal fun whiteBearRewritePdfMetadata(source: File, edited: File, metadata: BookMetadataEdit) {
+    PDDocument.load(source).use { document ->
+        require(!document.isEncrypted) { "Encrypted PDFs cannot be edited." }
+        val info = document.documentInformation
+        val title = metadata.title?.trim()?.takeIf { it.isNotEmpty() }
+        val author = metadata.author?.trim()?.takeIf { it.isNotEmpty() }
+        val description = metadata.description?.trim()?.takeIf { it.isNotEmpty() }
+        val tags = metadata.tags?.map { it.trim() }?.filter { it.isNotEmpty() }?.distinct()
+        // A field that is empty in the edit and was empty before has not been taken away.
+        val leave = buildSet {
+            if (title == null && info.title.isNullOrBlank()) add("title")
+            if (author == null && info.author.isNullOrBlank()) add("creator")
+            if (description == null && info.subject.isNullOrBlank()) add("description")
+            if (tags != null && tags.isEmpty() && info.keywords.isNullOrBlank()) add("subject")
+        }
+        info.title = title
+        info.author = author
+        info.subject = description
+        tags?.let { info.keywords = it.joinToString(", ").takeIf { joined -> joined.isNotEmpty() } }
+        alignXmpBlock(document, WhiteBearXmpEdit(title, author, description, tags, leave))
+        document.save(edited)
+    }
+}
+
+/** The XMP block follows the edit; a block that cannot be read or edited stays as it is. */
+private fun alignXmpBlock(document: PDDocument, edit: WhiteBearXmpEdit) {
+    try {
+        val block = document.documentCatalog.metadata ?: return
+        val bytes = block.exportXMPMetadata().use { it.readBytes() }
+        val edited = whiteBearEditXmp(bytes, edit) ?: return
+        block.importXMPMetadata(edited)
+    } catch (e: Exception) {
+        timber.log.Timber.tag("PdfMetadataFileEditor").e(e, "The XMP block is left as it is")
     }
 }
 
