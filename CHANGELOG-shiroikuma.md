@@ -2,6 +2,28 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
+## 1.0.62+017 — 2026-12-27
+
+### 白い熊 書籍閲覧
+
+- **Two pages side by side in a PDF, in vertical scrolling too.** A new button in the bar, beside the moon, switches the book in front between one page and two. Two pages stand in one row at one height, fill the width together and meet at the spine; the rows scroll up one after the other. Before, a spread existed in page-turning mode only, as one setting for all books.
+- **The choice is remembered for each book**, and it holds in both reading modes: in page-turning mode the same button switches the spread. A book never switched follows the general “PDF page spread” setting, which is whatever was chosen last.
+- **The pairs come from the file where it says so.** 白い熊 走査 marks every page of its exports as a left page, a right page or a page that stands alone, and writes the reading direction. A left page directly followed by a right page is one row — a right page then a left one in a book read from the right. A left or right page without its mate keeps its half; a page that stands alone is centred at the height of a usual row, so a cover comes out at about half the width and a double page taken as one picture at about the whole of it. A mark that does not fit the page count is ignored whole.
+- **A file without the mark pairs by position**, and **“First page alone” is remembered for each book** as well: it decides whether the pairs are 1–2, 3–4 or 2–3, 4–5.
+- **The page spread is offered in Visual Options in vertical scrolling too.** It used to vanish there without a word.
+- **The page stays over the switch.** Switching to two pages shows the row of the page that was in front, whole and in the middle where it fits; switching back returns to exactly the view that was left, as long as the book is still on that row. A page read enlarged keeps its zoom and the part that was in the middle of the screen.
+- **Zooming out goes further**: to half of the zoom that shows a page whole, so two pages — or two rows of two — fit the screen under each other. The reader used to stop at the whole page. The zoom reset brings a zoomed-out page back.
+- **The header names both pages of a row**, “48–49/193”, and so does the label shown while the slider is dragged. The spread label of page-turning mode has the same dash.
+- **The small page-number label of a left page stands at its outer corner**, clear of the text at the spine.
+- Drawing, the ink selection with its lasso and edit bar, text boxes and the eraser ring take the page’s place in its row into account.
+- **Editing a PDF’s metadata now updates its XMP block as well.** A PDF says its title, author and tags in two places, and programs differ in which they believe; an edit made here was not seen by those that read the XMP block first, 白い熊 走査 among them. Title, author (several writers joined with “ & ” become one entry each), tags and description are brought in line; everything else in the block stays byte for byte. No block is created where there is none, and a block that cannot be read is left alone without failing the edit.
+- The page marks and the reading direction of a 白い熊 走査 export survive a metadata edit; a unit test guards it.
+- `shiroikuma-shosekietsuran_1.0.62+017_arm64-v8a.apk`, signed; version code 660047. (`1.0.62+014` to `1.0.62+016` were built but not released.)
+
+### Upstream Episteme
+
+Nothing new: the base is v1.0.62, as in 1.0.62+001.
+
 ## 1.0.62+013 — 2026-12-25
 
 ### 白い熊 書籍閲覧
