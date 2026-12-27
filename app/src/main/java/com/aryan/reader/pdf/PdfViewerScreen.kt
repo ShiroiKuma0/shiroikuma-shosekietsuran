@@ -5868,8 +5868,9 @@ private fun PdfViewerScreenOverlays(surfaceState: PdfViewerSurfaceState) {
         PdfVisualOptionsSheet(
             displayMode = displayMode,
             systemUiMode = systemUiMode,
-            pageSpreadMode = pdfPageSpreadMode,
-            firstPageStandaloneInSpread = pdfFirstPageStandaloneInSpread,
+            // shiroikuma fork: the book's own choice (WhiteBearTwoPages.kt).
+            pageSpreadMode = pdfSpreadSettings.pageSpreadMode,
+            firstPageStandaloneInSpread = pdfSpreadSettings.pdfFirstPageStandaloneInSpread,
             showVerticalPageGap = showVerticalPageGap,
             showPageNumberOverlay = showPageNumberOverlay,
             showTopToolbar = isTopToolbarEnabled,
@@ -5878,11 +5879,14 @@ private fun PdfViewerScreenOverlays(surfaceState: PdfViewerSurfaceState) {
                 pendingPaginationSpreadRestorePage = currentPage
                 pdfPageSpreadMode = mode
                 savePdfPageSpreadMode(context, mode)
+                // shiroikuma fork: chosen here it holds for this book, and for books never switched.
+                whiteBearSpreadChosen(context, activeDocumentRenderKey, mode)
             },
             onFirstPageStandaloneInSpreadChange = { enabled ->
                 pendingPaginationSpreadRestorePage = currentPage
                 pdfFirstPageStandaloneInSpread = enabled
                 savePdfFirstPageStandaloneInSpread(context, enabled)
+                WhiteBearTwoPages.setFirstPageAlone(context, activeDocumentRenderKey, enabled)
             },
             onSystemUiModeChange = { mode ->
                 systemUiMode = mode
@@ -6084,6 +6088,9 @@ private fun PdfViewerDocumentSetup(
     var currentBookId by remember(paneBookId, effectivePdfUri) { mutableStateOf(paneBookId) }
     val bookId = currentBookId ?: effectivePdfUri.toString().hashCode().toString()
     val activeDocumentRenderKey = currentBookId ?: effectivePdfUri.toString()
+    // shiroikuma fork: the toolbar's two-pages button switches this book - in a split view the
+    // book of the pane in front.
+    if (ownsPaneGlobals) WhiteBearTwoPagesActive(activeDocumentRenderKey)
     val view = LocalView.current
     var isDockDragging by remember { mutableStateOf(false) }
     var initialScrollDone by remember { mutableStateOf(false) }
@@ -6677,10 +6684,13 @@ private fun PdfViewerDocumentSetup(
     val totalDisplayPages by remember(virtualPages, totalPages) {
         derivedStateOf { if (virtualPages.isNotEmpty()) virtualPages.size else totalPages }
     }
-    val pdfSpreadSettings = remember(pdfPageSpreadMode, pdfFirstPageStandaloneInSpread) {
+    // shiroikuma fork: one page or two is remembered for each book (WhiteBearTwoPages.kt).
+    val whiteBearBookSpreadMode = whiteBearSpreadMode(activeDocumentRenderKey)
+    val whiteBearBookFirstPageAlone = whiteBearFirstPageAlone(activeDocumentRenderKey)
+    val pdfSpreadSettings = remember(whiteBearBookSpreadMode, whiteBearBookFirstPageAlone) {
         ReaderSettings(
-            pageSpreadMode = pdfPageSpreadMode,
-            pdfFirstPageStandaloneInSpread = pdfFirstPageStandaloneInSpread
+            pageSpreadMode = whiteBearBookSpreadMode,
+            pdfFirstPageStandaloneInSpread = whiteBearBookFirstPageAlone
         )
     }
     val paginationSpreadStarts = remember(
@@ -6755,6 +6765,10 @@ private fun PdfViewerDocumentSetup(
             }
         }
     }
+
+    // shiroikuma fork: the toolbar button switches the spread without passing through the sheet;
+    // the page-turning mode then has to be told which page it was on.
+    WhiteBearKeepPageOverSpreadSwitch(whiteBearBookSpreadMode, currentPage) { pendingPaginationSpreadRestorePage = it }
 
     LaunchedEffect(
         pendingPaginationSpreadRestorePage,
@@ -9286,7 +9300,8 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.PdfViewer
 
     if (pdfSliderChromeVisible && isFastScrubbing) {
         PageScrubbingAnimation(
-            pageLabel = pdfPageRangeLabel(
+            pageLabel = whiteBearPageRangeLabel(
+                key = surfaceState.activeDocumentRenderKey,
                 pageIndex = sliderCurrentPage.roundToInt(),
                 pageCount = totalDisplayPages,
                 displayMode = displayMode,
@@ -9442,7 +9457,8 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.PdfViewer
         } else {
             verticalReaderState.currentPage
         },
-        currentPageLabel = pdfPageRangeLabel(
+        currentPageLabel = whiteBearPageRangeLabel(
+            key = surfaceState.activeDocumentRenderKey,
             pageIndex = currentPage,
             pageCount = totalDisplayPages,
             displayMode = displayMode,

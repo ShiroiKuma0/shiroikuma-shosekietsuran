@@ -566,7 +566,9 @@ fun SharedPdfVisualOptionsSheet(
             Spacer(Modifier.height(12.dp))
             Text(labels.pageLayout, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
-            if (displayMode == PdfDisplayMode.PAGINATION) {
+            // shiroikuma fork: one page or two is offered in vertical scrolling as well, where
+            // two pages stand side by side in rows. It used to vanish there without a word.
+            run {
                 Text(labels.pageSpread, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 SharedReaderOptionSegmentedControl(ReaderPageSpreadMode.entries, pageSpreadMode, onPageSpreadModeChange) {
@@ -581,7 +583,7 @@ fun SharedPdfVisualOptionsSheet(
                         onFirstPageStandaloneInSpreadChange
                     )
                 }
-                if (onRightToLeftPaginationChange != null) {
+                if (displayMode == PdfDisplayMode.PAGINATION && onRightToLeftPaginationChange != null) {
                     Spacer(Modifier.height(8.dp))
                     SharedPdfVisualOptionSwitchRow(
                         labels.rightToLeft,

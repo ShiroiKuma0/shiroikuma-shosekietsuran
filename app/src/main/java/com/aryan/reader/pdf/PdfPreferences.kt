@@ -70,6 +70,7 @@ val PdfReaderTool.titleRes: Int
         PdfReaderTool.SPLIT_VIEW -> R.string.tool_split_view
         PdfReaderTool.THEME -> R.string.tooltip_theme_desc
         PdfReaderTool.NIGHT_MODE -> R.string.wb_pdf_night_mode
+        PdfReaderTool.TWO_PAGES -> R.string.wb_pdf_two_pages
         PdfReaderTool.BRIGHTNESS -> R.string.tool_brightness
         PdfReaderTool.LOCK_PANNING -> R.string.tooltip_lock_pan
         PdfReaderTool.FILE_INFO -> R.string.file_information
@@ -160,6 +161,7 @@ private fun pdfToolsIntroducedAfterOrderPersistence(): List<Pair<PdfReaderTool, 
     return listOf(
         PdfReaderTool.SPLIT_VIEW to PdfReaderTool.DICTIONARY,
         PdfReaderTool.NIGHT_MODE to PdfReaderTool.THEME,
+        PdfReaderTool.TWO_PAGES to PdfReaderTool.NIGHT_MODE,
     )
 }
 

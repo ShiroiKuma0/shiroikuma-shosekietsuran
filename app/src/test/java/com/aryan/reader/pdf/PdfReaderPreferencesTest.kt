@@ -63,17 +63,61 @@ class PdfReaderPreferencesTest {
     }
 
     @Test
-    fun `persisted orders gain night mode beside the theme tool`() {
+    fun `persisted orders gain night mode and two pages beside the theme tool`() {
         val legacyOrder = listOf(PdfReaderTool.SEARCH, PdfReaderTool.THEME, PdfReaderTool.LOCK_PANNING)
             .joinToString(",") { it.name }
         val context = contextWithPrefs(InMemorySharedPreferences(PDF_TOOL_ORDER_KEY to legacyOrder))
 
         assertEquals(
-            listOf(PdfReaderTool.SEARCH, PdfReaderTool.THEME, PdfReaderTool.NIGHT_MODE, PdfReaderTool.LOCK_PANNING),
-            loadPdfToolOrder(context).take(4)
+            listOf(
+                PdfReaderTool.SEARCH,
+                PdfReaderTool.THEME,
+                PdfReaderTool.NIGHT_MODE,
+                PdfReaderTool.TWO_PAGES,
+                PdfReaderTool.LOCK_PANNING
+            ),
+            loadPdfToolOrder(context).take(5)
         )
         assertFalse(PdfReaderTool.NIGHT_MODE.name in loadPdfHiddenTools(context))
         assertFalse(PdfReaderTool.NIGHT_MODE.name in loadPdfBottomTools(context))
+        assertFalse(PdfReaderTool.TWO_PAGES.name in loadPdfHiddenTools(context))
+        assertFalse(PdfReaderTool.TWO_PAGES.name in loadPdfBottomTools(context))
+    }
+
+    @Test
+    fun `an order saved with night mode gains two pages behind it`() {
+        val savedOrder = listOf(PdfReaderTool.NIGHT_MODE, PdfReaderTool.SEARCH, PdfReaderTool.THEME)
+            .joinToString(",") { it.name }
+        val context = contextWithPrefs(InMemorySharedPreferences(PDF_TOOL_ORDER_KEY to savedOrder))
+
+        assertEquals(
+            listOf(PdfReaderTool.NIGHT_MODE, PdfReaderTool.TWO_PAGES, PdfReaderTool.SEARCH, PdfReaderTool.THEME),
+            loadPdfToolOrder(context).take(4)
+        )
+    }
+
+    @Test
+    fun `two pages and the first page alone are remembered for each book`() {
+        val prefs = InMemorySharedPreferences()
+        val context = contextWithPrefs(prefs)
+        savePdfPageSpreadMode(context, ReaderPageSpreadMode.SINGLE)
+        savePdfFirstPageStandaloneInSpread(context, false)
+
+        // A book never switched follows the general settings.
+        assertFalse(WhiteBearTwoPages.isOn(context, "test-book-a"))
+        assertFalse(WhiteBearTwoPages.firstPageAlone(context, "test-book-a"))
+
+        WhiteBearTwoPages.set(context, "test-book-a", true)
+        WhiteBearTwoPages.setFirstPageAlone(context, "test-book-a", true)
+        assertTrue(WhiteBearTwoPages.isOn(context, "test-book-a"))
+        assertTrue(WhiteBearTwoPages.firstPageAlone(context, "test-book-a"))
+        assertTrue(prefs.getBoolean("wb_pdf_two_pages_test-book-a", false))
+        assertTrue(prefs.getBoolean("wb_pdf_first_page_alone_test-book-a", false))
+
+        // Another book switched the other way leaves the first as it was chosen.
+        WhiteBearTwoPages.setFirstPageAlone(context, "test-book-b", false)
+        assertFalse(WhiteBearTwoPages.firstPageAlone(context, "test-book-b"))
+        assertTrue(WhiteBearTwoPages.firstPageAlone(context, "test-book-a"))
     }
 
     @Test

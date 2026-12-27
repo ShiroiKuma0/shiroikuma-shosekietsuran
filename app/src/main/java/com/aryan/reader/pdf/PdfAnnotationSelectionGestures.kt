@@ -27,20 +27,20 @@ private fun PdfSelectionCamera.toScreen(doc: Offset): Offset {
     return Offset(doc.x * zoom + panX, doc.y * zoom + panY)
 }
 
-private fun List<PdfPageLayout>.pageAtDocY(docY: Float): PdfPageLayout? {
-    return firstOrNull { page -> docY >= page.y && docY <= (page.y + page.height) }
-}
+// shiroikuma fork: with two pages side by side the height alone does not tell the page, and a
+// page no longer starts at the left edge of the document (page.x, see WhiteBearPageRows.kt).
+private fun List<PdfPageLayout>.pageAtDoc(doc: Offset): PdfPageLayout? = whiteBearPageAt(this, doc.x, doc.y)
 
 private fun docToNorm(page: PdfPageLayout, doc: Offset): PdfPoint {
     if (page.width <= 0f || page.height <= 0f) return PdfPoint(0f, 0f)
     return PdfPoint(
-        x = (doc.x / page.width).coerceIn(0f, 1f),
+        x = ((doc.x - page.x) / page.width).coerceIn(0f, 1f),
         y = ((doc.y - page.y) / page.height).coerceIn(0f, 1f),
     )
 }
 
 private fun normToDoc(page: PdfPageLayout, norm: PdfPoint): Offset {
-    return Offset(norm.x * page.width, page.y + norm.y * page.height)
+    return Offset(page.x + norm.x * page.width, page.y + norm.y * page.height)
 }
 
 /**
@@ -71,7 +71,7 @@ internal suspend fun PointerInputScope.detectPdfInkSelectionGestures(
         }
         val camera = cameraProvider()
         val downDoc = camera.toDoc(down.position)
-        val page = layoutInfo.pageAtDocY(downDoc.y) ?: return@awaitEachGesture
+        val page = layoutInfo.pageAtDoc(downDoc) ?: return@awaitEachGesture
         val aspect = pageAspectProvider(page.index)
         val startNorm = docToNorm(page, downDoc)
         val pageAnnotations = annotationsProvider(page.index)

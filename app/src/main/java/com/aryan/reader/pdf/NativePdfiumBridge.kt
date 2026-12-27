@@ -105,6 +105,11 @@ object NativePdfiumBridge {
         highlightCommentModifiedDates: Array<String>
     ): Boolean
 
+    // shiroikuma fork: a text of the Info dictionary under any key, and a name out of the viewer
+    // preferences; null where the file has none. See WhiteBearPageSides.kt.
+    @JvmStatic external fun getMetaText(docPtr: Long, tag: String): String?
+    @JvmStatic external fun getViewerPreferenceName(docPtr: Long, key: String): String?
+
     const val ANNOT_TEXT = PdfiumAnnotationSubtype.TEXT
     const val ANNOT_LINK = PdfiumAnnotationSubtype.LINK
     const val ANNOT_HIGHLIGHT = PdfiumAnnotationSubtype.HIGHLIGHT

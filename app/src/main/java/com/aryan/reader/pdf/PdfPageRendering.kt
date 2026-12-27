@@ -1451,9 +1451,10 @@ internal fun PdfPageRenderer(
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 12.sp, fontWeight = FontWeight.Bold
                         ),
+                        // shiroikuma fork: at the outer corner of a page on the left of its row.
                         modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(end = 12.dp, bottom = 12.dp)
+                            .align(if (LocalWhiteBearPageNumberAtStart.current) Alignment.BottomStart else Alignment.BottomEnd)
+                            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
                     )
                 }
             }

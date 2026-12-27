@@ -2441,3 +2441,73 @@ Java_com_aryan_reader_pdf_NativePdfiumBridge_getLinkInfoAtPoint(JNIEnv *env, jcl
     LOGI("PdfLinkDiagnostic: Link found but payload was empty or unsupported.");
     return nullptr;
 }
+
+// shiroikuma fork: two things a scanner writes into its PDFs and the reader's two-page rows read
+// back - the page sides ("/SKSides" in the Info dictionary) and the reading direction
+// ("/ViewerPreferences /Direction"). Kept at the end of the file and self-contained, so that a
+// rebase onto upstream touches nothing above.
+typedef unsigned long (*WhiteBear_GetMetaText_t)(void* document, const char* tag, void* buffer, unsigned long buflen);
+typedef unsigned long (*WhiteBear_ViewerRefGetName_t)(void* document, const char* key, char* buffer, unsigned long length);
+
+// The longest answer taken. A side string is one letter a page; nothing sane is near this.
+static const unsigned long kWhiteBearMetaLimit = 1024 * 1024;
+
+static void* white_bear_document(jlong docPtr) {
+    // The Kotlin pointer is the binding's wrapper; its first field is the FPDF_DOCUMENT
+    // (the same step getLinkInfoAtPoint takes above).
+    void* wrapper = reinterpret_cast<void*>(docPtr);
+    return wrapper ? *(void**)wrapper : nullptr;
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_aryan_reader_pdf_NativePdfiumBridge_getMetaText(JNIEnv *env, jclass clazz, jlong docPtr, jstring tag) {
+    std::lock_guard<std::recursive_mutex> lock(g_pdfium_mutex);
+    init_pdfium();
+    if (!pdfium_handle || docPtr == 0 || tag == nullptr) return nullptr;
+    static WhiteBear_GetMetaText_t get_meta_text =
+        (WhiteBear_GetMetaText_t) dlsym(pdfium_handle, "FPDF_GetMetaText");
+    void* document = white_bear_document(docPtr);
+    if (!get_meta_text || !document) return nullptr;
+
+    const char* tagChars = env->GetStringUTFChars(tag, nullptr);
+    if (!tagChars) return nullptr;
+    jstring result = nullptr;
+    // The answer is UTF-16LE with a closing zero; the first call asks for its size in bytes.
+    unsigned long bytes = get_meta_text(document, tagChars, nullptr, 0);
+    if (bytes > 2 && bytes <= kWhiteBearMetaLimit) {
+        std::vector<jchar> buffer((bytes + 1) / 2 + 1, 0);
+        unsigned long written = get_meta_text(document, tagChars, buffer.data(), bytes);
+        if (written > 2 && written <= bytes) {
+            result = env->NewString(buffer.data(), static_cast<jsize>(written / 2 - 1));
+        }
+    }
+    env->ReleaseStringUTFChars(tag, tagChars);
+    return result;
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_aryan_reader_pdf_NativePdfiumBridge_getViewerPreferenceName(JNIEnv *env, jclass clazz, jlong docPtr, jstring key) {
+    std::lock_guard<std::recursive_mutex> lock(g_pdfium_mutex);
+    init_pdfium();
+    if (!pdfium_handle || docPtr == 0 || key == nullptr) return nullptr;
+    static WhiteBear_ViewerRefGetName_t get_name =
+        (WhiteBear_ViewerRefGetName_t) dlsym(pdfium_handle, "FPDF_VIEWERREF_GetName");
+    void* document = white_bear_document(docPtr);
+    if (!get_name || !document) return nullptr;
+
+    const char* keyChars = env->GetStringUTFChars(key, nullptr);
+    if (!keyChars) return nullptr;
+    jstring result = nullptr;
+    // The answer is a name in single bytes with a closing zero, counted in the size.
+    unsigned long bytes = get_name(document, keyChars, nullptr, 0);
+    if (bytes > 1 && bytes <= kWhiteBearMetaLimit) {
+        std::vector<char> buffer(bytes + 1, 0);
+        unsigned long written = get_name(document, keyChars, buffer.data(), bytes);
+        if (written > 1 && written <= bytes) {
+            buffer[bytes] = 0;
+            result = env->NewStringUTF(buffer.data());
+        }
+    }
+    env->ReleaseStringUTFChars(key, keyChars);
+    return result;
+}

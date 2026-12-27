@@ -6,6 +6,8 @@ enum class PdfReaderTool(val id: String, private val titleEn: String, val catego
     THEME("theme", "Theme", "Top Bar"),
     // shiroikuma fork: one tap turns every PDF page to the night colours and back.
     NIGHT_MODE("night_mode", "Night Mode", "Top Bar"),
+    // shiroikuma fork: one page or two side by side, for the book in front.
+    TWO_PAGES("two_pages", "Two Pages", "Top Bar"),
     BRIGHTNESS("brightness", "Brightness", "Top Bar"),
     LOCK_PANNING("lock_panning", "Lock Panning", "Top Bar"),
     FILE_INFO("file_info", "File Information", "Overflow Menu"),
@@ -40,7 +42,7 @@ enum class PdfReaderTool(val id: String, private val titleEn: String, val catego
 
     companion object {
         private val toolbarPlacementTools = setOf(
-            DICTIONARY, SPLIT_VIEW, THEME, NIGHT_MODE, BRIGHTNESS, LOCK_PANNING, SLIDER, TOC, SEARCH,
+            DICTIONARY, SPLIT_VIEW, THEME, NIGHT_MODE, TWO_PAGES, BRIGHTNESS, LOCK_PANNING, SLIDER, TOC, SEARCH,
             HIGHLIGHT_ALL, AI_FEATURES, EDIT_MODE, TTS_CONTROLS, SCREEN_ORIENTATION,
         )
 

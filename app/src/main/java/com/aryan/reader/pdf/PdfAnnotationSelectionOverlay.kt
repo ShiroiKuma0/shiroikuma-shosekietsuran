@@ -208,10 +208,12 @@ internal fun PdfInkSelectionCanvas(
         // area fill (doc coords shifted to page-local).
         if (activeRotationDegrees == null && lassoDocPoints.size >= 2) {
             val pageTop = selectionPage?.topDoc ?: 0f
+            // shiroikuma fork: a page of a row of two does not start at the document's left edge.
+            val pageLeft = selectionPage?.leftDoc ?: 0f
             val path = Path().apply {
-                moveTo(lassoDocPoints.first().x, lassoDocPoints.first().y - pageTop)
+                moveTo(lassoDocPoints.first().x - pageLeft, lassoDocPoints.first().y - pageTop)
                 for (i in 1 until lassoDocPoints.size) {
-                    lineTo(lassoDocPoints[i].x, lassoDocPoints[i].y - pageTop)
+                    lineTo(lassoDocPoints[i].x - pageLeft, lassoDocPoints[i].y - pageTop)
                 }
             }
             drawPath(
@@ -265,6 +267,7 @@ internal data class PdfSelectionPageLayout(
     val topDoc: Float,
     val widthDoc: Float,
     val heightDoc: Float,
+    val leftDoc: Float = 0f,
 )
 
 /**
