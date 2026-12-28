@@ -10,7 +10,7 @@ A fork of [Episteme](https://github.com/Aryan-Raj3112/episteme) with **major add
 
 Installs **side-by-side** with Episteme (app id `shiroikuma.shosekietsuran`).
 
-**📥 Latest release: [`1.0.62+022`](https://github.com/ShiroiKuma0/shiroikuma-shosekietsuran/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-shosekietsuran/releases)
+**📥 Latest release: [`1.0.62+024`](https://github.com/ShiroiKuma0/shiroikuma-shosekietsuran/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-shosekietsuran/releases)
 
 </div>
 
@@ -50,6 +50,9 @@ One tap on the moon in the bar turns every page black with yellow text, scans in
 
 One more button puts **two pages side by side** — in vertical scrolling too, where the rows of two slide up one after the other — and the choice is remembered for each book, as is whether its first page stands alone. A scan made with 白い熊 走査 says which pages face each other, so a left page never ends up on the right; switching keeps your page, and switching back returns to exactly where you were. Zooming out goes on past the whole page, until two fit under each other.
 
+## 📚 DjVu — the scanned shelf opens too
+Old scans and whole runs of periodicals live in DjVu, and a reader that only knows PDF leaves them outside. Here a “`.djvu`” or “`.djv`” file is a book like any other: it appears in the library with its first page as the cover, opens in the PDF viewer — scrolling or page turning, two pages side by side, night mode, bookmarks — and is read where it lies, with nothing converted. Where the file carries hidden text, its words can be searched in the book and across the library and selected on the page; its own table of contents and its links work. The decoder is [DjVuLibre](https://djvu.sourceforge.net/), built into the app.
+
 ## 🔗 A link back to the sentence
 A screenshot is a dead end — unless it knows where it came from. Ask this app what is on the screen and it answers with the book, the place, and every visible word with its exact position in pixels; 白い熊's 自由作業盤 uses that to turn a sentence you ring in a screenshot into a link, `shiroikuma-shosekietsuran://open?book=…`. Open the link and the book opens **at that sentence, in the ordinary reading view** — no search bar, no result list — with the sentence marked, whole, even where it runs over the end of a line or a page. The mark goes at the first touch and writes nothing into your annotations. It works in scrolling and paged EPUBs, in 縦書き and in PDFs. **The link is not trusted**: it comes out of a picture, so it can open a book that is in the library and do nothing else — no path, no import, no change.
 
@@ -75,7 +78,7 @@ Font, size, line height, margins and alignment are book-unique by default — se
 ---
 
 ## Built on Episteme
-A fork of [Episteme](https://github.com/Aryan-Raj3112/episteme) (app id `shiroikuma.shosekietsuran`, so it coexists with the official build), currently tracking upstream **v1.0.62**. Episteme is a beautiful multi-format document and e-book reader for Android; this fork stands on that foundation and keeps its code namespace intact for clean rebases. The code remains under AGPL-3.0.
+A fork of [Episteme](https://github.com/Aryan-Raj3112/episteme) (app id `shiroikuma.shosekietsuran`, so it coexists with the official build), currently tracking upstream **v1.0.62**. Episteme is a beautiful multi-format document and e-book reader for Android; this fork stands on that foundation and keeps its code namespace intact for clean rebases. The code remains under AGPL-3.0; the bundled DjVuLibre sources (`app/src/main/cpp/djvulibre/`) are under the GNU GPL, version 2 or later.
 
 ## Building
 ```bash

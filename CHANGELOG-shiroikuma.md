@@ -2,6 +2,27 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
+## 1.0.62+024 — 2026-12-28
+
+### 白い熊 書籍閲覧
+
+- **DjVu files are books.** A file ending in “`.djvu`” or “`.djv`” is taken into the library like a PDF and opens in the same viewer: scrolling and page turning, two pages side by side, zoom, night mode, bookmarks, the page slider. The decoder is DjVuLibre, built into the app; nothing is converted and the file is read where it lies.
+- **The hidden text of a DjVu is used.** Where a file carries one, its words can be searched in the book and in the search over the whole library, selected, and answered through the automation door. A file without hidden text behaves like a scanned PDF.
+- **Outline and links.** The file’s own table of contents is the reader’s, and a link on a page leads to the page it names or opens the address.
+- **Title, author and cover.** Title, author, subject and keywords come from the file’s own metadata where it has any, otherwise the file name is the title; the first page is the cover.
+- **Linked directories take DjVu without being set up again.** Each directory stores the kinds of file it takes, so on the first start of this build DjVu is added once wherever PDF is taken. A directory narrowed to other kinds stays as it is.
+- **DjVu files open from other apps**: “Open with” and sharing offer 白い熊 書籍閲覧 for them.
+- **Not for DjVu:** the text view, saving a copy, printing and the metadata editor — these work on a PDF’s own structure. The text view is no longer offered there.
+- **“`#`” and “`?`” are ordinary characters of a file’s name.** The reader used to cut a name at either of them, as in a web address, so “Makoto #99 (…).epub” had no ending left: it was a book or not depending on the way its directory was scanned, and `rename_book` refused such a name as “`bad_name`”. A name is now cut only where it really is an address, or where it has no known ending as it stands.
+- **`rename_book` takes DjVu files and names with “`#`” or “`?`”** (asked by 白い熊 製本). The other rules for a name are unchanged.
+- **`rename_book` says “`ERROR:not_a_book`” for a file the reader does not take as a book** — an ending it does not read, or a kind its linked directory is not set to take. It used to answer “`ERROR:bad_name`” there, which now means only a name that is no plain file name, a changed ending, or the same name twice.
+- DjVuLibre is licensed under the GNU General Public License, version 2 or later; its sources are in “`app/src/main/cpp/djvulibre/`”, unchanged, with the commit they were taken from.
+- `shiroikuma-shosekietsuran_1.0.62+024_arm64-v8a.apk`, signed; version code 660054. (`1.0.62+023` was built but not released.)
+
+### Upstream Episteme
+
+Nothing new: the base is v1.0.62, as in 1.0.62+001.
+
 ## 1.0.62+022 — 2026-12-28
 
 ### 白い熊 書籍閲覧
