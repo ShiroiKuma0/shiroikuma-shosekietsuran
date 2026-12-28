@@ -72,6 +72,16 @@ object SharedFileCapabilities {
         "text/x-log"
     )
 
+    // shiroikuma fork: the names a DjVu file goes by. Android itself says "image/vnd.djvu".
+    val djvuMimeTypes: List<String> = listOf(
+        "image/vnd.djvu",
+        "image/vnd.djvu+multipage",
+        "image/x-djvu",
+        "image/x.djvu",
+        "application/djvu",
+        "application/x-djvu"
+    )
+
     val androidFilePickerMimeTypes: List<String> = listOf(
         "application/pdf",
         "application/epub+zip",
@@ -102,7 +112,7 @@ object SharedFileCapabilities {
         "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         "application/vnd.oasis.opendocument.text",
         "application/x-vnd.oasis.opendocument.text-flat-xml"
-    ) + manualOnlyReaderMimeTypes
+    ) + djvuMimeTypes + manualOnlyReaderMimeTypes
 
     /**
      * MIME types that may be advertised by Android's external-open contract.
@@ -237,6 +247,15 @@ object SharedFileCapabilities {
             extensions = setOf("pptx"),
             androidSurface = ReaderFeatureSurface.PDF_VIEWER,
             desktopSurface = ReaderFeatureSurface.PDF_VIEWER
+        ),
+        // shiroikuma fork: DjVu, on Android only — the decoder is a native library of the app.
+        FileTypeCapability(
+            type = FileType.DJVU,
+            displayName = "DjVu",
+            extensions = setOf("djvu", "djv"),
+            androidSurface = ReaderFeatureSurface.PDF_VIEWER,
+            desktopSurface = null,
+            iosSurface = null
         )
     )
 
@@ -260,7 +279,8 @@ object SharedFileCapabilities {
         FileType.DOC to "application/msword",
         FileType.PPTX to "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         FileType.ODT to "application/vnd.oasis.opendocument.text",
-        FileType.FODT to "application/x-vnd.oasis.opendocument.text-flat-xml"
+        FileType.FODT to "application/x-vnd.oasis.opendocument.text-flat-xml",
+        FileType.DJVU to "image/vnd.djvu"
     )
     val comicArchiveTypes: Set<FileType> = setOf(FileType.CBZ, FileType.CBR, FileType.CB7, FileType.CBT)
     val knownFileTypes: Set<FileType> = all.mapTo(mutableSetOf()) { it.type }
@@ -323,6 +343,8 @@ object SharedFileCapabilities {
                 if (fileName?.endsWith(".cbt", ignoreCase = true) == true) FileType.CBT else null
             }
             "application/pdf" -> FileType.PDF
+            "image/vnd.djvu", "image/vnd.djvu+multipage", "image/x-djvu", "image/x.djvu",
+            "application/djvu", "application/x-djvu" -> FileType.DJVU
             "application/epub+zip" -> FileType.EPUB
             "application/x-fictionbook+xml", "application/x-zip-compressed-fb2" -> FileType.FB2
             "application/x-mobipocket-ebook",
@@ -431,11 +453,27 @@ object SharedFileCapabilities {
         return typesByExtension[extension]
     }
 
+    /**
+     * shiroikuma fork (白い熊, 2026-12-28): "#" and "?" are ordinary characters in the name of a
+     * file — "Makoto #99 (…).epub" is a book. Upstream cut every name at the first of them, as
+     * one cuts the query and the fragment off a web address, and such a file then had no ending
+     * and so no type: a scan by path skipped it and `rename_book` refused its name. A name is
+     * now cut only when it is an address ("://"), or when it has no known ending as it stands
+     * ("book.epub?download=1", as a link is sometimes handed over without its front part).
+     */
     private fun String.normalizedFileName(): String {
-        return trim()
+        val whole = trim().lowercase()
+        if (!whole.contains("://") && whole.hasKnownEnding()) return whole
+        return whole
             .substringBefore('?')
             .substringBefore('#')
-            .lowercase()
+    }
+
+    private fun String.hasKnownEnding(): Boolean {
+        val effectiveName = withTransparentTextSuffix()
+        if (effectiveName.endsWith(".fb2.zip")) return true
+        val extension = effectiveName.extensionAfterLastDot() ?: return false
+        return extension in codeOrDataExtensions || extension in typesByExtension
     }
 
     private fun String.withTransparentTextSuffix(): String {

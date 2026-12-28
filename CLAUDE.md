@@ -57,6 +57,32 @@ Sync, commit and release are the global skills “up”, “c”, “p” with t
 - **Delivery:** the APK lands in `~/tmp`, then `/after-build` pushes it to `/sdcard/tmp/`; 白い熊
   installs it from the on-device file manager (never `adb install`).
 
+## DjVu (ours, from `1.0.62+023`)
+
+- **The type:** `FileType.DJVU` (endings `.djvu`, `.djv`) in `shared/.../LibraryModels.kt` and
+  `SharedFileCapabilities` — Android only, shown by the PDF viewer (`ReaderFeatureSurface.PDF_VIEWER`).
+  Upstream has no such type: after a sync, every exhaustive `when (FileType)` upstream adds needs
+  a `DJVU` branch, and the Android/iOS/desktop type-set tests in `FileCapabilitiesTest` keep our
+  exceptions.
+- **The decoder:** DjVuLibre’s `libdjvu`, vendored unchanged in `app/src/main/cpp/djvulibre/`
+  (GPL-2.0-or-later; origin and commit in its `CMakeLists.txt`, which also holds the build
+  switches and the `setlocale` redirection for Android). No JPEG decoder is built in.
+- **Our layer:** `app/src/main/cpp/djvu/` — `djvu_core` (blocking calls over DjVuLibre’s
+  message-driven interface, no JNI) and `djvu_bridge` (JNI). Both go into `libwhitebear-djvu.so`,
+  loaded on the first DjVu file. Kotlin side: `whitebear/WhiteBearDjvuNative.kt`,
+  `WhiteBearDjvuDocument.kt` (page space as PDF’s: points, origin bottom left).
+- **Trying it on the PC:** `app/src/main/cpp/djvu/host-test/` builds `djvu_probe` with the same
+  sources (the commands are in its `CMakeLists.txt`): pages, sizes, outline, text, links, a
+  render to PPM. Use it after updating DjVuLibre.
+- **Linked directories:** each stores its list of file types in full, so `WhiteBearDjvuDirectories`
+  adds `DJVU` once (first start of a DjVu build) wherever `PDF` is taken.
+
+## Names of files
+
+- “`#`” and “`?`” are ordinary characters of a file’s name (白い熊, 2026-12-28). Upstream’s
+  `normalizedFileName()` in `SharedFileCapabilities` cut every name there, as for a web address;
+  ours cuts only an address (`://`) or a name with no known ending as it stands. Must survive a sync.
+
 ## Working rules (override harness defaults where noted)
 
 - **No `Co-Authored-By: Claude` / "Generated with Claude" trailer** in commits or PR bodies — end

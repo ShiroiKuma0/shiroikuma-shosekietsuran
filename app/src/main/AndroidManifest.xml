@@ -276,6 +276,21 @@
                 <data android:mimeType="application/msword" />
             </intent-filter>
 
+            <!-- DjVu (shiroikuma fork) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="image/vnd.djvu" />
+                <data android:mimeType="image/vnd.djvu+multipage" />
+                <data android:mimeType="image/x-djvu" />
+                <data android:mimeType="image/x.djvu" />
+                <data android:mimeType="application/djvu" />
+                <data android:mimeType="application/x-djvu" />
+            </intent-filter>
+
             <!-- PPTX -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -375,6 +390,12 @@
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
                 <data android:mimeType="application/vnd.oasis.opendocument.text" />
                 <data android:mimeType="application/x-vnd.oasis.opendocument.text-flat-xml" />
+                <data android:mimeType="image/vnd.djvu" />
+                <data android:mimeType="image/vnd.djvu+multipage" />
+                <data android:mimeType="image/x-djvu" />
+                <data android:mimeType="image/x.djvu" />
+                <data android:mimeType="application/djvu" />
+                <data android:mimeType="application/x-djvu" />
                 <data android:mimeType="text/csv" />
                 <data android:mimeType="text/comma-separated-values" />
                 <data android:mimeType="text/tab-separated-values" />

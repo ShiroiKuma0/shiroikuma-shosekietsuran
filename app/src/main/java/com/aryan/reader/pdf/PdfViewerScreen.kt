@@ -4260,7 +4260,10 @@ private fun PdfViewerScreenContent(
         if (currentBookId == null || totalPages == 0) return@LaunchedEffect
         if (isBackgroundIndexing && backgroundIndexingProgress > 0f) return@LaunchedEffect
         val selectedDocumentType = effectiveFileType
-        if (selectedDocumentType != FileType.PDF && selectedDocumentType != FileType.PPTX) return@LaunchedEffect
+        // shiroikuma fork: DjVu is indexed for the search in the book like a presentation.
+        if (selectedDocumentType != FileType.PDF && selectedDocumentType != FileType.PPTX &&
+            selectedDocumentType != FileType.DJVU
+        ) return@LaunchedEffect
         // Nothing can open without a core, so there is no document to index.
         val indexingCore = pdfiumCore ?: return@LaunchedEffect
 

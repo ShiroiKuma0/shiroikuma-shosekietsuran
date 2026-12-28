@@ -6,7 +6,8 @@ import com.aryan.reader.shared.reader.ReaderSettings
 import com.aryan.reader.shared.search.SharedGlobalSearchBookResult
 
 enum class FileType {
-    PDF, EPUB, MOBI, MD, TXT, HTML, FB2, CBZ, CBR, CB7, CBT, DOCX, DOC, ODT, FODT, PPTX, AUDIOBOOK, UNKNOWN
+    // shiroikuma fork: DJVU, read with DjVuLibre and shown by the PDF viewer.
+    PDF, EPUB, MOBI, MD, TXT, HTML, FB2, CBZ, CBR, CB7, CBT, DOCX, DOC, ODT, FODT, PPTX, DJVU, AUDIOBOOK, UNKNOWN
 }
 
 val PDF_VIEWER_FILE_TYPES: Set<FileType>

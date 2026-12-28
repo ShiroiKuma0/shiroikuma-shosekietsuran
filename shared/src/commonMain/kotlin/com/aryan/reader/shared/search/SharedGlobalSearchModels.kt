@@ -207,7 +207,7 @@ object SharedGlobalSearchPolicy {
     fun isContentSearchable(type: FileType): Boolean = when (type) {
         FileType.EPUB, FileType.PDF, FileType.MOBI, FileType.MD, FileType.TXT,
         FileType.HTML, FileType.FB2, FileType.DOCX, FileType.DOC,
-        FileType.ODT, FileType.FODT, FileType.PPTX -> true
+        FileType.ODT, FileType.FODT, FileType.PPTX, FileType.DJVU -> true
         FileType.CBZ, FileType.CBR, FileType.CB7, FileType.CBT,
         FileType.AUDIOBOOK, FileType.UNKNOWN -> false
     }

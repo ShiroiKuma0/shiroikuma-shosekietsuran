@@ -73,6 +73,8 @@ class MyApplication : Application(), ImageLoaderFactory, Configuration.Provider 
         // shiroikuma fork: the app's own language, before any screen is drawn.
         WhiteBearLanguage.reassert(this)
         WhiteBearStrings.install(this)
+        // shiroikuma fork: linked directories that take PDF take DjVu, once.
+        com.aryan.reader.whitebear.WhiteBearDjvuDirectories.addOnce(this)
         // Pro installs Play Integrity (debug: debug provider); OSS is a no-op.
         installAppCheck()
         installSharedAndroidMobileEpubTtsFactory(

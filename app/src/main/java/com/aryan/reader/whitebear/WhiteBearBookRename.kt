@@ -130,7 +130,10 @@ object WhiteBearBookRename {
         if (holding.isEmpty()) return error("not_found")
         if (holding.size > 1) return error("failed:several_directories")
         val here = holding.single()
-        if (!scanned(new, here.folder)) return error("bad_name")
+        // The name is a proper file name, but a scan of this directory takes no file of that
+        // name for a book: an ending the reader does not read, or a kind this directory is not
+        // set to take. "bad_name" is left for a name that is no plain file name (白い熊, 2026-12-28).
+        if (!scanned(new, here.folder)) return error("not_a_book")
         val target = File(here.root, new)
         if (target.exists() && !new.equals(old, ignoreCase = true)) return error("exists")
 

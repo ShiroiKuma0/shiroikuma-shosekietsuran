@@ -77,7 +77,8 @@ class MetadataExtractionWorker(
             FileType.CBZ,
             FileType.CBR,
             FileType.CB7,
-            FileType.CBT
+            FileType.CBT,
+            FileType.DJVU
         )
         private val CONTENT_THUMBNAIL_TYPES = SharedFileCapabilities.readableTypesFor(ReaderPlatform.ANDROID) - FileType.EPUB
     }
@@ -277,6 +278,8 @@ class MetadataExtractionWorker(
                             }
                         }
                         FileType.PDF -> parsePdfTextMetadata(uri)
+                        // shiroikuma fork: DjVu's own metadata, where a file has any.
+                        FileType.DJVU -> if (needsTextMetadata) parseDjvuTextMetadata(uri) else TextMetadata()
                         FileType.CBZ,
                         FileType.CBR,
                         FileType.CB7,
@@ -673,6 +676,17 @@ class MetadataExtractionWorker(
             Timber.tag("MetadataWorker").e(e, "Failed to extract PDF text metadata")
             TextMetadata()
         }
+    }
+
+    // shiroikuma fork: as for a PDF — keywords become library tags, the subject the summary.
+    private suspend fun parseDjvuTextMetadata(uri: android.net.Uri): TextMetadata {
+        val said = com.aryan.reader.whitebear.WhiteBearDjvuDocument.describe(appContext, uri)
+        return TextMetadata(
+            title = said["title"],
+            author = said["author"],
+            description = said["subject"],
+            subjects = pdfKeywordsToSubjects(said["keywords"])
+        )
     }
 
     private fun pdfKeywordsToSubjects(keywords: String?): List<String> {

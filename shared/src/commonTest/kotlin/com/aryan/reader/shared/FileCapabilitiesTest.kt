@@ -73,7 +73,8 @@ class FileCapabilitiesTest {
         val androidTypes = SharedFileCapabilities.readableTypesFor(ReaderPlatform.ANDROID)
         val iosTypes = SharedFileCapabilities.readableTypesFor(ReaderPlatform.IOS)
 
-        assertEquals(androidTypes, iosTypes)
+        // shiroikuma fork: DjVu is read on Android only.
+        assertEquals(androidTypes - FileType.DJVU, iosTypes)
         assertFalse(FileType.UNKNOWN in iosTypes)
         assertFalse(FileType.AUDIOBOOK in iosTypes)
     }
@@ -123,6 +124,41 @@ class FileCapabilitiesTest {
         assertTrue(SharedFileCapabilities.canOpen(FileType.CBT, ReaderPlatform.ANDROID))
         assertTrue(SharedFileCapabilities.canOpen(FileType.CBT, ReaderPlatform.DESKTOP))
         assertTrue(SharedFileCapabilities.isComicArchive(FileType.CBT))
+    }
+
+    // shiroikuma fork (白い熊, 2026-12-28).
+    @Test
+    fun `a hash sign or a question mark in the name of a file does not hide its ending`() {
+        val makoto = "Makoto #99 (Clay Boutwell) -- [06][607][007] (2026) 日本語二ヶ国語.epub"
+        assertEquals(FileType.EPUB, SharedFileCapabilities.resolveFileTypeForName(makoto))
+        assertEquals(FileType.EPUB, SharedFileCapabilities.resolveFileTypeForMetadata(makoto, null))
+        assertTrue(SharedFileCapabilities.isLocalFolderSyncEligibleFile(makoto, null))
+        assertEquals(".epub", SharedFileCapabilities.fileExtensionSuffixForName(makoto))
+        assertEquals(FileType.PDF, SharedFileCapabilities.resolveFileTypeForName("Who? What? #1.PDF"))
+        assertEquals(FileType.TXT, SharedFileCapabilities.resolveFileTypeForName("notes #2?.txt"))
+        assertEquals(FileType.EPUB, SharedFileCapabilities.resolveFileTypeForName("a #1.epub.txt"))
+        assertTrue(SharedFileCapabilities.isCodeOrDataFileName("list #3.csv"))
+        // An address is still cut at its query and its fragment, with or without its front part.
+        assertEquals(FileType.EPUB, SharedFileCapabilities.resolveFileTypeForName("https://host/book.epub?token=a.b#c"))
+        assertEquals(FileType.EPUB, SharedFileCapabilities.resolveFileTypeForName("book.epub?download=1"))
+        assertEquals(FileType.PDF, SharedFileCapabilities.resolveFileTypeForName("paper.pdf#page=3"))
+        assertNull(SharedFileCapabilities.resolveFileTypeForName("Makoto #99"))
+    }
+
+    // shiroikuma fork (白い熊, 2026-12-28).
+    @Test
+    fun `DjVu is a book of the PDF viewer on Android`() {
+        assertEquals(FileType.DJVU, SharedFileCapabilities.resolveFileTypeForName("A study of history, volume 10.djvu"))
+        assertEquals(FileType.DJVU, SharedFileCapabilities.resolveFileTypeForName("scan.DJV"))
+        assertEquals(FileType.DJVU, SharedFileCapabilities.resolveFileTypeForMetadata("scan", "image/vnd.djvu"))
+        assertEquals(FileType.DJVU, SharedFileCapabilities.resolveFileTypeForMetadata("scan.djvu", "application/octet-stream"))
+        assertTrue(FileType.DJVU in PDF_VIEWER_FILE_TYPES)
+        assertTrue(FileType.DJVU in SharedFileCapabilities.syncableTypesFor(ReaderPlatform.ANDROID))
+        assertTrue(SharedFileCapabilities.isLocalFolderSyncEligibleFile("scan.djvu", null))
+        assertNull(SharedFileCapabilities.surfaceFor(FileType.DJVU, ReaderPlatform.DESKTOP))
+        assertNull(SharedFileCapabilities.surfaceFor(FileType.DJVU, ReaderPlatform.IOS))
+        assertEquals("image/vnd.djvu", SharedFileCapabilities.mimeTypeFor(FileType.DJVU))
+        assertTrue("image/vnd.djvu" in SharedFileCapabilities.androidFilePickerMimeTypes)
     }
 
     @Test
@@ -178,6 +214,7 @@ class FileCapabilitiesTest {
     fun `desktop parity gaps list Android readable formats not yet available on desktop`() {
         // DOC is the first intentional gap: no desktop native bridge and no
         // pure-JVM CFB parser, so desktop stays unsupported until Phase 3.
-        assertEquals(listOf(FileType.DOC), SharedFileCapabilities.desktopParityGaps())
+        // shiroikuma fork: DjVu is the second — its decoder is a native library of the Android app.
+        assertEquals(listOf(FileType.DOC, FileType.DJVU), SharedFileCapabilities.desktopParityGaps())
     }
 }

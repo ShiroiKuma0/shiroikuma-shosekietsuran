@@ -155,6 +155,9 @@ object DocumentFactory {
                 throw e
             }
             PptxDocumentWrapper(cacheFile, deleteOnClose = true)
+        } else if (type == FileType.DJVU) {
+            // shiroikuma fork: DjVu, read with DjVuLibre.
+            com.aryan.reader.whitebear.WhiteBearDjvuDocument.open(context, uri)
         } else if (type in COMIC_ARCHIVE_FILE_TYPES) {
             val cacheFile = File(context.cacheDir, "temp_comic_${System.currentTimeMillis()}.${type.name.lowercase()}")
             withContext(Dispatchers.IO) {

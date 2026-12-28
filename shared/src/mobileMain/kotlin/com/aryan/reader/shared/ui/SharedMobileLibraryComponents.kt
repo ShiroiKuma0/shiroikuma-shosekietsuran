@@ -1531,6 +1531,7 @@ internal fun SharedMobileShelfRow(
 internal fun sharedMobileFileTypeColor(type: FileType): Color {
     return when (type) {
         FileType.PDF -> Color(0xFFE53935)
+        FileType.DJVU -> Color(0xFFC62828)
         FileType.EPUB, FileType.MOBI, FileType.FB2 -> Color(0xFF1E88E5)
         FileType.CBZ, FileType.CBR, FileType.CB7, FileType.CBT -> Color(0xFF8E24AA)
         FileType.DOCX, FileType.DOC, FileType.ODT, FileType.FODT -> Color(0xFF3949AB)

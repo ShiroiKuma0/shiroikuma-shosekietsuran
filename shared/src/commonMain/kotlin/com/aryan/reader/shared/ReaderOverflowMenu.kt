@@ -95,7 +95,10 @@ fun pdfOverflowMenuSections(
     }
     if (PdfReaderTool.BOOKMARK.name !in hiddenTools) add(PdfOverflowMenuSection.BOOKMARK)
     if (PdfReaderTool.PAGE_MANAGEMENT.name !in hiddenTools) add(PdfOverflowMenuSection.PAGE_MANAGEMENT)
-    if (PdfReaderTool.REFLOW.name !in hiddenTools) add(PdfOverflowMenuSection.REFLOW)
+    // shiroikuma fork: the text view is made by the PDF engine from a PDF; it cannot read DjVu.
+    if (PdfReaderTool.REFLOW.name !in hiddenTools && effectiveFileType != FileType.DJVU) {
+        add(PdfOverflowMenuSection.REFLOW)
+    }
     if (
         PdfReaderTool.SHARE.name !in hiddenTools ||
         (effectiveFileType == FileType.PDF && PdfReaderTool.SAVE_COPY.name !in hiddenTools) ||

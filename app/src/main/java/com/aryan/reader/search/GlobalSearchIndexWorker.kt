@@ -189,6 +189,7 @@ class GlobalSearchIndexWorker(
         when (type) {
             FileType.PDF -> extractPdfNativePages(uri)
             FileType.PPTX -> extractPptxSlides(uri)
+            FileType.DJVU -> extractDjvuPages(uri)
             FileType.EPUB, FileType.MOBI, FileType.FB2, FileType.ODT, FileType.FODT,
             FileType.MD, FileType.TXT, FileType.HTML, FileType.DOCX, FileType.DOC ->
                 extractEpubBookChapters(uri, type, bookId, displayName)
@@ -343,6 +344,26 @@ class GlobalSearchIndexWorker(
                 GlobalSearchLog.d { "pdf-parse done pages=$count withText=${pages.size} blank=$blank" }
             } finally {
                 PdfiumEngineProvider.withPdfiumBackground { doc.close() }
+            }
+        }
+        return SharedSearchChunkIndexer.fromPdfPageTexts(pages)
+    }
+
+    // shiroikuma fork: the hidden text of a DjVu, page by page, as for a PDF.
+    private suspend fun extractDjvuPages(uri: Uri): List<SharedSearchChunk> {
+        val pages = mutableListOf<String>()
+        com.aryan.reader.whitebear.WhiteBearDjvuDocument.open(applicationContext, uri).use { document ->
+            for (pageIndex in 0 until document.getPageCount()) {
+                if (isStopped) break
+                val text = runCatching {
+                    document.openPage(pageIndex)?.use { page ->
+                        page.openTextPage().use { letters ->
+                            val count = letters.textPageCountChars()
+                            if (count > 0) letters.textPageGetText(0, count).orEmpty() else ""
+                        }
+                    }
+                }.getOrNull()
+                if (!text.isNullOrEmpty()) pages += text
             }
         }
         return SharedSearchChunkIndexer.fromPdfPageTexts(pages)

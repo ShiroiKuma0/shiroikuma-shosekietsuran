@@ -370,6 +370,12 @@ class WhiteBearBookRenameTest {
         assertTrue(WhiteBearBookRename.scanned("a.epub", folder))
         assertTrue(WhiteBearBookRename.scanned("a.PDF", folder))
         assertFalse(WhiteBearBookRename.scanned("a.sehon-part", folder))
+        // 白い熊, 2026-12-28: "#" and "?" are ordinary characters of a name, and DjVu is a book.
+        val makoto = "Makoto #99 (Clay Boutwell) -- [06][607][007] (2026) 日本語二ヶ国語.epub"
+        assertTrue(WhiteBearBookRename.plain(makoto))
+        assertTrue(WhiteBearBookRename.scanned(makoto, folder))
+        assertTrue(WhiteBearBookRename.scanned("Who? What?.pdf", folder))
+        assertTrue(WhiteBearBookRename.scanned("Study of history, volume 10, Arnold Joseph Toynbee, a.djvu", folder))
         assertFalse(WhiteBearBookRename.scanned("a.json", folder))
         assertFalse(WhiteBearBookRename.scanned("a.pdf", folder.copy(allowedFileTypes = setOf(FileType.EPUB))))
     }

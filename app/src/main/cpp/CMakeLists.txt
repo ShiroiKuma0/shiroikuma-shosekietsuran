@@ -166,6 +166,32 @@ set_target_properties(office_oxide_bridge PROPERTIES IMPORTED_LOCATION "${OFFICE
 set_target_properties(office_oxide_bridge PROPERTIES IMPORTED_NO_SONAME TRUE)
 
 # ===================================================================
+# DJVU (shiroikuma fork): DjVuLibre (GPL-2.0-or-later, djvulibre/COPYING) and our layer over it,
+# as a library of its own. It is loaded only when a DjVu file is opened, and its C++ run-time
+# and exceptions stay inside it.
+# ===================================================================
+add_subdirectory(djvulibre)
+
+add_library(
+        whitebear-djvu
+        SHARED
+        djvu/djvu_core.cpp
+        djvu/djvu_bridge.cpp
+)
+target_include_directories(whitebear-djvu PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/djvu)
+target_compile_options(whitebear-djvu PRIVATE
+        -fexceptions
+        -frtti
+        -fvisibility=hidden
+        -ffunction-sections
+        -fdata-sections
+)
+set_target_properties(whitebear-djvu PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+target_link_options(whitebear-djvu PRIVATE -Wl,--gc-sections -Wl,--exclude-libs,ALL)
+target_link_libraries(whitebear-djvu PRIVATE djvulibre jnigraphics)
+strip_reproducibility_metadata(whitebear-djvu)
+
+# ===================================================================
 # FINAL NATIVE LIBRARY FOR THE APP
 # ===================================================================
 # 6. Define our final JNI wrapper library.

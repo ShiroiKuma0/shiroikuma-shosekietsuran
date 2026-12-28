@@ -43,6 +43,8 @@ internal class ContentThumbnailGenerator(context: Context) {
         when (item.type) {
             FileType.PDF -> PdfCoverGenerator(appContext).generateCover(uri, targetHeight)
             FileType.PPTX -> PptxCoverGenerator(appContext).generateCover(uri, targetHeight)
+            // shiroikuma fork: the first page of a DjVu.
+            FileType.DJVU -> com.aryan.reader.whitebear.WhiteBearDjvuDocument.cover(appContext, uri, targetHeight)
             FileType.CBZ,
             FileType.CBR,
             FileType.CB7,

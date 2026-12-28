@@ -106,6 +106,11 @@
 -keepnames class ai.onnxruntime.** { *; }
 -keepclassmembers class ai.onnxruntime.** { *; }
 
+# shiroikuma fork: the DjVu bridge; the names are the JNI symbols of libwhitebear-djvu.so.
+-keep class com.aryan.reader.whitebear.WhiteBearDjvuNative {
+    *;
+}
+
 # md4c JNI bridge: native method names must match the JNI symbols in native-lib.
 -keepclasseswithmembers class com.aryan.reader.shared.docparse.Md4cJni {
     native <methods>;
