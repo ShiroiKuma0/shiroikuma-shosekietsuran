@@ -2,6 +2,22 @@
 
 Everything built on top of stock Episteme, per release, newest on top. From the next release on, a section has two parts: “白い熊 書籍閲覧” with our changes, and “Upstream Episteme” with what upstream brings that the release newly contains. The sections below keep the shape they were published in.
 
+## 1.0.62+026 — 2026-12-29
+
+### 白い熊 書籍閲覧
+
+- **A highlight made in a screenshot becomes a highlight in the book** (`add_highlight` of the automation door, asked by 白い熊 自由作業盤). The caller sends, as strings, `link` — the link it stores in the picture for that highlight (`shiroikuma-shosekietsuran://open?book=…&chapter=…&cfi=…&block=…&offset=…&page=…&quote=…&line=…`) —, `colour` (`#RRGGBB`), `kind` (`quote` or `lookup`; not stored) and `note`. The passage is found as the link finds it: in the chapter the link names or the one before or after it, on the page it names or the one before or after it, the words compared without their gaps, hyphens and capitals; the whole `quote` first, then `line`.
+- **It is one of the book’s own highlights**, stored as a highlight made by selecting text is. In an EPUB it has the given colour and the place in the reader’s own terms, so every reading mode shows it. In a PDF or DjVu it has the nearest of the reader’s four colours, as they are set, and may run over the end of a page. `note` is its note.
+- **The book need not be on the screen.** A book that is open takes the highlight into its reader at once; it is written to the book’s store in the same step. A closed PDF or DjVu is opened for the search. A closed EPUB is searched in what the reader has stored of the chapter — every chapter that was on the screen when `screen_state` was asked, or was read page by page; for any other the answer is “`ERROR:book not open`”.
+- **The answer** is `result` = “`OK`” and `highlight_id`, with `added` (false where the passage was highlighted already — the id is then that of the highlight that is there, and nothing is changed) and `matched` (“`quote`” or “`line`”). Otherwise “`ERROR:bad link`”, “`ERROR:no passage`”, “`ERROR:book not in the library`”, “`ERROR:passage not found`”, “`ERROR:book not open`”, “`ERROR:cannot open the book`”, “`ERROR:no text in this kind of book`”, “`ERROR:busy`” (a reader that has only just opened the book), “`ERROR:no answer within 3500 ms`” or “`ERROR:failed:…`”. Nothing is shown on the screen for a failure. The method never removes or changes a highlight.
+- **`screen_state` says the book’s language**: `language`, a BCP 47 tag (`en`, `cs`, `ja`, `en-GB`) from the EPUB’s own `dc:language`; a code of three letters is given as its code of two (`cze` → `cs`). It is left out where the book states none, and for every kind of book but EPUB. An EPUB is unpacked anew once when it is next opened, so that its language is known.
+- **DjVu files show their covers.** The first page of a DjVu was meant to be its picture in the library from 1.0.62+024 on, but the books of a linked directory whose cover and metadata are still to be read were picked by a list of kinds that did not name DjVu, so they were never read. They are now: after the next scan of its directory a DjVu has its first page as its cover, and its own title and author where the file states them.
+- `shiroikuma-shosekietsuran_1.0.62+026_arm64-v8a.apk`, signed; version code 660056. (`1.0.62+025` was built but not released.)
+
+### Upstream Episteme
+
+Nothing new: the base is v1.0.62, as in 1.0.62+001.
+
 ## 1.0.62+024 — 2026-12-28
 
 ### 白い熊 書籍閲覧

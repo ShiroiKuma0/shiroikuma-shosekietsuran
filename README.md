@@ -10,7 +10,7 @@ A fork of [Episteme](https://github.com/Aryan-Raj3112/episteme) with **major add
 
 Installs **side-by-side** with Episteme (app id `shiroikuma.shosekietsuran`).
 
-**📥 Latest release: [`1.0.62+024`](https://github.com/ShiroiKuma0/shiroikuma-shosekietsuran/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-shosekietsuran/releases)
+**📥 Latest release: [`1.0.62+026`](https://github.com/ShiroiKuma0/shiroikuma-shosekietsuran/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-shosekietsuran/releases)
 
 </div>
 
@@ -55,6 +55,9 @@ Old scans and whole runs of periodicals live in DjVu, and a reader that only kno
 
 ## 🔗 A link back to the sentence
 A screenshot is a dead end — unless it knows where it came from. Ask this app what is on the screen and it answers with the book, the place, and every visible word with its exact position in pixels; 白い熊's 自由作業盤 uses that to turn a sentence you ring in a screenshot into a link, `shiroikuma-shosekietsuran://open?book=…`. Open the link and the book opens **at that sentence, in the ordinary reading view** — no search bar, no result list — with the sentence marked, whole, even where it runs over the end of a line or a page. The mark goes at the first touch and writes nothing into your annotations. It works in scrolling and paged EPUBs, in 縦書き and in PDFs. **The link is not trusted**: it comes out of a picture, so it can open a book that is in the library and do nothing else — no path, no import, no change.
+
+## 🖍️ Highlight the screenshot, and the book is highlighted
+The way back works for the marker too. A passage you highlight in a screenshot of this app — in 白い熊's 自由作業盤 — becomes **one of the book's own highlights**, with your colour and your note, exactly as if you had selected the text in the reader: in EPUBs in every reading mode, in PDFs and DjVu even where the passage runs over the end of a page. An open book shows it at once; a passage that is highlighted already is not marked twice, and nothing of yours is ever removed or changed.
 
 **And a book can be renamed without forgetting what you did in it.** A book is known by its file name, so a file renamed from outside used to come back as a new book with nothing in it. 白い熊 製本 now asks this app to do the rename: the file and everything stored under it — reading place, bookmarks, highlights, notes, drawings, the book's own settings — move in one step, recorded before the file is touched, so a rename cut short by a crash is finished at the next scan and nothing is lost.
 
