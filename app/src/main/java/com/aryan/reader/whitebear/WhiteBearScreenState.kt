@@ -146,6 +146,11 @@ object WhiteBearScreenState {
         covers.remove(cover)
     }
 
+    /** The screen that is alive, and what it shows; null while the app has no screen. */
+    internal fun model(): MainViewModel? = model
+
+    internal fun state() = model?.uiState?.value
+
     /** The books that are open now: the one in the reader and those in its tabs. */
     fun openBooks(): Set<String> {
         val state = model?.uiState?.value ?: return emptySet()
@@ -192,6 +197,8 @@ object WhiteBearScreenState {
         (item?.author?.takeIf { it.isNotBlank() } ?: book?.author?.takeIf { it.isNotBlank() })
             ?.let { out.putString("author", it) }
         item?.displayName?.let { out.putString("file", it) }
+        // The language the book itself states; left out where it states none.
+        whiteBearLanguageTag(book?.whiteBearLanguage)?.let { out.putString("language", it) }
 
         // The places are taken on the main thread, all at one moment; the reading that may wait
         // (the PDF engine, the WebView) comes after.
@@ -371,7 +378,7 @@ object WhiteBearScreenState {
     }
 
     @OptIn(ExperimentalSerializationApi::class)
-    private fun converterFor(context: Context, cacheId: String): LocatorConverter = synchronized(work) {
+    internal fun converterFor(context: Context, cacheId: String): LocatorConverter = synchronized(work) {
         converter?.takeIf { it.first == cacheId }?.second ?: LocatorConverter(
             bookCacheDao = BookCacheDatabase.getDatabase(context).bookCacheDao(),
             proto = ProtoBuf { serializersModule = semanticBlockModule },
@@ -716,6 +723,33 @@ function (covers) {
   }
 }
 """.trimIndent()
+}
+
+/** Codes of three letters that books carry for a language which has one of two. */
+private val LANGUAGES_OF_THREE = mapOf(
+    "eng" to "en", "ces" to "cs", "cze" to "cs", "deu" to "de", "ger" to "de", "jpn" to "ja",
+    "fra" to "fr", "fre" to "fr", "rus" to "ru", "spa" to "es", "ita" to "it", "pol" to "pl",
+    "slk" to "sk", "slo" to "sk", "lat" to "la", "zho" to "zh", "chi" to "zh", "kor" to "ko",
+    "por" to "pt", "nld" to "nl", "dut" to "nl", "ukr" to "uk", "ell" to "el", "gre" to "el",
+    "hun" to "hu", "swe" to "sv", "dan" to "da", "nor" to "no", "fin" to "fi", "heb" to "he",
+    "ara" to "ar", "tur" to "tr", "ron" to "ro", "rum" to "ro", "bul" to "bg", "hrv" to "hr",
+    "srp" to "sr", "slv" to "sl", "cat" to "ca", "vie" to "vi", "tha" to "th", "hin" to "hi",
+)
+
+/**
+ * shiroikuma fork: what a book states as its language (`dc:language`) as a BCP 47 tag — `en`,
+ * `cs`, `ja`, `en-GB` — for "screen_state". Null where the book states none, or something that
+ * is no language tag.
+ */
+internal fun whiteBearLanguageTag(stated: String?): String? {
+    val parts = stated?.trim()?.replace('_', '-')?.split('-')?.filter { it.isNotEmpty() } ?: return null
+    if (parts.isEmpty() || !Regex("[A-Za-z]{2,3}").matches(parts[0])) return null
+    if (parts.drop(1).any { !Regex("[A-Za-z0-9]{1,8}").matches(it) }) return null
+    val first = parts[0].lowercase()
+    val language = LANGUAGES_OF_THREE[first] ?: first
+    if (language == "und" || language == "zxx" || language == "mul") return null
+    val tag = java.util.Locale.forLanguageTag((listOf(language) + parts.drop(1)).joinToString("-")).toLanguageTag()
+    return tag.takeIf { it.isNotEmpty() && it != "und" }
 }
 
 /**

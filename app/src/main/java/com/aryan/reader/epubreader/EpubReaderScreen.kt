@@ -638,6 +638,8 @@ fun EpubReaderHost(
             }
         }
     }
+    // shiroikuma fork: the automation door adds a highlight to the book that is open here.
+    com.aryan.reader.whitebear.WhiteBearLiveEpubHighlights(readerCacheBookId, userHighlights)
     // Authoritative-state flag for this session: true once a non-empty snapshot
     // loaded or the reader ever held non-empty local highlights. It separates
     // "the stored snapshot has not arrived / the book has none" from a real

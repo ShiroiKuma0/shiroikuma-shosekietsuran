@@ -146,6 +146,9 @@ private fun quoteKey(c: Char): Char = when {
     else -> c.lowercaseChar()
 }
 
+/** How many letters of [text] count when a quote is compared: all but its gaps and hyphens. */
+fun whiteBearQuoteLetters(text: CharSequence): Int = text.count { quoteKey(it).code != 0 }
+
 private fun isLineBreak(c: Char): Boolean = c == '\n' || c == '\r' || c == '\u0002' || c == '\uFFFE'
 
 /**
@@ -163,8 +166,25 @@ private fun isLineBreak(c: Char): Boolean = c == '\n' || c == '\r' || c == '\u00
  * any line of the text, or begin with one.
  */
 fun whiteBearQuoteRanges(text: CharSequence, quote: String, byLines: Boolean = false): List<IntRange> {
+    val found = whiteBearQuoteFound(text, quote, byLines)
+    return found.whole.ifEmpty { listOfNotNull(found.head, found.tail).ifEmpty { listOfNotNull(found.inside) } }
+}
+
+/**
+ * What [whiteBearQuoteRanges] finds, each kind by itself: every place where the quote stands
+ * [whole]; else the piece the quote begins with ([head]) and the one it ends with ([tail]); else
+ * the whole text where it lies [inside] the quote.
+ */
+class WhiteBearQuoteFound(
+    val whole: List<IntRange> = emptyList(),
+    val head: IntRange? = null,
+    val tail: IntRange? = null,
+    val inside: IntRange? = null,
+)
+
+fun whiteBearQuoteFound(text: CharSequence, quote: String, byLines: Boolean = false): WhiteBearQuoteFound {
     val needle = buildString { for (c in quote) quoteKey(c).takeIf { it.code != 0 }?.let(::append) }
-    if (needle.length < 2 || text.isEmpty()) return emptyList()
+    if (needle.length < 2 || text.isEmpty()) return WhiteBearQuoteFound()
     val keys = StringBuilder(text.length)
     val at = IntArray(text.length)
     // For each letter kept: whether a line ends between it and the next one.
@@ -183,7 +203,7 @@ fun whiteBearQuoteRanges(text: CharSequence, quote: String, byLines: Boolean = f
         keys.append(key)
     }
     val count = keys.length
-    if (count == 0) return emptyList()
+    if (count == 0) return WhiteBearQuoteFound()
     ends[count - 1] = true
     val hay = keys.toString()
 
@@ -195,11 +215,10 @@ fun whiteBearQuoteRanges(text: CharSequence, quote: String, byLines: Boolean = f
         whole += at[found]..at[found + needle.length - 1]
         from = found + needle.length
     }
-    if (whole.isNotEmpty()) return whole
+    if (whole.isNotEmpty()) return WhiteBearQuoteFound(whole = whole)
 
     val most = minOf(needle.length - 1, count)
-    if (most < LEAST_PIECE) return emptyList()
-    val pieces = ArrayList<IntRange>()
+    if (most < LEAST_PIECE) return WhiteBearQuoteFound()
     // The piece the quote begins with: it ends where the text ends, or with a line of it.
     var head = 0
     var headEnd = -1
@@ -215,7 +234,7 @@ fun whiteBearQuoteRanges(text: CharSequence, quote: String, byLines: Boolean = f
             k--
         }
     }
-    if (head > 0) pieces += at[headEnd - head + 1]..at[headEnd]
+    val headPiece = if (head > 0) at[headEnd - head + 1]..at[headEnd] else null
     // The piece the quote ends with: it begins where the text begins, or with a line of it.
     var tail = 0
     var tailStart = -1
@@ -231,7 +250,11 @@ fun whiteBearQuoteRanges(text: CharSequence, quote: String, byLines: Boolean = f
             k--
         }
     }
-    if (tail > 0) pieces += at[tailStart]..at[tailStart + tail - 1]
-    if (pieces.isEmpty() && !byLines && count >= LEAST_PIECE && needle.contains(hay)) pieces += at[0]..at[count - 1]
-    return pieces
+    val tailPiece = if (tail > 0) at[tailStart]..at[tailStart + tail - 1] else null
+    val inside = if (headPiece == null && tailPiece == null && !byLines && count >= LEAST_PIECE && needle.contains(hay)) {
+        at[0]..at[count - 1]
+    } else {
+        null
+    }
+    return WhiteBearQuoteFound(head = headPiece, tail = tailPiece, inside = inside)
 }

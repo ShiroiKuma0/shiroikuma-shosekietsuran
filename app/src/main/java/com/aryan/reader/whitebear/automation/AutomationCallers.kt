@@ -60,7 +60,10 @@ object AutomationCallers {
         "shiroikuma.sehon" to setOf("rename_book"),
     )
 
-    /** Whether [declared], already verified, may ask for [method]. */
+    /**
+     * Whether [declared], already verified, may ask for [method]. A caller that is not named in
+     * [ONLY] may ask for every method: so 自由作業盤 asks for "add_highlight", as for "screen_state".
+     */
     fun may(declared: String?, method: String): Boolean = ONLY[declared]?.contains(method) ?: true
 
     /**

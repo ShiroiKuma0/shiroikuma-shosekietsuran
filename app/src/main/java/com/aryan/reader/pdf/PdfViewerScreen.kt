@@ -6706,6 +6706,8 @@ private fun PdfViewerDocumentSetup(
     val textBoxes = remember { mutableStateListOf<PdfTextBox>() }
     var selectedTextBoxId by rememberSaveable { mutableStateOf<String?>(null) }
     val userHighlights = remember { mutableStateListOf<PdfUserHighlight>() }
+    // shiroikuma fork: the automation door adds a highlight to the book that is open here.
+    com.aryan.reader.whitebear.WhiteBearLivePdfHighlights(currentBookId, userHighlights) { pdfDocument }
     val drawingState = remember { PdfDrawingState() }
     val pdfiumCore = remember { PdfiumCoreProvider.coreOrNull }
     val verticalReaderState = rememberVerticalPdfReaderState()

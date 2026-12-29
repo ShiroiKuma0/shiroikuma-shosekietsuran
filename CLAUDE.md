@@ -76,6 +76,27 @@ Sync, commit and release are the global skills “up”, “c”, “p” with t
   render to PPM. Use it after updating DjVuLibre.
 - **Linked directories:** each stores its list of file types in full, so `WhiteBearDjvuDirectories`
   adds `DJVU` once (first start of a DjVu build) wherever `PDF` is taken.
+- **Covers and metadata:** the books still to be read are picked by SQL in `data/RecentFileDao.kt`
+  — four queries (`getFolderBooksNeedingTextMetadata`, `countFolderBooksNeedingTextMetadata`, each
+  with and without a directory), each with two lists of kinds. `'DJVU'` is in all eight lists
+  (from `1.0.62+026`); without it no DjVu of a linked directory ever gets its cover. Upstream
+  rewrites these lists when it adds a kind: keep `'DJVU'`.
+
+## Highlights from screenshots (ours, from `1.0.62+025`)
+
+- **The method:** `add_highlight` of the automation door (`whitebear/WhiteBearAddHighlight.kt`),
+  asked by 白い熊 自由作業盤: the link of a screenshot’s highlight becomes one of the book’s own
+  highlights. The contract is in `CHANGELOG-shiroikuma.md`, section `1.0.62+026`. `adb shell
+  content call` cannot try it — the door admits only the pinned callers; the passage search is
+  covered by `WhiteBearAddHighlightTest`.
+- **In upstream’s files, must survive a sync:** the line `WhiteBearLiveEpubHighlights(…)` after
+  `userHighlights` in `EpubReaderScreen.kt` and `WhiteBearLivePdfHighlights(…)` after
+  `userHighlights` in `PdfViewerScreen.kt` (without them a highlight added to an open book is
+  overwritten by the reader’s next save); `whiteBearChapterBlocks` in `paginatedreader/Locator.kt`.
+- **The book’s language** for `screen_state`: `EpubBook.whiteBearLanguage`, set in
+  `EpubParser.parseAndCreateEbook` from `dc:language` (upstream’s `language` is “en” where the
+  book states none). It is the fourth fork-side change to what the EPUB parser produces:
+  `MOBILE_EPUB_EXTRACTION_CACHE_VERSION = <upstream’s number> + 4000`.
 
 ## Names of files
 

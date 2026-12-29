@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import com.aryan.reader.whitebear.AutomationWire
+import com.aryan.reader.whitebear.WhiteBearAddHighlight
 import com.aryan.reader.whitebear.WhiteBearAutomation
 import com.aryan.reader.whitebear.WhiteBearExport
 import com.aryan.reader.whitebear.WhiteBearBookRename
@@ -87,6 +88,8 @@ class AutomationProvider : ContentProvider() {
             METHOD_SCREEN_STATE -> WhiteBearScreenState.answer(ctx)
             // A book's file renamed, with everything read and marked in it carried along.
             METHOD_RENAME_BOOK -> WhiteBearBookRename.answer(ctx, extras, callingPackage)
+            // A highlight made in a screenshot of a book, added to the book as one of its own.
+            METHOD_ADD_HIGHLIGHT -> WhiteBearAddHighlight.answer(ctx, extras)
             METHOD_EXPORT -> start(ctx, extras, importing = false)
             METHOD_IMPORT -> start(ctx, extras, importing = true)
             METHOD_CANCEL -> {
@@ -194,6 +197,7 @@ class AutomationProvider : ContentProvider() {
         const val METHOD_DESCRIBE = "describe"
         const val METHOD_SCREEN_STATE = "screen_state"
         const val METHOD_RENAME_BOOK = "rename_book"
+        const val METHOD_ADD_HIGHLIGHT = "add_highlight"
         const val METHOD_EXPORT = "export"
         const val METHOD_IMPORT = "import"
         const val METHOD_CANCEL = "cancel"

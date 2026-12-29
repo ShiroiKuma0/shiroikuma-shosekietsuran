@@ -57,6 +57,9 @@ data class EpubBook(
      * extracted-book cache on purpose — a narrated book re-opened from cache must still narrate.
      */
     val mediaOverlays: SharedMediaOverlayIndex = SharedMediaOverlayIndex.EMPTY,
+    // shiroikuma fork: the language as the book itself states it (`dc:language`), null where it
+    // states none; [language] is "en" there. For the automation door's "screen_state".
+    val whiteBearLanguage: String? = null,
 )
 
 fun epubContentFilePath(path: String): String = mobileEpubContentFilePath(path)

@@ -279,6 +279,17 @@ class LocatorConverter(
     }
 
     /**
+     * The blocks of a chapter as the reader has them, for a passage that is to be found in it
+     * (WhiteBearAddHighlight.kt). Without [book] — the book is not open — only what the reader
+     * has stored of the chapter is given.
+     */
+    suspend fun whiteBearChapterBlocks(book: EpubBook?, chapterIndex: Int, bookId: String): List<SemanticBlock>? =
+        withContext(Dispatchers.IO) {
+            if (book != null) return@withContext whiteBearBlocks(book, chapterIndex, bookId)
+            decodeCachedBlocks(getProcessedChapterSafely(bookId, chapterIndex), chapterIndex)?.takeIf { it.isNotEmpty() }
+        }
+
+    /**
      * For each of [asked]: the locator of its CFI where it has none, the CFI of its locator where
      * it has none, and the place's offset in the chapter's text, by which progress is measured.
      */

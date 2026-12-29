@@ -749,7 +749,7 @@ data class MobileEpubManifestItem(
 // 白い熊: + 1000 for each fork-side change to what the parser produces (chapter titles inherited
 // from the table of contents; the contents page standing in for a poor NCX), so books cached
 // by an older build are parsed again. The third: every author tag is read, not only the first.
-const val MOBILE_EPUB_EXTRACTION_CACHE_VERSION = 8 + 3000
+const val MOBILE_EPUB_EXTRACTION_CACHE_VERSION = 8 + 4000
 
 @Serializable
 data class MobileEpubExtractionCacheManifest(

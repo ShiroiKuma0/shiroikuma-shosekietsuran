@@ -641,7 +641,10 @@ class EpubParser(private val context: Context) {
             seriesName = metadata.seriesName,
             seriesIndex = metadata.seriesIndex,
             description = metadata.description,
-            mediaOverlays = mediaOverlays
+            mediaOverlays = mediaOverlays,
+            // shiroikuma fork: what the book states, not the "en" that stands in for nothing.
+            whiteBearLanguage = document.metadata.selectFirstChildTag("dc:language")?.textContent
+                ?.trim()?.takeIf { it.isNotEmpty() }
         )
     }
 
